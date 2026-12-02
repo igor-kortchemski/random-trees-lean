@@ -5,12 +5,15 @@ Authors: Igor Kortchemski
 -/
 module
 
+public import BGW.LocallyFinite.SizeTailConditioning
 public import BGW.StableTrees.Scalar.LocalLimit
+public import BGW.StableTrees.Attraction.SizeProbability
 public import BGW.StableTrees.Scalar.ForestBounds
 public import BGW.StableTrees.Scalar.FiniteVariance
 public import BGW.StableTrees.Scalar.DensityLaw
 public import BGW.StableTrees.Scalar.Normalization
-public import BGW.StableTrees.RegularVariation.Potter
+public import BGW.Analysis.RegularVariation.Potter
+public import BGW.Probability.RandomWalk.Defs
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.MeasureTheory.Function.Floor
@@ -18,20 +21,20 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Group.Integral
 
 /-!
-# Scalar stable analysis (M3): definitions and proved bridges
+# Scalar stable analysis: definitions and bridge lemmas
 
 Source: arXiv:1110.2163v4, `largetrees_final.tex`, Section 1 (Proposition 1.7, Definitions 1.8,
 Theorem 1.10, Lemma 1.11, Remarks 1.9 and 1.12) and Sections 3 and 6 (Lemma 3.4, Theorem 3.5,
 the Gaussian convolution of Section 6).
 
-This file contains every definition of milestone M3 and every proved lemma that does not depend on
-the statements still to be proved (those are in `BGW.StableTrees.Attraction`, and the proved results
-that use them are in `BGW.StableTrees.Attraction.Consequences`).  It contains no proof holes.
+This file defines the scalar objects used in `BGW.StableTrees.Attraction` and
+`BGW.StableTrees.Attraction.Consequences`.
 
-The paper's norming constant `Γ(1-θ)^{1/θ}` and the norming `√(n K(z_n))` are not correct as
-printed; `norming` is the corrected one (`printedConstant_neg`, `printedNorming_gauss`).
-Ported from `BGWLeaves/StableAnalysis/Defs.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+The canonical `norming` uses the Laplace exponent `u ^ θ`.
+Adapted from `BGWLeaves/StableAnalysis/Defs.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
+
+Generic integer-walk definitions are in `BGW.Probability.RandomWalk.Defs`.
 -/
 
 @[expose] public section
@@ -40,17 +43,13 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction
+open BGW.Analysis.RegularVariation
 
 open BGW.StableTrees
+open BGW.Probability.RandomWalk
 open BGW.LocallyFinite (bienaymeLaw sizeEvent FiniteVertices Present)
 
 /-! ## 0. Walks with an arbitrary integer step law -/
-
-/-- `n`-fold convolution power of a step law on `ℤ`; the empty sum is `δ₀`.
-For `ν = stepLaw μ` this is `walkLaw μ` (`intWalk_stepLaw`). -/
-noncomputable def intWalk (ν : Measure ℤ) : ℕ → Measure ℤ
-  | 0 => Measure.dirac 0
-  | m + 1 => (intWalk ν m).conv ν
 
 theorem intWalk_stepLaw (μ : PMF ℕ) : intWalk (stepLaw μ) = walkLaw μ := by
   funext n
@@ -58,41 +57,16 @@ theorem intWalk_stepLaw (μ : PMF ℕ) : intWalk (stepLaw μ) = walkLaw μ := by
   | zero => rfl
   | succ m ih => simp only [intWalk, walkLaw, ih]
 
-/-- `P[W_n = k]` for the walk with step law `ν`. -/
-noncomputable def intWalkProb (ν : Measure ℤ) (n : ℕ) (k : ℤ) : ℝ := (intWalk ν n).real {k}
-
 theorem intWalkProb_stepLaw (μ : PMF ℕ) (n : ℕ) (k : ℤ) :
     intWalkProb (stepLaw μ) n k = walkProb μ n k := by
   simp [intWalkProb, intWalk_stepLaw, walkProb]
-
-/-- Mean and variance of a law on `ℤ`. -/
-noncomputable def mean (ν : Measure ℤ) : ℝ := ∫ z, (z : ℝ) ∂ν
-
-/-- The second central moment of a law on `ℤ`. -/
-noncomputable def variance (ν : Measure ℤ) : ℝ := ∫ z, ((z : ℝ) - mean ν) ^ 2 ∂ν
-
-/-- Definition 1.8: the law is lattice if its support lies in `b + dℤ` for some `d ≥ 2`.
-On the countable space `ℤ`, "support contained in" is "almost surely in". -/
-def IsLatticeLaw (ν : Measure ℤ) : Prop :=
-  ∃ (b : ℤ) (d : ℕ), 2 ≤ d ∧ ∀ᵐ z ∂ν, (d : ℤ) ∣ z - b
-
-/-- `d` is the span: the largest `d` with support in some `b + dℤ`, in the divisibility sense
-(every admissible `d'` divides `d`); `0 < d` excludes point masses. -/
-def HasSpan (ν : Measure ℤ) (d : ℕ) : Prop :=
-  0 < d ∧ (∃ b : ℤ, ∀ᵐ z ∂ν, (d : ℤ) ∣ z - b) ∧
-    ∀ d' : ℕ, (∃ b : ℤ, ∀ᵐ z ∂ν, (d' : ℤ) ∣ z - b) → d' ∣ d
 
 /-- Aperiodicity of an offspring law: the support generates `ℤ` as an additive group. -/
 def Aperiodic (μ : PMF ℕ) : Prop :=
   AddSubgroup.closure (((↑) : ℕ → ℤ) '' {j : ℕ | μ j ≠ 0}) = ⊤
 
-
-/-- The function `x ↦ a_{⌊x⌋} / x^ρ` used in 1.10(ii) is measurable (a measurability
-side-condition of 1.7 for `h`). -/
-theorem measurable_floor_ratio (a : ℕ → ℝ) (ρ : ℝ) :
-    Measurable (fun x : ℝ => a ⌊x⌋₊ / x ^ ρ) :=
-  (measurable_from_top.comp Nat.measurable_floor).div (measurable_id.pow_const ρ)
-
+/-! The measurability of `x ↦ a_{⌊x⌋} / x^ρ` (a side condition of 1.7) is now
+`BGW.Analysis.RegularVariation.measurable_floor_ratio`. -/
 
 /-! ## 2. Lattice and non-lattice laws (1.8, 1.9 `rem:non-lattice`) -/
 
@@ -118,7 +92,8 @@ theorem aperiodic_iff_latticeSpan_eq_one {μ : PMF ℕ} (hc : IsCritical μ) (hn
     have hmem := Scalar.latticeSpan_mem_span μ
     rw [h, Nat.cast_one] at hmem
     have hsub : Ideal.span (Scalar.supportDiffs μ) ≤
-        AddSubgroup.toIntSubmodule (AddSubgroup.closure (((↑) : ℕ → ℤ) '' {j : ℕ | μ j ≠ 0})) := by
+        AddSubgroup.toIntSubmodule
+          (AddSubgroup.closure (((↑) : ℕ → ℤ) '' {j : ℕ | μ j ≠ 0})) := by
       rw [Ideal.span_le]
       rintro _ ⟨i, j, hi, hj, rfl⟩
       exact sub_mem (AddSubgroup.subset_closure ⟨i, hi, rfl⟩)
@@ -135,7 +110,8 @@ theorem aperiodic_iff_latticeSpan_eq_one {μ : PMF ℕ} (hc : IsCritical μ) (hn
 
 /-- Remark 1.9: for critical, aperiodic `μ` (with `μ 1 ≠ 1`) the law `ν` of `K - 1` is
 non-lattice.  Uses `μ 0 > 0`. -/
-theorem nonLattice_stepLaw {μ : PMF ℕ} (hc : IsCritical μ) (hne : μ 1 ≠ 1) (hap : Aperiodic μ) :
+theorem nonLattice_stepLaw {μ : PMF ℕ} (hc : IsCritical μ) (hne : μ 1 ≠ 1)
+    (hap : Aperiodic μ) :
     ¬ IsLatticeLaw (stepLaw μ) := by
   rintro ⟨b, d, hd, hae⟩
   rw [stepLaw, ae_map_iff (measurable_of_countable _).aemeasurable
@@ -160,10 +136,9 @@ theorem nonLattice_stepLaw {μ : PMF ℕ} (hc : IsCritical μ) (hne : μ 1 ≠ 1
   have := Int.eq_one_of_dvd_one (by positivity) this
   omega
 
-/-! ## 3. The printed norming (1.10): the constant and the positive replacement -/
+/-! ## 3. Constants and norming sequences for Theorem 1.10 -/
 
-/-- `Γ(1-θ) < 0` for `1 < θ < 2`: the base of the printed constant `Γ(1-θ)^{1/θ}` is
-negative. -/
+/-- The Gamma factor `Γ(1-θ)` is negative for `1 < θ < 2`. -/
 theorem gamma_one_sub_neg {θ : ℝ} (h1 : 1 < θ) (h2 : θ < 2) : Real.Gamma (1 - θ) < 0 := by
   have hs : (1 - θ) ≠ 0 := by linarith
   have := Real.Gamma_add_one hs
@@ -172,10 +147,8 @@ theorem gamma_one_sub_neg {θ : ℝ} (h1 : 1 < θ) (h2 : θ < 2) : Real.Gamma (1
   rw [this] at hpos
   exact neg_of_mul_pos_right hpos hneg.le
 
-/-- The printed real power `Γ(1-θ)^{1/θ}`, read with Lean's `rpow` on a negative base, is
-negative (`exp(..)·cos(π/θ) < 0`), so the printed formula is not a norming as written. Reading it as
-`|Γ(1-θ)|^{1/θ}` gives a positive constant, which is the correct one: the norming is
-`(-Γ(1-θ))^{1/θ}` times the tail quantile (`negGamma_eq`). -/
+/-- For `1 < θ < 2`, the real power `Γ(1-θ)^{1/θ}` is negative under Lean's `rpow`.
+The positive factor in the canonical norming is `(-Γ(1-θ))^{1/θ}` (`negGamma_eq`). -/
 theorem printedConstant_neg {θ : ℝ} (h1 : 1 < θ) (h2 : θ < 2) :
     Real.Gamma (1 - θ) ^ (1 / θ) < 0 := by
   have hg := gamma_one_sub_neg h1 h2
@@ -220,9 +193,9 @@ noncomputable def gaussQuantile (ν : Measure ℤ) (n : ℕ) : ℝ :=
   sSup {z : ℝ | 0 ≤ z ∧ 1 / (n : ℝ) ≤ truncSecondMoment ν z / z ^ 2}
 
 open Classical in
-/-- The **corrected** norming `a_n` of Theorem 1.10, for Laplace exponent `u ^ θ`:
-`σ √(n/2)` if the variance is finite; `(-Γ(1-θ))^{1/θ} · inf{x : P[W₁>x] ≤ 1/n}` if the variance
-is infinite and `θ < 2`; `√(n K(z_n) / 2)` (note the factor `1/2`) if the variance is
+/-- The canonical norming `a_n` of Theorem 1.10, for Laplace exponent `u ^ θ`:
+`σ √(n/2)` if the variance is finite; `(-Γ(1-θ))^{1/θ} · inf{x : P[W₁>x] ≤ 1/n}` if the
+variance is infinite and `θ < 2`; `√(n K(z_n) / 2)` (note the factor `1/2`) if the variance is
 infinite and `θ = 2`. -/
 noncomputable def norming (ν : Measure ℤ) (θ : ℝ) (n : ℕ) : ℝ :=
   if Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν then Real.sqrt (variance ν) * Real.sqrt (n / 2)
@@ -230,16 +203,17 @@ noncomputable def norming (ν : Measure ℤ) (θ : ℝ) (n : ℕ) : ℝ :=
   else Real.sqrt (n * truncSecondMoment ν (gaussQuantile ν n) / 2)
 
 open Classical in
-/-- The norming **as printed** (Theorem 1.10): constant `Γ(1-θ)^{1/θ}` (negative base) and
-`√(n K(z_n))` (no `1/2`). Kept only to document the discrepancies. -/
+/-- A comparison sequence for Theorem 1.10 using `Γ(1-θ)^{1/θ}` and `√(n K(z_n))`
+in the two infinite-variance branches. -/
 noncomputable def printedNorming (ν : Measure ℤ) (θ : ℝ) (n : ℕ) : ℝ :=
   if Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν then Real.sqrt (variance ν) * Real.sqrt (n / 2)
   else if θ < 2 then Real.Gamma (1 - θ) ^ (1 / θ) * tailQuantile ν n
   else Real.sqrt (n * truncSecondMoment ν (gaussQuantile ν n))
 
-/-- In the case `σ² = ∞`, `θ = 2` the printed norming is `√2` times the corrected one.
-(With `K ≡ σ²` the printed formula would give `σ√n`, not `σ√(n/2)`.) -/
-theorem printedNorming_gauss (ν : Measure ℤ) (hν : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν)
+/-- If `σ² = ∞` and `θ = 2`, `printedNorming` is `√2` times the canonical norming.
+With `K ≡ σ²`, the two expressions simplify to `σ√n` and `σ√(n/2)` respectively. -/
+theorem printedNorming_gauss (ν : Measure ℤ)
+    (hν : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν)
     (n : ℕ) : printedNorming ν 2 n = Real.sqrt 2 * norming ν 2 n := by
   simp only [printedNorming, norming, hν, ite_false, lt_irrefl]
   rw [← Real.sqrt_mul (by norm_num)]
@@ -257,7 +231,8 @@ structure IsStableAttracted (ν : Measure ℤ) (θ m : ℝ) (a : ℕ → ℝ) : 
   converges : ∃ X : Measure ℝ, IsProbabilityMeasure X ∧
     (∀ lam : ℝ, 0 < lam → ∫ y, Real.exp (-lam * y) ∂X = Real.exp (lam ^ θ)) ∧
     ∀ f : BoundedContinuousFunction ℝ ℝ,
-      Tendsto (fun n : ℕ => ∫ x, f x ∂((intWalk ν n).map (fun z : ℤ => ((z : ℝ) - n * m) / a n)))
+      Tendsto (fun n : ℕ => ∫ x, f x
+        ∂((intWalk ν n).map (fun z : ℤ => ((z : ℝ) - n * m) / a n)))
         atTop (𝓝 (∫ x, f x ∂X))
 
 theorem stableDomain_isStableAttracted {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ}
@@ -267,7 +242,8 @@ theorem stableDomain_isStableAttracted {μ : PMF ℕ} {α : ℝ} {a : ℕ → �
   simpa [intWalk_stepLaw] using hw f
 
 /-- Bridge to BGW's `StableDomain`: replace the first `N` terms by `a N` (this keeps
-monotonicity and gives positivity for all `n ≥ 1`); the new sequence agrees with `a` eventually. -/
+monotonicity and gives positivity for all `n ≥ 1`); the new sequence agrees with `a`
+eventually. -/
 theorem IsStableAttracted.exists_stableDomain {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ}
     (hc : IsCritical μ) (hne : μ 1 ≠ 1) (hmono : Monotone a)
     (h : IsStableAttracted (stepLaw μ) α 0 a) :
@@ -324,7 +300,8 @@ theorem mean_stepLaw {μ : PMF ℕ} (hc : IsCritical μ) : mean (stepLaw μ) = 0
 
 /-- **Proved bridge.**  For a critical aperiodic `μ` with `StableDomain`, the existing
 `Scalar.localLimit_aperiodic` is `llt_abstract` for `ν = stepLaw μ`, `m = 0`. -/
-theorem llt_stepLaw {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDomain μ α a) (hap : Aperiodic μ)
+theorem llt_stepLaw {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDomain μ α a)
+    (hap : Aperiodic μ)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℤ,
       |a n * intWalkProb (stepLaw μ) n k -
@@ -336,52 +313,6 @@ theorem llt_stepLaw {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDomai
   exact hN n hn k
 
 /-! ## 5. Lemma 1.11 (`lem:locallimit`) and Remark 1.12 (`rem:lattice`) -/
-
-/-- `ζ(τ) ≥ n`, including infinite trees (they have probability zero in the critical case). -/
-def sizeGeEvent (n : ℕ) : Set BGW.LocallyFinite.Tree :=
-  {T | ¬ FiniteVertices T ∨ n ≤ {u | Present T u}.ncard}
-
-/-- Kemperman at `ℓ = 1`: `n P[ζ = n] = P[W_n = -1]` for `n ≥ 1`. -/
-theorem nat_mul_sizeProb {μ : PMF ℕ} {n : ℕ} (_hn : 1 ≤ n) :
-    (n : ℝ) * (bienaymeLaw μ.toMeasure).real (sizeEvent n) = walkProb μ n (-1) := by
-  have hF : BGW.forestWeight μ 1 n = bienaymeLaw μ.toMeasure (sizeEvent n) := by
-    simpa only [PMF.toMeasure_apply_singleton μ _ (measurableSet_singleton _)] using
-      BGW.LocallyFinite.forestWeight_one_eq_bienaymeLaw_sizeEvent μ.toMeasure n
-  simpa [hF, measureReal_def] using Scalar.natCast_mul_forestWeight_toReal μ (ℓ := 1) (by omega) n
-
-/-- The size law with its **exact** constant, on the admissible lattice
-`d ∣ n - 1` (`d = latticeSpan μ`): `n a_n P[ζ = n] - d p₁(0) → 0`.
-This covers the periodic case (`rem:lattice`) and, for `d = 1`, `lem:locallimit`. -/
-theorem sizeProb_lattice_asymp {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDomain μ α a)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ((Scalar.latticeSpan μ : ℤ) ∣ (n : ℤ) - 1) →
-      |(n : ℝ) * a n * (bienaymeLaw μ.toMeasure).real (sizeEvent n) -
-          Scalar.latticeSpan μ * Scalar.stableDensity α 0| ≤ ε := by
-  set d : ℝ := (Scalar.latticeSpan μ : ℝ) with hd
-  have harg : Tendsto (fun n : ℕ => (-1 : ℝ) / a n) atTop (𝓝 0) :=
-    (Scalar.tendsto_atTop h).const_div_atTop (-1)
-  have hden : Tendsto (fun n : ℕ => d * Scalar.stableDensity α ((-1 : ℝ) / a n)) atTop
-      (𝓝 (d * Scalar.stableDensity α 0)) :=
-    ((Scalar.continuous_stableDensity h.alpha_mem).continuousAt.tendsto.comp harg).const_mul _
-  obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.1 hden (ε / 2) (by positivity)
-  obtain ⟨N₁, hN₁⟩ := Scalar.localLimit h (show 0 < ε / 2 by positivity)
-  refine ⟨max (max N₀ N₁) 1, fun n hn hdvd => ?_⟩
-  have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
-  have hn0 : N₀ ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hn
-  have hn1' : N₁ ≤ n := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hn
-  have hLL := hN₁ n hn1' (-1) (by rwa [show (-1 : ℤ) + n = n - 1 by ring])
-  simp only [Int.cast_neg, Int.cast_one] at hLL
-  have hcl := hN₀ n hn0
-  rw [Real.dist_eq] at hcl
-  have hE : (n : ℝ) * a n * (bienaymeLaw μ.toMeasure).real (sizeEvent n) =
-      a n * walkProb μ n (-1) := by
-    rw [← nat_mul_sizeProb (μ := μ) hn1]; ring
-  rw [hE]
-  calc _ ≤ |a n * walkProb μ n (-1) - d * Scalar.stableDensity α ((-1 : ℝ) / a n)| +
-        |d * Scalar.stableDensity α ((-1 : ℝ) / a n) - d * Scalar.stableDensity α 0| :=
-      abs_sub_le _ _ _
-    _ ≤ ε / 2 + ε / 2 := add_le_add hLL hcl.le
-    _ = ε := by ring
 
 /-- **Lemma 1.11, first half**, in terms of any `StableDomain` norming `a` (`a_n = B_n =
 n^{1/θ} h(n)`): `P[ζ = n] ∼ p₁(0) / (n a_n)`, for aperiodic `μ`. -/
@@ -400,40 +331,9 @@ theorem sizeProb_asymp {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDo
   exact lt_of_le_of_lt this (half_lt_self hε)
 
 
-/-- **Remark 1.12** (both halves, in terms of `d = latticeSpan μ`, the span of `supp μ`
-since `μ 0 > 0`): for large `n`, `P[ζ = n] > 0` iff `d ∣ n - 1`. -/
-theorem sizeProb_pos_iff {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDomain μ α a) :
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
-      (bienaymeLaw μ.toMeasure (sizeEvent n) ≠ 0 ↔ (Scalar.latticeSpan μ : ℤ) ∣ (n : ℤ) - 1) := by
-  have hd : (0 : ℝ) < Scalar.latticeSpan μ := by
-    exact_mod_cast Scalar.latticeSpan_pos h.critical h.nondegenerate
-  have hp0 := Scalar.stableDensity_zero_pos h.alpha_mem
-  obtain ⟨N, hN⟩ := sizeProb_lattice_asymp h (show 0 < (Scalar.latticeSpan μ : ℝ) *
-    Scalar.stableDensity α 0 / 2 by positivity)
-  refine ⟨max N 1, fun n hn => ?_⟩
-  have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
-  constructor
-  · intro hne
-    by_contra hnd
-    apply hne
-    have h0 : walkProb μ n (-1) = 0 :=
-      Scalar.walkProb_eq_zero_of_not_dvd h (by rwa [show (-1 : ℤ) + n = n - 1 by ring])
-    have := nat_mul_sizeProb (μ := μ) hn1
-    rw [h0] at this
-    have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn1.trans_lt' zero_lt_one |>.ne'
-    have hreal : (bienaymeLaw μ.toMeasure).real (sizeEvent n) = 0 :=
-      (mul_eq_zero.1 this).resolve_left hnR
-    exact (measureReal_eq_zero_iff).1 hreal
-  · intro hdvd hzero
-    have := hN n (le_trans (le_max_left _ _) hn) hdvd
-    have hreal : (bienaymeLaw μ.toMeasure).real (sizeEvent n) = 0 := by
-      simp [measureReal_def, hzero]
-    have hpos : 0 < (Scalar.latticeSpan μ : ℝ) * Scalar.stableDensity α 0 := mul_pos hd hp0
-    rw [hreal, mul_zero, zero_sub, abs_neg, abs_of_pos hpos] at this
-    linarith
-
 /-- The aperiodic corollary of 1.12: every large `n` is admissible. -/
-theorem sizeProb_ne_zero_eventually {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} (h : StableDomain μ α a)
+theorem sizeProb_ne_zero_eventually {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ}
+    (h : StableDomain μ α a)
     (hap : Aperiodic μ) :
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n → bienaymeLaw μ.toMeasure (sizeEvent n) ≠ 0 := by
   have hd := (aperiodic_iff_latticeSpan_eq_one h.critical h.nondegenerate).1 hap
@@ -443,13 +343,14 @@ theorem sizeProb_ne_zero_eventually {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ} 
 /-! ## 6. Finite variance: reuse of `stableDomain_of_finiteVariance`, and the ratio check -/
 
 /-- With finite variance, `norming` is `σ √(n/2)` (first branch of the definition). -/
-theorem norming_of_integrable_sq {ν : Measure ℤ} (h : Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν)
+theorem norming_of_integrable_sq {ν : Measure ℤ}
+    (h : Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν)
     (θ : ℝ) (n : ℕ) : norming ν θ n = Real.sqrt (variance ν) * Real.sqrt (n / 2) := by
   classical
   simp [norming, h]
 
-/-- **Proved reuse.** For a critical nondegenerate law with finite variance, the corrected
-norming at index `2` is exactly the sequence of `Scalar.stableDomain_of_finiteVariance`. -/
+/-- **Proved reuse.** For a critical nondegenerate law with finite variance, the norming at index
+`2` is exactly the sequence of `Scalar.stableDomain_of_finiteVariance`. -/
 theorem stableDomain_norming_finiteVariance {μ : PMF ℕ} (hc : IsCritical μ) (hne : μ 1 ≠ 1)
     (hfin : MemLp (fun j : ℕ => (j : ℝ)) 2 μ.toMeasure) :
     StableDomain μ 2 (norming (stepLaw μ) 2) := by
@@ -458,7 +359,7 @@ theorem stableDomain_norming_finiteVariance {μ : PMF ℕ} (hc : IsCritical μ) 
     (Scalar.memLp_step_of_memLp_offspring hfin).integrable_sq
   convert h using 1
   funext n
-  rw [norming_of_integrable_sq hsq, variance, mean_stepLaw hc]
+  rw [norming_of_integrable_sq hsq, BGW.Probability.RandomWalk.variance, mean_stepLaw hc]
   simp only [sub_zero]
   rw [Real.sqrt_div (by exact_mod_cast Nat.zero_le n)]
   ring
@@ -468,7 +369,8 @@ noncomputable def etaLaw (μ : PMF ℕ) : Measure ℤ :=
   (ProbabilityTheory.cond μ.toMeasure (Set.Ici 1)).map (fun k : ℕ => (k : ℤ) - 1)
 
 /-- **Proved algebra**: that limit squared, `μ₀ σ'^2/σ²`, is *strictly smaller* than
-`c = μ₀/(1-μ₀)` for `0 < μ₀ < 1`; so `B'_n / B_{n/μ₀} → c^{1/θ}` is false in finite variance. -/
+`c = μ₀/(1-μ₀)` for `0 < μ₀ < 1`; so `B'_n / B_{n/μ₀} → c^{1/θ}` is false in
+finite variance. -/
 theorem finiteVariance_ratio_sq_lt {m σ2 : ℝ} (hm0 : 0 < m) (hm1 : m < 1) (hσ : 0 < σ2) :
     m * (σ2 / (1 - m) - m / (1 - m) ^ 2) / σ2 < m / (1 - m) := by
   have h1 : 0 < 1 - m := by linarith
@@ -485,7 +387,7 @@ theorem finiteVariance_ratio_sq_lt {m σ2 : ℝ} (hm0 : 0 < m) (hm1 : m < 1) (h�
 /-- The Gaussian `p₁` at `θ = 2`: `e^{-x²/4}/√(4π)` (line 3 of 1.3). -/
 noncomputable def gaussDensity (x : ℝ) : ℝ := Real.exp (-x ^ 2 / 4) / Real.sqrt (4 * Real.pi)
 
-/-! ## 9. Additions after audit -/
+/-! ## 9. Gaussian convolution -/
 
 section GaussianConvolution
 
@@ -504,7 +406,8 @@ theorem integral_exp_neg_quadratic {A : ℝ} (hA : 0 < A) (B C : ℝ) :
   rw [integral_mul_const, integral_add_right_eq_self (fun u : ℝ => Real.exp (-A * u ^ 2))
     (B / (2 * A)), integral_gaussian]
 
-/-- `F₀(u) = (2π(1-μ₀))^{-1/2} exp(-μ₀² u²/(2(1-μ₀)))` (line 1849: `F₀(u) = √μ₀ F(μ₀^{3/2}u)`);
+/-- `F₀(u) = (2π(1-μ₀))^{-1/2} exp(-μ₀² u²/(2(1-μ₀)))` (line 1849:
+`F₀(u) = √μ₀ F(μ₀^{3/2}u)`);
 `μ₀ F₀` is the `N(0,(1-μ₀)/μ₀²)` density. -/
 noncomputable def F0 (m u : ℝ) : ℝ :=
   Real.exp (-(m ^ 2 * u ^ 2) / (2 * (1 - m))) / Real.sqrt (2 * Real.pi * (1 - m))
@@ -515,11 +418,10 @@ noncomputable def G0fv (m sp x u : ℝ) : ℝ :=
   Real.sqrt (m / (1 - m)) * gaussDensity (-(Real.sqrt (m / (1 - m)) * x) -
     Real.sqrt 2 * ((m / (1 - m)) * Real.sqrt (m / (1 - m))) * u / sp)
 
-/-- **Corrected Gaussian identity** (finite variance, line 1937-1940).  With
-`r = √μ₀ σ'/σ` (`σ'^2 = σ²/(1-μ₀) - μ₀/(1-μ₀)²`), the convolution `μ₀ ∫ F₀(u) G₀(u,x) du`
-equals `r p₁(r x)`.  The paper's `c^{1/2} p₁(c^{1/2} x)` is wrong: `r < c^{1/2}`
-(`r_lt_sqrt_c`); at `x = j/B'_n`, `r x = j / B_{n/μ₀}` as printed, only the prefactor and the
-inner scaling by `r` (not `√c`) are corrected. -/
+/-- **Gaussian convolution identity** (finite variance, lines 1937–1940). With
+`r = √μ₀ σ'/σ` and `σ'^2 = σ²/(1-μ₀) - μ₀/(1-μ₀)²`, the convolution
+`μ₀ ∫ F₀(u) G₀(u,x) du` equals `r p₁(r x)`. Here `r < c^{1/2}` (`r_lt_sqrt_c`),
+and at `x = j/B'_n` one has `r x = j / B_{n/μ₀}`. -/
 theorem gaussian_convolution_identity {m s sp : ℝ} (hm0 : 0 < m) (hm1 : m < 1) (hs : 0 < s)
     (hsp : 0 < sp) (h : sp ^ 2 = s ^ 2 / (1 - m) - m / (1 - m) ^ 2) (x : ℝ) :
     m * ∫ u : ℝ, F0 m u * G0fv m sp x u =
@@ -591,7 +493,7 @@ theorem gaussian_convolution_identity {m s sp : ℝ} (hm0 : 0 < m) (hm1 : m < 1)
     (m * K * Real.sqrt (Real.pi / A)) * Real.exp (-(r * x) ^ 2 / 4) by ring, hP]
   ring
 
-/-- `r < √c`: the prefactor of the corrected identity is strictly smaller than the printed one. -/
+/-- The Gaussian convolution prefactor `r` is strictly smaller than `√c`. -/
 theorem r_lt_sqrt_c {m s sp : ℝ} (hm0 : 0 < m) (hm1 : m < 1) (hs : 0 < s) (_hsp : 0 < sp)
     (h : sp ^ 2 = s ^ 2 / (1 - m) - m / (1 - m) ^ 2) :
     Real.sqrt m * sp / s < Real.sqrt (m / (1 - m)) := by

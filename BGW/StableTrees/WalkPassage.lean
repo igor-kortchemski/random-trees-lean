@@ -9,6 +9,8 @@ public import BGW.StableTrees.WalkPassageLimit
 import BGW.Probability.SkorokhodRepresentationReal
 import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mathlib.Probability.CDF
+import BGW.StableTrees.RealAttractionInteger
+import BGW.StableTrees.StableProcessAttraction
 
 /-!
 # Weak convergence of walk first-passage times

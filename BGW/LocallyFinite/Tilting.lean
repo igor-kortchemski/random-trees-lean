@@ -18,7 +18,7 @@ size event, including size zero, both conditioned measures are zero. No hypothes
 offspring mean or on a lattice span is used.
 
 This proves Proposition `prop:tilting` (Kennedy) of
-`papers/arXiv-2503.07530v2 (1)/subcritical_cauchy_final_arxiv.tex`, with the two offspring laws
+arXiv:2503.07530, with the two offspring laws
 interchanged in the displayed tilting relation. It does not construct a tilt with a prescribed
 mean or assert that such a tilt exists.
 -/

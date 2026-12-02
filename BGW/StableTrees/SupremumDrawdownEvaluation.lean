@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.SupremumFactorization
 public import BGW.StableTrees.SupremumDrawdownExponential
+import BGW.Probability.ExponentialSums
 
 /-! # The stable process transform at an exponential clock
 
@@ -81,7 +82,7 @@ private theorem lintegral_exp_neg_clockEval {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 
   rw [expClockLaw, lintegral_prod _ (by fun_prop)] at htime
   simp only [lintegral_const, measure_univ, mul_one] at htime
   rw [← htime]
-  simpa only [mul_comm] using lintegral_exp_mul_expMeasure hq hc
+  simpa only [mul_comm] using BGW.Probability.lintegral_exp_mul_expMeasure hq hc
 
 /-- Input for the division step: `E e^{-λ X_{e_q}} = q/(q-λ^θ)` for `0 ≤ λ < q^{1/θ}`
 (spectrally positive: `E e^{-λ X_t} = e^{t λ^θ}`), with integrability. -/

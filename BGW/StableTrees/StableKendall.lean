@@ -12,10 +12,12 @@ public import BGW.StableTrees.Scalar.Lattice
 public import BGW.StableTrees.Scalar.Normalization
 public import BGW.StableTrees.StableKendallLocal
 public import BGW.StableTrees.StableKendallRiemann
+import BGW.StableTrees.StableLawAttraction
 import Mathlib.Analysis.BoxIntegral.UnitPartition
 import Mathlib.Topology.ContinuousMap.BoundedCompactlySupported
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.Portmanteau
+public import BGW.StableTrees.RealAttractionInteger
 
 /-! # Kendall's identity for stable passage times
 

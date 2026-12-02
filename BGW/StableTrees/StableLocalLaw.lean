@@ -27,9 +27,6 @@ open MeasureTheory Set Filter Topology
 open scoped NNReal
 open BGW.Skorokhod
 
-/-- The zero local path. -/
-def BGW.Skorokhod.DLoc.zero : DLoc := ⟨fun _ => 0, IsCadlag.const⟩
-
 namespace BGW.StableTrees
 
 /-- At horizon zero, the stable process law is the Dirac mass at the zero path. -/

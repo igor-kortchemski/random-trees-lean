@@ -25,10 +25,9 @@ namespace BGW.StableTrees
 /-- The transition density is nonnegative at positive times. -/
 theorem stableDensityAt_nonneg {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (ht : 0 < t) (x : ℝ) :
     0 ≤ stableDensityAt θ t x := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
   rw [stableDensityAt]
   exact mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _)
-    (Scalar.stableDensity_nonneg h _)
+    (Scalar.stableDensity_nonneg_of_index hθ _)
 
 /-- The transition density is continuous in its spatial variable. -/
 theorem stableDensityAt_continuous {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
@@ -41,7 +40,6 @@ theorem stableDensityAt_continuous {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
 /-- The transition density integrates to one at positive times. -/
 theorem integral_stableDensityAt {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (ht : 0 < t) :
     ∫ x, stableDensityAt θ t x = 1 := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
   let c : ℝ := t ^ (-1 / θ)
   have hcpos : 0 < c := Real.rpow_pos_of_pos ht _
   have hc : c ≠ 0 := hcpos.ne'
@@ -52,17 +50,16 @@ theorem integral_stableDensityAt {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (ht : 
       simpa [smul_eq_mul] using congrArg (fun z : ℝ => c * z)
         (Measure.integral_comp_mul_left (fun y : ℝ => Scalar.stableDensity θ y) c)
     _ = 1 := by
-      rw [Scalar.integral_stableDensity h, abs_of_pos (inv_pos.mpr hcpos)]
+      rw [Scalar.integral_stableDensity_of_index hθ, abs_of_pos (inv_pos.mpr hcpos)]
       field_simp [hc]
 
 /-- The transition density is integrable at every positive time. -/
 theorem integrable_stableDensityAt {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (ht : 0 < t) :
     Integrable (stableDensityAt θ t) := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
   let c : ℝ := t ^ (-1 / θ)
   have hcpos : 0 < c := Real.rpow_pos_of_pos ht _
   have hcomp : Integrable (fun x => Scalar.stableDensity θ (c * x)) :=
-    (integrable_comp_mul_left_iff _ hcpos.ne').2 (Scalar.integrable_stableDensity h)
+    (integrable_comp_mul_left_iff _ hcpos.ne').2 (Scalar.integrable_stableDensity_of_index hθ)
   have hfun : stableDensityAt θ t = fun x =>
       c * Scalar.stableDensity θ (c * x) := by
     funext x

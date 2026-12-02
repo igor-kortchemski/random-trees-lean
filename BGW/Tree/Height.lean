@@ -258,3 +258,11 @@ theorem height_eq_card_recordMin (t : PlaneTree) (i : Fin t.size) :
     (List.getElem?_eq_getElem (by simpa only [length_vertices] using i.isLt))
 
 end BGW.PlaneTree
+
+namespace BGW.PlaneTree
+
+/-- The height of a plane tree: the maximal height (generation) of its vertices, the root
+having height zero. -/
+def treeHeight (τ : PlaneTree) : ℕ := Finset.univ.sup τ.height
+
+end BGW.PlaneTree

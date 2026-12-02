@@ -6,7 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.WalkPathFDD
-import BGW.Probability.WeakConvergence
+public import BGW.Probability.WeakConvergence
 import BGW.Skorokhod.MeasurableJumps
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -27,26 +27,6 @@ open scoped Topology
 namespace BGW.StableTrees
 
 open BGW.Skorokhod BGW.Probability.RealWalk
-
-/-- Almost sure pointwise convergence of measurable maps implies convergence of their laws. -/
-theorem tendsto_probabilityMeasure_map_of_ae_tendsto {Ω S : Type*} [MeasurableSpace Ω]
-    [MetricSpace S] [MeasurableSpace S] [BorelSpace S] (P : ProbabilityMeasure Ω)
-    {g : ℕ → Ω → S} {f : Ω → S} (hg : ∀ n, Measurable (g n)) (hf : Measurable f)
-    (hlim : ∀ᵐ ω ∂(P : Measure Ω), Tendsto (fun n => g n ω) atTop (𝓝 (f ω))) :
-    Tendsto (fun n => P.map (g n)) atTop (𝓝 (P.map f)) := by
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
-  intro φ
-  simp only [ProbabilityMeasure.toMeasure_map,
-    integral_map (hg _).aemeasurable φ.continuous.aestronglyMeasurable,
-    integral_map hf.aemeasurable φ.continuous.aestronglyMeasurable]
-  apply tendsto_integral_of_dominated_convergence (fun _ => ‖φ‖)
-  · intro n
-    exact (φ.continuous.measurable.comp (hg n)).aestronglyMeasurable
-  · exact integrable_const _
-  · intro n
-    exact Eventually.of_forall fun ω => φ.norm_coe_le_norm (g n ω)
-  · filter_upwards [hlim] with ω hω
-    exact φ.continuous.continuousAt.tendsto.comp hω
 
 private theorem ae_continuous_eval_of_no_jump {T : ℝ} (P : ProbabilityMeasure (D T ℝ))
     (t : Set.Icc (0 : ℝ) T)

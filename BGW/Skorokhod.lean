@@ -46,6 +46,8 @@ public import BGW.Skorokhod.ShiftIncrement
 public import BGW.Skorokhod.JumpDetection
 public import BGW.Skorokhod.ReverseBridge
 public import BGW.Skorokhod.JumpStopping
+public import BGW.Skorokhod.JumpMatching
+public import BGW.Skorokhod.JumpEnumeration
 public import BGW.Skorokhod.DLocShiftAt
 
 /-!

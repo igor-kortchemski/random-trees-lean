@@ -75,9 +75,8 @@ theorem continuousAt_vervaatD_wrap {f : D 1 ℝ}
     have ht' : (t : ℝ) ≤ c := ht
     exact ite_eq_left (by linarith)
 
-/-- If the first infimum time is positive and `f` is continuous there, then `V f` is continuous
-at `1` with value `f 1 - f 0` (C33.3, with the corrected premise `0 < g` of roadmap §8.3: for
-`f t = t` on `[0,1)` and `f 1 = 2` one has `g = 0` and `V f = f`, discontinuous at `1`). -/
+/-- If the first infimum time `g` is positive and `f` is continuous there, then `V f` is
+continuous at `1` with value `f 1 - f 0` (C33.3). -/
 theorem vervaatD_one_of_continuousAt {f : D 1 ℝ} (hg0 : 0 < (vervaatTime f : ℝ))
     (hg : ContinuousAt f (vervaatTime f)) :
     vervaatD f ⟨1, zero_le_one, le_rfl⟩ = f ⟨1, zero_le_one, le_rfl⟩ - f ⟨0, le_rfl, zero_le_one⟩ ∧

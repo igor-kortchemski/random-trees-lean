@@ -102,7 +102,7 @@ theorem countable_boundaryLevels {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (t : ℝ
     {ε : ℝ | 0 < ε ∧ 0 < (stableLocalLaw θ : Measure DLoc)
         {f | 0 < volume {s : ℝ | 0 ≤ s ∧ s ≤ (t : ℝ) ∧
           f.1 s.toNNReal = futureInf f t s.toNNReal + ε}}}.Countable := by
-  -- Countability only uses a path law and Fubini; keep the frozen stable-index premise.
+  -- Countability only uses a path law and Fubini.
   have _hθ := hθ
   let P := (stableLocalLaw θ : Measure DLoc)
   have hdisj : Pairwise (fun ε δ => Disjoint (boundarySet t ε) (boundarySet t δ)) := by

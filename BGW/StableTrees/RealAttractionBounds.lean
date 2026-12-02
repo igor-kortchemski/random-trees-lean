@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.RealAttraction
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Topology.MetricSpace.Sequences
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!

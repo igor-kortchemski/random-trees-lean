@@ -12,7 +12,7 @@ public import BGW.StableTrees.HeightProcess
 # Finite-path occupation observables
 
 Constant extension past the terminal endpoint lets the finite-horizon occupation
-functional use the sealed local-path height approximation.
+functional use the local-path height approximation.
 -/
 
 @[expose] public section
@@ -113,7 +113,7 @@ theorem futureInf_extendFinitePath (T : ℝ≥0) (f : D (T : ℝ) ℝ) {s t : �
   intro u
   exact extendFinitePath_apply T f _ (u.2.2.trans ht)
 
-/-- The sealed occupation approximation applied to the constant extension of a finite path. -/
+/-- The occupation approximation applied to the constant extension of a finite path. -/
 noncomputable def finiteHeightApprox (T t : ℝ≥0) (ε : ℝ) (f : D (T : ℝ) ℝ) : ℝ :=
   heightApprox ε (extendFinitePath T f) t
 

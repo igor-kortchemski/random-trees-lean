@@ -561,7 +561,7 @@ theorem measurable_normalizeExc (θ : ℝ) : Measurable (normalizeExc θ) := by
   have hpair : Measurable (fun e => (c e, e)) := hc.prodMk measurable_id
   simpa only [c, Function.comp_def] using (measurable_excursionScale_joint θ).comp hpair
 
-/-- Restriction of an excursion to the horizon `[0, T]`, as a path in the sealed compact space. -/
+/-- Restriction of an excursion to the horizon `[0, T]`, as a path in `D T ℝ`. -/
 noncomputable def excursionRestrict (T : ℝ≥0) (e : Excursion) : D (T : ℝ) ℝ :=
   DLoc.restrict T e.path
 

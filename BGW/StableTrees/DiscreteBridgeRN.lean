@@ -10,6 +10,7 @@ public import BGW.StableTrees.DiscreteBridgeDensity
 import BGW.Probability.Rounding
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Function.Floor
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Path prefix Radon–Nikodym identities for the discrete bridge

@@ -12,3 +12,7 @@ name = "«doc-gen4»"
 git = "https://github.com/leanprover/doc-gen4"
 # tag v4.35.0, matching lean-toolchain
 rev = "0e1ffe2e4ba5ecfdfaf15c65b8d3805dbb7134ae"
+
+# Documentation-only root importing every library module (written by make_umbrella.py).
+[[lean_lib]]
+name = "BGWDocs"

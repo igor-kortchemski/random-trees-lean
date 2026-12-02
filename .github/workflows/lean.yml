@@ -16,8 +16,15 @@ jobs:
   build:
     name: Build Lean library
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 360
     steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          docker-images: true
       - name: Check out sources
         uses: actions/checkout@v7
         with:
@@ -29,14 +36,21 @@ jobs:
           build: "false"
           use-mathlib-cache: "true"
       - name: Check all sources, public examples, axioms and documentation
-        run: python3 scripts/check.py
+        run: python3 scripts/check.py --jobs 4
 
   lint-report:
     name: Mathlib linter report (non-blocking)
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     continue-on-error: true
     steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          docker-images: true
       - name: Check out sources
         uses: actions/checkout@v7
         with:

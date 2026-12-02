@@ -5,6 +5,7 @@ Authors: Igor Kortchemski
 -/
 module
 
+public import BGW.LocallyFinite.SizeTailConditioning
 public import BGW.StableTrees.DiscreteForestPrefixUnconditioned
 
 /-!
@@ -26,17 +27,6 @@ theorem forestTail_pos (μ : PMF ℕ) (hc : IsCritical μ) (hne : μ 1 ≠ 1) (n
     0 < forestTail μ 1 n := by
   rw [← tailMass_eq_forestTail μ hc hne n]
   exact ENNReal.toReal_pos (bienaymeLaw_sizeGeEvent_ne_zero μ hc hne n) (measure_ne_top _ _)
-
-/-- The tail tree law is the conditional BGW measure when its tail mass is positive. -/
-theorem tailTreeLaw_toMeasure (μ : PMF ℕ) (n : ℕ)
-    (h : BGW.LocallyFinite.bienaymeLaw μ.toMeasure (Attraction.sizeGeEvent n) ≠ 0) :
-    (tailTreeLaw μ n).toMeasure =
-      (BGW.LocallyFinite.bienaymeLaw μ.toMeasure)[|Attraction.sizeGeEvent n] := by
-  have heq : tailTreeLaw μ n =
-      (⟨(BGW.LocallyFinite.bienaymeLaw μ.toMeasure)[|Attraction.sizeGeEvent n],
-        cond_isProbabilityMeasure h⟩ : ProbabilityMeasure BGW.LocallyFinite.Tree) :=
-    dite_eq_left h
-  exact congrArg ProbabilityMeasure.toMeasure heq
 
 /-- The exact tree law is the conditional BGW measure at every admissible size. -/
 theorem exactTreeLaw_toMeasure (μ : PMF ℕ) (n : ℕ) (h : Admissible μ n) :

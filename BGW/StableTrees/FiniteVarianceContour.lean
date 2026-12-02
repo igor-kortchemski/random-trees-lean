@@ -75,7 +75,7 @@ theorem finiteVarianceNorming_div (σ : ℝ) {z : ℕ} (hz : 0 < z) :
   simp only [pow_two, hs]
 
 /-- For one finite tree of any size `z = t.size`, the Aldous-normed contour path is
-`σ / (2√z)` times the sealed paper contour `PlaneTree.paperContourFunction` (`s ↦ C_{2z s}`). -/
+`σ / (2√z)` times the paper contour `PlaneTree.paperContourFunction` (`s ↦ C_{2z s}`). -/
 theorem treeContourPath_finiteVariance_paper (σ : ℝ) (t : PlaneTree) (s : unitInterval) :
     treeContourPath (fun n => (σ / 2) * Real.sqrt n) t.size 1 t.toLocallyFinite s =
       σ / (2 * Real.sqrt t.size) * t.paperContourFunction s := by

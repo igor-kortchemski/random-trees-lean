@@ -59,7 +59,7 @@ noncomputable def heightContourPath (B : ℕ → ℝ) (n : ℕ) (τ : BGW.Locall
   (treeHeightPath B n 1 τ, treeContourPath B n 1 τ)
 
 /-- **The exact-size height/contour law** on `[0,1]`: height and contour of ONE BGW tree
-conditioned on size exactly `n` (sealed K02 `exactTreeLaw`, totalized). -/
+conditioned on size exactly `n` (`exactTreeLaw`, totalized). -/
 noncomputable def exactHeightContourLaw (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (_hn : Admissible μ n) :
     ProbabilityMeasure (C(Set.Icc (0 : ℝ) 1, ℝ) × C(Set.Icc (0 : ℝ) 1, ℝ)) :=
   (exactTreeLaw μ n).map (heightContourPath B n)
@@ -72,7 +72,7 @@ noncomputable def contourHeightError (B : ℕ → ℝ) (n : ℕ) (a : ℝ≥0)
     |B n / n * treeContourLin τ (2 * (n : ℝ) * (t : ℝ)) -
       B n / n * treeHeightLin τ ((n : ℝ) * (t : ℝ))|
 
-/-- The (height, contour) pair in the library contour convention (`s ↦ C(2(z-1)s)`, sealed
+/-- The (height, contour) pair in the library contour convention (`s ↦ C(2(z-1)s)`,
 `PlaneTree.contourFunction`), scaled by `B n / n`; `0` contour for an infinite tree. -/
 noncomputable def heightLibContourPath (B : ℕ → ℝ) (n : ℕ) (τ : BGW.LocallyFinite.Tree) :
     C(Set.Icc (0 : ℝ) 1, ℝ) × C(Set.Icc (0 : ℝ) 1, ℝ) :=
@@ -81,7 +81,7 @@ noncomputable def heightLibContourPath (B : ℕ → ℝ) (n : ℕ) (τ : BGW.Loc
       (B n / n) • (PlaneTree.equivFiniteVertices.symm ⟨τ, h⟩).contourFunction
     else 0)
 
-/-- Measurability guard for the library-clock pair (Sol audit k13k16, finding 4). -/
+/-- Measurability guard for the library-clock pair. -/
 theorem measurable_heightLibContourPath (B : ℕ → ℝ) (n : ℕ) :
     Measurable (heightLibContourPath B n) := by
   apply (measurable_treeHeightPath B n 1).prodMk
@@ -161,13 +161,13 @@ theorem treeContourPath_toLocallyFinite (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0
   exact congrArg (fun x => B n / n * x) (treeContourLin_toLocallyFinite t _)
 
 /-- **Paper convention, exactly**: for a tree of size `n` the contour path at scale `2nt` is
-`(B n / n)` times the sealed `PlaneTree.paperContourFunction` (`s ↦ C_{2ζ s}`). -/
+`(B n / n)` times the `PlaneTree.paperContourFunction` (`s ↦ C_{2ζ s}`). -/
 theorem treeContourPath_eq_paperContourFunction (B : ℕ → ℝ) {n : ℕ} (t : PlaneTree)
     (ht : t.size = n) (s : unitInterval) :
     treeContourPath B n 1 t.toLocallyFinite s = B n / n * t.paperContourFunction s := by
   erw [treeContourPath_toLocallyFinite, PlaneTree.paperContourFunction_eq_contourLin, ht]
 
-/-- **Library convention** (`2(n-1)t`, sealed `PlaneTree.contourFunction`): uniformly within
+/-- **Library convention** (`2(n-1)t`, `PlaneTree.contourFunction`): uniformly within
 `2 |B n / n|` of the `2nt` convention. -/
 theorem abs_treeContourPath_sub_contourFunction_le (B : ℕ → ℝ) {n : ℕ} (t : PlaneTree)
     (ht : t.size = n) (s : unitInterval) :

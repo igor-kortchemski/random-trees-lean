@@ -12,12 +12,15 @@ public import BGW.StableTrees.Scalar.FiniteVariance
 public import BGW.StableTrees.Scalar.MaximalTightness
 public import BGW.StableTrees.Scalar.ForestWalkBridge
 public import BGW.StableTrees.Scalar.ForestBounds
-public import BGW.StableTrees.RegularVariation.Karamata
+public import BGW.Analysis.RegularVariation.Karamata
 public import BGW.StableTrees.MarchalWeights
 public import BGW.StableTrees.MarchalChain
 public import BGW.StableTrees.MarchalLaw
 public import BGW.StableTrees.Attraction.StableDomainTail
+public import BGW.StableTrees.Attraction.SizeProbability
 public import BGW.StableTrees.StableLaw
+public import BGW.StableTrees.StableLawAttraction
+public import BGW.StableTrees.StableLawAnalytic
 public import BGW.StableTrees.RealAttractionBounds
 public import BGW.StableTrees.StableLevyLaw
 public import BGW.StableTrees.RealWalkTightness
@@ -28,6 +31,7 @@ public import BGW.StableTrees.BridgePrefix
 public import BGW.StableTrees.StableProcess
 public import BGW.StableTrees.StableProcessReversal
 public import BGW.StableTrees.StableProcessMarkov
+public import BGW.StableTrees.IndexOne
 public import BGW.StableTrees.StableProcessBrownian
 public import BGW.StableTrees.StableLocalLaw
 public import BGW.StableTrees.BridgeProjective
@@ -106,6 +110,11 @@ public import BGW.StableTrees.StablePositivity
 public import BGW.StableTrees.StableBridgeUniformMinimum
 public import BGW.StableTrees.KendallAdapter
 public import BGW.StableTrees.StableKendall
+public import BGW.StableTrees.OffspringMean
+public import BGW.StableTrees.DiscreteForestFirstExcursion
+public import BGW.StableTrees.ExactContourAperiodic
+public import BGW.StableTrees.SmallTimeEnvelope
+public import BGW.StableTrees.SmallTimeRecordEnvelope
 
 /-!
 # Stable random trees
@@ -125,7 +134,9 @@ Aggregate of the stable-tree layer, for an index `1 < θ ≤ 2`:
   limits of trees with at least or exactly `n` vertices, with the identification at θ = 2;
 * the stable bridge, its unique minimum, Chaumont's Vervaat identity and the largest jump of
   the normalized excursion;
-* Marchal selection weights, the Marchal growth chain and its finite law.
+* Marchal selection weights, the Marchal growth chain and its finite law;
+* the index-one stable law `𝒞₁` (`IndexOne`): its characteristic function, uniqueness and Lévy
+  exponent.
 
 `CLASSICAL_THEORY_COVERAGE.md` names the module of each result (items C15–C36).
 -/

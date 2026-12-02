@@ -5,6 +5,7 @@ Authors: Igor Kortchemski
 -/
 module
 
+public import BGW.LocallyFinite.SizeTailConditioning
 public import BGW.StableTrees.DiscreteForestBlockLaw
 public import BGW.StableTrees.DiscreteForestFirstSuccess
 public import BGW.StableTrees.DiscreteForestTreeLaws
@@ -22,37 +23,6 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped ENNReal Classical
 
 namespace BGW.StableTrees.DiscreteForest
-
-/-- The inclusive size-tail event, including infinite trees, is measurable. -/
-theorem measurableSet_sizeGeEvent (n : ℕ) : MeasurableSet (Attraction.sizeGeEvent n) := by
-  have heq : Attraction.sizeGeEvent n = (⋃ k : Fin n, BGW.LocallyFinite.sizeEvent k)ᶜ := by
-    ext T
-    change (¬BGW.LocallyFinite.FiniteVertices T ∨
-      n ≤ {u | BGW.LocallyFinite.Present T u}.ncard) ↔
-      T ∉ ⋃ k : Fin n, BGW.LocallyFinite.sizeEvent k
-    simp only [mem_iUnion, BGW.LocallyFinite.sizeEvent, mem_ofPred_eq, not_exists]
-    constructor
-    · rintro (hinf | hn) k hk
-      · exact hinf hk.1
-      · have hkn := k.isLt
-        omega
-    · intro h
-      by_cases hf : BGW.LocallyFinite.FiniteVertices T
-      · right
-        by_contra hn
-        let k : Fin n := ⟨{u | BGW.LocallyFinite.Present T u}.ncard, by omega⟩
-        exact h k ⟨hf, rfl⟩
-      · exact Or.inl hf
-  rw [heq]
-  exact (MeasurableSet.iUnion fun k : Fin n => BGW.LocallyFinite.measurableSet_sizeEvent k).compl
-
-/-- On a finite tree, the inclusive tail event is the ordinary size inequality. -/
-theorem toLocallyFinite_mem_sizeGe (t : PlaneTree) (n : ℕ) :
-    t.toLocallyFinite ∈ Attraction.sizeGeEvent n ↔ n ≤ t.size := by
-  change (¬BGW.LocallyFinite.FiniteVertices t.toLocallyFinite ∨
-    n ≤ {u | BGW.LocallyFinite.Present t.toLocallyFinite u}.ncard) ↔ _
-  rw [BGW.LocallyFinite.ncard_present_toLocallyFinite]
-  exact or_iff_right (not_not_intro t.finiteVertices_toLocallyFinite)
 
 private theorem blockLF_mem_tail {ω : ℕ → ℕ} (hω : LadderFinite ω) (n r : ℕ) :
     blockLF ω r ∈ Attraction.sizeGeEvent n ↔

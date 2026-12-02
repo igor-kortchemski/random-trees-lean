@@ -30,7 +30,7 @@ fixed-band joint walk/occupation convergence.
 
 Choosing bands tending to zero outside the exceptional set and applying the
 approximation theorem identifies the joint walk/height finite-dimensional limit.
-At index two, the sealed height identity gives `X_t - I_t`, with constant one.
+At index two, the height identity gives `X_t - I_t`, with constant one.
 -/
 
 @[expose] public section

@@ -6,7 +6,9 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.RealAttraction
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import BGW.Tree.Height
+public import BGW.Probability.BridgeConvergence.Basic
 import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
@@ -23,9 +25,10 @@ open scoped Topology ENNReal NNReal Classical
 
 namespace BGW.StableTrees.DiscreteForest
 
-/-- The law of an iid sequence of offspring numbers with law `μ`, indexed from `0`. -/
+/-- The law of an iid sequence of offspring numbers with law `μ`, indexed from `0`. Forwards to
+`BGW.Probability.BridgeConvergence.natIidLaw`. -/
 noncomputable def offspringSeqLaw (μ : PMF ℕ) : ProbabilityMeasure (ℕ → ℕ) :=
-  ⟨Measure.infinitePi (fun _ : ℕ => μ.toMeasure), inferInstance⟩
+  BGW.Probability.BridgeConvergence.natIidLaw μ
 
 /-- The walk `W ω k = ∑_{i<k} (ω i - 1)`, with `W ω 0 = 0`. -/
 def walk (ω : ℕ → ℕ) (k : ℕ) : ℤ := ∑ i ∈ Finset.range k, ((ω i : ℤ) - 1)

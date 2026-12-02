@@ -9,12 +9,13 @@ public import BGW.StableTrees.UnpaddedContourClock
 
 import BGW.StableTrees.DiscreteHeightApproxCutoff
 import BGW.StableTrees.HeightTightnessUniformModulus
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Comparison of the padded and unpadded forest contours
 
 The walk maximum bounds the number of completed trees on a fixed contour
-horizon.  The height modulus and the sealed contour/height comparison then
+horizon.  The height modulus and the contour/height comparison then
 control the small clock shift uniformly.
 -/
 

@@ -6,8 +6,8 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.Probability.RealWalk
-public import BGW.StableTrees.Attraction.Defs
-public import BGW.StableTrees.Scalar.FiniteVariance
+import BGW.Probability.WeakConvergence
+import Mathlib.Topology.MetricSpace.Sequences
 public import BGW.StableTrees.StableLaw
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -15,9 +15,10 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 /-!
 # Real scalar stable attraction
 
-This module packages weak attraction of real iid sums, proves the convergence-of-types theorem
-for arbitrary eventually positive normalizers, and connects the real formulation to the existing
-integer walk and offspring stable-domain predicates.
+This module packages weak attraction of real iid sums and proves the convergence-of-types theorem
+for arbitrary eventually positive normalizers. It also identifies the exact stable law as attracted
+to itself under its natural normalizer. Integer and offspring adapters live in
+`RealAttractionInteger`.
 
 References: W. Feller, *An Introduction to Probability Theory and Its Applications*, vol. II,
 ch. XVII; N. H. Bingham, C. M. Goldie and J. L. Teugels, *Regular Variation* (1987), §1.5
@@ -30,7 +31,6 @@ open MeasureTheory ProbabilityTheory Filter Complex
 open scoped Topology
 
 namespace BGW.StableTrees
-
 open BGW.Probability.RealWalk
 
 /-- Real scalar attraction (audit correction 1): `B n > 0` only eventually; no monotonicity, no
@@ -263,82 +263,76 @@ theorem IsRealStableAttracted.tendsto_norming_ratio {ν : ProbabilityMeasure ℝ
     rw [hG0, Real.one_rpow] at heq
     linarith
 
-/-! ### Bridge from the integer predicate -/
+/-! ### Exact stable self-attraction -/
 
-/-- The cast pushforward of an integer step law to `ℝ`. -/
-noncomputable def castLaw (ν : Measure ℤ) [IsProbabilityMeasure ν] : ProbabilityMeasure ℝ :=
-  ⟨ν.map (fun z : ℤ => (z : ℝ)), inferInstance⟩
+/-- The empty sum of stable steps has the zero-time stable law, namely the Dirac mass at zero,
+for every `θ`, including indices with junk values. -/
+theorem sumLaw_stableLaw_zero (θ : ℝ) :
+    sumLaw (stableLaw θ) 0 = stableLawAt θ 0 := by
+  apply ProbabilityMeasure.toMeasure_injective
+  rw [sumLaw_zero]
+  by_cases hθ : θ = 0
+  · subst θ
+    change Measure.dirac 0 = Measure.map
+      (fun x : ℝ => (0 : ℝ) ^ (1 / (0 : ℝ)) * x) (stableLaw 0 : Measure ℝ)
+    rw [show (0 : ℝ) ^ (1 / (0 : ℝ)) = 1 by norm_num]
+    norm_num [stableLaw]
+  · have hzero : (0 : ℝ) ^ (1 / θ) = 0 := Real.zero_rpow (one_div_ne_zero hθ)
+    simp only [stableLawAt, ProbabilityMeasure.toMeasure_map]
+    rw [hzero]
+    simp
 
-private theorem map_intWalk_cast_succ (ν : Measure ℤ) (n : ℕ) :
-    ((Attraction.intWalk ν (n + 1)).map (fun z : ℤ => (z : ℝ))) =
-      ((Attraction.intWalk ν n).map (fun z : ℤ => (z : ℝ))) ∗
-        (ν.map (fun z : ℤ => (z : ℝ))) := by
-  simpa only [Attraction.intWalk, Int.coe_castAddHom] using
-    (Measure.map_conv_addMonoidHom (Int.castAddHom ℝ) (by fun_prop) :
-      ((Attraction.intWalk ν n ∗ ν).map (fun z : ℤ => (z : ℝ))) =
-        ((Attraction.intWalk ν n).map (fun z : ℤ => (z : ℝ))) ∗
-          (ν.map (fun z : ℤ => (z : ℝ))))
-
-/-- The real sum law of cast integer steps is the cast of the integer walk law. -/
-theorem sumLaw_castLaw (ν : Measure ℤ) [IsProbabilityMeasure ν] (n : ℕ) :
-    (sumLaw (castLaw ν) n : Measure ℝ) =
-      (Attraction.intWalk ν n).map (fun z : ℤ => (z : ℝ)) := by
+/-- The law of a sum of `n` independent `θ`-stable steps is exactly the stable law at natural time
+`n`; the proof treats zero separately and inducts at positive times with the stable convolution
+semigroup. -/
+theorem sumLaw_stableLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (n : ℕ) :
+    sumLaw (stableLaw θ) n = stableLawAt θ (n : ℝ) := by
+  have h_one : stableLawAt θ 1 = stableLaw θ := by
+    apply ProbabilityMeasure.toMeasure_injective
+    simp [stableLawAt]
   induction n with
-  | zero =>
-      rw [sumLaw_zero]
-      simp [Attraction.intWalk]
+  | zero => simpa using sumLaw_stableLaw_zero θ
   | succ n ih =>
-      rw [sumLaw_succ, map_intWalk_cast_succ, ih]
-      change Measure.map (fun z : ℤ => (z : ℝ)) (Attraction.intWalk ν n) ∗
-          (ν.map (fun z : ℤ => (z : ℝ))) =
-        Measure.map (fun z : ℤ => (z : ℝ)) (Attraction.intWalk ν n) ∗
-          (ν.map (fun z : ℤ => (z : ℝ)))
-      rfl
+      cases n with
+      | zero =>
+          apply ProbabilityMeasure.toMeasure_injective
+          simpa [sumLaw_zero, h_one] using (sumLaw_succ (stableLaw θ) 0)
+      | succ n =>
+          apply ProbabilityMeasure.toMeasure_injective
+          calc
+            (sumLaw (stableLaw θ) (n + 1 + 1) : Measure ℝ) =
+                (sumLaw (stableLaw θ) (n + 1) : Measure ℝ) ∗ (stableLaw θ : Measure ℝ) :=
+              sumLaw_succ _ _
+            _ = (stableLawAt θ ((n + 1 : ℕ) : ℝ) : Measure ℝ) ∗
+                (stableLawAt θ 1 : Measure ℝ) := by rw [ih, h_one]
+            _ = (stableLawAt θ (((n + 1 : ℕ) : ℝ) + 1) : Measure ℝ) :=
+              stableLawAt_conv hθ (by positivity) (by norm_num)
+            _ = (stableLawAt θ ((n + 1 + 1 : ℕ) : ℝ) : Measure ℝ) := by norm_num
 
-/-- (b) The existing integer attraction predicate (`Attraction/Defs.lean`, centering `0`)
-implies the real one for the cast step law, with the same normalizer; uses
-`eq_stableLaw_of_laplace` to identify the limit. -/
-theorem Attraction.IsStableAttracted.isRealStableAttracted {ν : Measure ℤ}
-    [IsProbabilityMeasure ν] {θ : ℝ} {B : ℕ → ℝ}
-    (h : Attraction.IsStableAttracted ν θ 0 B) :
-    IsRealStableAttracted (castLaw ν) θ B := by
-  obtain ⟨X, hX, hL, hconv⟩ := h.converges
-  have hXeq : X = (stableLaw θ : Measure ℝ) :=
-    eq_stableLaw_of_laplace h.alpha_mem hL
-  have hpos : ∀ᶠ n in atTop, 0 < B n := by
-    obtain ⟨N, hN⟩ := h.pos
-    exact (eventually_ge_atTop N).mono hN
-  refine ⟨h.alpha_mem, hpos, ?_⟩
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
-  intro f
-  have hconv' : Tendsto
-      (fun n => ∫ x, f x ∂(scaledSumLaw (castLaw ν) B n : Measure ℝ)) atTop
-      (𝓝 (∫ x, f x ∂X)) := by
-    refine (hconv f).congr' ?_
-    filter_upwards [] with n
-    have hmap : (scaledSumLaw (castLaw ν) B n : Measure ℝ) =
-        (Attraction.intWalk ν n).map (fun z : ℤ => (z : ℝ) / B n) := by
-      change Measure.map (fun x : ℝ => x / B n) (sumLaw (castLaw ν) n : Measure ℝ) = _
-      rw [sumLaw_castLaw]
-      rw [Measure.map_map (by fun_prop) (by fun_prop)]
-      rfl
-    rw [hmap]
-    have hfun : (fun z : ℤ => ((z : ℝ) - (n : ℝ) * 0) / B n) =
-        (fun z : ℤ => (z : ℝ) / B n) := by
-      funext z
-      simp
-    rw [hfun]
-  simpa [hXeq] using hconv'
-
-/-- The real offspring step law `K - 1`, as a cast of `stepLaw μ`. -/
-noncomputable def realOffspringStepLaw (μ : PMF ℕ) : ProbabilityMeasure ℝ :=
-  castLaw (stepLaw μ)
-
-/-- (c) Offspring bridge, through `stableDomain_isStableAttracted` and (b). -/
-theorem StableDomain.isRealStableAttracted {μ : PMF ℕ} {θ : ℝ} {a : ℕ → ℝ}
-    (h : StableDomain μ θ a) :
-    IsRealStableAttracted (realOffspringStepLaw μ) θ a := by
-  exact Attraction.IsStableAttracted.isRealStableAttracted
-    (Attraction.stableDomain_isStableAttracted h)
+/-- The `θ`-stable law is attracted to itself with the exact normalizer `n^(1/θ)`, without
+centering, monotonicity, or moment assumptions. -/
+theorem isRealStableAttracted_stableLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
+    IsRealStableAttracted (stableLaw θ) θ (fun n : ℕ => (n : ℝ) ^ (1 / θ)) := by
+  refine ⟨hθ, ?_, ?_⟩
+  · filter_upwards [eventually_gt_atTop 0] with n hn
+    exact Real.rpow_pos_of_pos (by exact_mod_cast hn) _
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    have hscale : 0 < (n : ℝ) ^ (1 / θ) :=
+      Real.rpow_pos_of_pos (by exact_mod_cast hn) _
+    symm
+    apply ProbabilityMeasure.toMeasure_injective
+    change Measure.map (fun x : ℝ => x / (n : ℝ) ^ (1 / θ))
+      (sumLaw (stableLaw θ) n : Measure ℝ) = (stableLaw θ : Measure ℝ)
+    rw [sumLaw_stableLaw hθ n]
+    change Measure.map (fun x : ℝ => x / (n : ℝ) ^ (1 / θ))
+      (Measure.map (fun x : ℝ => (n : ℝ) ^ (1 / θ) * x) (stableLaw θ : Measure ℝ)) = _
+    rw [Measure.map_map (by fun_prop) (by fun_prop)]
+    have hfun : (fun x : ℝ => x / (n : ℝ) ^ (1 / θ)) ∘
+        (fun x : ℝ => (n : ℝ) ^ (1 / θ) * x) = id := by
+      funext x
+      dsimp
+      field_simp
+    rw [hfun, Measure.map_id]
 
 end BGW.StableTrees

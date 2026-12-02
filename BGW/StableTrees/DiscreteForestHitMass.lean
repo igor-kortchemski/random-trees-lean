@@ -12,7 +12,7 @@ import BGW.Tree.ForestCycle
 /-!
 # Finite first-passage masses
 
-The finite count-vector law and the sealed forest-code correspondence give the
+The finite count-vector law and the forest-code correspondence give the
 mass of first passage to any strictly negative integer level.
 -/
 

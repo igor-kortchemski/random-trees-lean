@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.DiscreteForestBasic
 import Mathlib.Probability.Independence.InfinitePi
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Laws of shifted offspring sequences

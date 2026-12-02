@@ -104,14 +104,16 @@ theorem coe_conditionedVecOrJunk (μ : PMF ℕ) (n : ℕ)
   have hP := cond_isProbabilityMeasure hA
   simp [conditionedVecOrJunk, hP]
 
-/-- Law of the restriction of a path to `[0, a]`, `a ≤ 1`. -/
+/-- Law of the restriction of a path to `[0, a]`, `a ≤ 1`. Forwards to
+`BGW.Probability.BridgeConvergence.prefixLaw`, keeping this legacy argument order. -/
 noncomputable def restrictLaw (a : ℝ≥0) (ha : a ≤ 1) (P : ProbabilityMeasure (D 1 ℝ)) :
     ProbabilityMeasure (D (a : ℝ) ℝ) :=
-  P.map (BGW.Skorokhod.restrict (E := ℝ) (show (a : ℝ) ≤ 1 by exact_mod_cast ha))
+  BGW.Probability.BridgeConvergence.prefixLaw P a ha
 
-/-- The value of a path on `[0, a]` at its last time `a`. -/
+/-- The value of a path on `[0, a]` at its last time `a`. Forwards to
+`BGW.Probability.BridgeConvergence.endValue`. -/
 noncomputable def endValue (a : ℝ≥0) (x : D (a : ℝ) ℝ) : ℝ :=
-  x ⟨(a : ℝ), a.coe_nonneg, le_rfl⟩
+  BGW.Probability.BridgeConvergence.endValue a x
 
 /-- The rotation of an offspring vector at the Vervaat index of its step word. -/
 noncomputable def rotateVec {n : ℕ} (ω : Fin n → ℕ) : Fin n → ℕ :=

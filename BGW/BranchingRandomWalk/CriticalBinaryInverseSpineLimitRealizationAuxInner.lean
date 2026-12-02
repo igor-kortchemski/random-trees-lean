@@ -1,0 +1,80 @@
+/-
+Copyright (c) 2026 Igor Kortchemski. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Igor Kortchemski
+-/
+module
+
+public import BGW.BranchingRandomWalk.CriticalBinaryInverseSpineLimitRealizationAuxBarrier
+public import BGW.BranchingRandomWalk.CriticalBinaryInverseSpineLimitRealizationAuxTest
+
+/-!
+# Fixed-window inner limits for the inverse-spine realization
+
+The reverse-path conditional limit and marked history-mass limit give the restricted-integral
+inner limit whenever the barrier-one functional has countable positive-time discontinuity sets.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory ProbabilityTheory
+open scoped ENNReal BigOperators Topology
+
+namespace BGW.BranchingRandomWalk.CriticalBinaryInverseSpineRealization
+
+open BGW.LocallyFinite
+
+/-- The fixed-window restricted-integral limit follows from countable discontinuity sets. -/
+theorem tendsto_setIntegral_infiniteWindowFunctional_of_countable
+    (Λ : Measure (ℝ × (ℕ → ℝ))) {x : ℝ} (hx : 0 ≤ x)
+    (hlim : ∀ (K : ℕ) (F : ℝ × (Fin K → ℝ) → ℝ), ReverseExitTest K F →
+      Tendsto (fun L : ℝ => criticalMarkedReverseExitConditionalExpectation L x K F)
+        atTop (𝓝 (∫ p, F (reverseExitLimitObservation K p) ∂Λ)))
+    (κ : Option ℝ) (K : ℕ) (f : ℝ → ℝ) (hf : Measurable f)
+    (hcount : ∀ z : Fin K → ℝ, (∀ j, 0 ≤ z j) →
+      {t : ℝ | 0 < t ∧ ¬ContinuousAt
+        (fun t => criticalInfiniteWindowFunctional κ 1 K f (t, z)) t}.Countable) :
+    Tendsto (fun L : ℝ =>
+      ∫ m in markedStrictAboveHistoryEvent L x K,
+        criticalInfiniteWindowFunctional κ L K f (markedStrictAboveReverseExit L x K m)
+        ∂criticalPositiveMarkedFieldLaw x) atTop
+      (𝓝 (∫ p, criticalInfiniteWindowFunctional κ 1 K f
+        (reverseExitLimitObservation K p) ∂Λ)) := by
+  have htest := reverseExitTest_infiniteWindowFunctional_one_of_countable κ K f hf hcount
+  have hcond := hlim K (criticalInfiniteWindowFunctional κ 1 K f) htest
+  have hmass := tendsto_markedStrictAboveHistoryMass hx K
+  have hprod : Tendsto (fun L : ℝ =>
+      criticalMarkedReverseExitConditionalExpectation L x K
+          (criticalInfiniteWindowFunctional κ 1 K f) *
+        (criticalPositiveMarkedFieldLaw x (markedStrictAboveHistoryEvent L x K)).toReal)
+      atTop (𝓝 (∫ p, criticalInfiniteWindowFunctional κ 1 K f
+        (reverseExitLimitObservation K p) ∂Λ)) := by
+    simpa only [mul_one] using hcond.mul hmass
+  refine hprod.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ),
+    eventually_markedStrictAboveHistoryMass_pos hx K] with L hL hmassL
+  calc
+    criticalMarkedReverseExitConditionalExpectation L x K
+          (criticalInfiniteWindowFunctional κ 1 K f) *
+        (criticalPositiveMarkedFieldLaw x (markedStrictAboveHistoryEvent L x K)).toReal =
+        ∫ m in markedStrictAboveHistoryEvent L x K,
+          criticalInfiniteWindowFunctional κ 1 K f (markedStrictAboveReverseExit L x K m)
+          ∂criticalPositiveMarkedFieldLaw x := by
+      let _ := criticalPositiveMarkedFieldLaw_probability hx
+      have hmeas := (measurable_criticalInfiniteWindowFunctional κ 1 K f hf).comp
+        (measurable_markedStrictAboveReverseExit L x K)
+      refine (integral_eq_markedStrictAboveConditionalExpectation_mul hmassL
+        (measure_ne_top _ _) ?_).symm
+      exact (Integrable.of_bound hmeas.aestronglyMeasurable 1 (Eventually.of_forall fun m => by
+        rw [Real.norm_eq_abs]
+        exact abs_infiniteWindowFunctional_le_one κ K f _)).integrableOn
+    _ = ∫ m in markedStrictAboveHistoryEvent L x K,
+          criticalInfiniteWindowFunctional κ L K f (markedStrictAboveReverseExit L x K m)
+          ∂criticalPositiveMarkedFieldLaw x := by
+      apply integral_congr_ae
+      filter_upwards with m
+      exact (infiniteWindowFunctional_eq_of_pos κ hL K f hf _).symm
+
+end BGW.BranchingRandomWalk.CriticalBinaryInverseSpineRealization

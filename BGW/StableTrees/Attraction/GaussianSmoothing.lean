@@ -17,8 +17,8 @@ public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansi
 The characteristic-function defect is obtained at moving frequencies. The centering
 phase disappears on taking moduli. The exponent of the squared stable modulus is
 `2 * cos (π * θ / 2) * |t| ^ θ`, which is negative for nonzero `t`.
-Ported from `BGWLeaves/StableAnalysis/GaussianSmoothing.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/GaussianSmoothing.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -27,6 +27,7 @@ open MeasureTheory ProbabilityTheory Complex Filter Set
 open scoped Topology ComplexConjugate
 
 namespace BGW.StableTrees.Attraction.GaussianSmoothing
+open BGW.Probability.RandomWalk
 
 open BGW.StableTrees.Attraction
 open BGW.StableTrees.Attraction.TransformConvergence

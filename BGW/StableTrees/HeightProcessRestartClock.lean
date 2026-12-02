@@ -18,7 +18,7 @@ lie on opposite sides of that offset. Fixed-time gap-freeness identifies it with
 surviving old support top, without evaluating height at a separately chosen crossing time.
 
 The contact additivity used here is inherited from `height_ancestor_clock_identity`.
-The fresh path law is the sealed deterministic-time Markov law. All source almost-everywhere
+The fresh path law is the deterministic-time Markov law. All source almost-everywhere
 statements use Stieltjes ancestral concentration, with the old endpoint retained.
 -/
 

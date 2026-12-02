@@ -9,6 +9,7 @@ public import BGW.StableTrees.HeightTightnessRegeneration
 import BGW.StableTrees.DiscreteHeightApproxCutoff
 import BGW.StableTrees.Survival
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Tightness of the running maximum of the forest height

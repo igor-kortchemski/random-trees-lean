@@ -12,7 +12,7 @@ public import BGW.StableTrees.TailPair
 /-!
 # Exact-size walk and height prefix laws
 
-Both coordinates come from one tree, with the sealed terminal walk convention. The
+Both coordinates come from one tree, with the terminal walk convention. The
 restriction and marginal identities identify the law with the existing walk-prefix API.
 -/
 
@@ -28,12 +28,12 @@ open BGW.StableTrees.DiscreteForest BGW.StableTrees.PathTail BGW.StableTrees.Tai
   BGW.StableTrees.ExactPrefix
 
 /-- **The exact-size pair law on `[0,a]`**: the (walk, height) pair of ONE BGW tree conditioned
-on size exactly `n` (sealed K02 `exactTreeLaw`, totalized), at scales `nt`, `1/B n`, `B n / n`. -/
+on size exactly `n` (`exactTreeLaw`, totalized), at scales `nt`, `1/B n`, `B n / n`. -/
 noncomputable def exactPairLaw (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (_hn : Admissible μ n)
     (a : ℝ≥0) : ProbabilityMeasure (D (a : ℝ) ℝ × C(Set.Icc (0 : ℝ) (a : ℝ), ℝ)) :=
   (exactTreeLaw μ n).map (treePairPath B n a)
 
-/-- The walk marginal of the exact pair law is the sealed K07 exact walk prefix law. -/
+/-- The walk marginal of the exact pair law is the exact walk prefix law. -/
 theorem exactPairLaw_map_fst {μ : PMF ℕ} {B : ℕ → ℝ} {n : ℕ} (hn : Admissible μ n) (a : ℝ≥0)
     (ha : a ∈ Ioo (0 : ℝ≥0) 1) :
     (exactPairLaw μ B n hn a).map Prod.fst = exactWalkPrefixLaw μ B n hn a ha.2.le := by
@@ -43,7 +43,7 @@ theorem exactPairLaw_map_fst {μ : PMF ℕ} {B : ℕ → ℝ} {n : ℕ} (hn : Ad
   rw [Measure.map_map measurable_fst (measurable_treePairPath B n a)]
   exact (exactWalkPrefixLaw_eq_map_exactTreeLaw hn a ha).symm
 
-/-- The walk marginal of the target is the sealed K07 target (every `θ`). -/
+/-- The walk marginal of the target is the walk prefix target (every `θ`). -/
 theorem map_fst_restrictPair_excLaw (θ : ℝ) (a : ℝ≥0) (ha : a ∈ Ioo (0 : ℝ≥0) 1) :
     ((excLaw θ).map (restrictPair ha.2.le)).map Prod.fst =
       (unitExcursionLaw θ).map (excursionRestrict a) := by

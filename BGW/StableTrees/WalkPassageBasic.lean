@@ -13,6 +13,7 @@ public import BGW.Skorokhod.ExitPartition
 import BGW.LocallyFinite.ForestWalkLaw
 import Mathlib.Data.ENat.Lattice
 import Mathlib.Data.Fin.Tuple.Take
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # First passage of the canonical offspring walk

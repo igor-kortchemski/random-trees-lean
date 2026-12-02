@@ -67,4 +67,8 @@ theorem finite_size_le (n : ℕ) : {t : PlaneTree | t.size ≤ n}.Finite := by
 theorem finite_size_eq (n : ℕ) : {t : PlaneTree | t.size = n}.Finite :=
   (finite_size_le n).subset fun _ ht => le_of_eq ht
 
+/-- Plane trees with `m` vertices form a finite type. -/
+noncomputable instance fintypeSizeEq (m : ℕ) : Fintype {t : PlaneTree // t.size = m} :=
+  (finite_size_eq m).fintype
+
 end BGW.PlaneTree

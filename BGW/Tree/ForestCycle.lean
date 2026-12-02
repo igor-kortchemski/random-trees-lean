@@ -314,6 +314,199 @@ noncomputable def forestWeight (p : ℕ → ℝ≥0∞) (ℓ n : ℕ) : ℝ≥0�
   ∑' ts : PlaneForest,
     if ts.length = ℓ ∧ PlaneForest.size ts = n then (ts.map (PlaneTree.weight p)).prod else 0
 
+/-- Forests with no components have weight one exactly at total size zero. -/
+theorem forestWeight_zero (p : ℕ → ℝ≥0∞) (r : ℕ) :
+    forestWeight p 0 r = if r = 0 then 1 else 0 := by
+  classical
+  unfold forestWeight
+  by_cases hr : r = 0
+  · subst r
+    rw [tsum_eq_single []]
+    · simp [PlaneForest.size]
+    · intro ts hts
+      simp only [ite_eq_right_iff]
+      intro h
+      exact absurd (List.length_eq_zero_iff.mp h.1) hts
+  · rw [ite_eq_right hr]
+    apply ENNReal.tsum_eq_zero.mpr
+    intro ts
+    by_cases hts : ts = []
+    · simp [hts, PlaneForest.size, Ne.symm hr]
+    · have hlen : ts.length ≠ 0 := fun h => hts (List.length_eq_zero_iff.mp h)
+      simp [hlen]
+private def fixedLengthAppendEquiv (a b : ℕ) :
+    ({us : PlaneForest // us.length = a} × {vs : PlaneForest // vs.length = b}) ≃
+      {ts : PlaneForest // ts.length = a + b} where
+  toFun z := ⟨z.1.1 ++ z.2.1, by simp [z.1.2, z.2.2]⟩
+  invFun ts :=
+    (⟨ts.1.take a, by simp [List.length_take, ts.2]⟩,
+      ⟨ts.1.drop a, by simp [ts.2]⟩)
+  left_inv z := by
+    rcases z with ⟨⟨us, hus⟩, ⟨vs, hvs⟩⟩
+    simp [hus]
+  right_inv ts := by
+    apply Subtype.ext
+    exact List.take_append_drop a ts.1
+/-- Ordered forest convolution: splitting after `a` components gives two independent size
+summands whose total is the size of the original `a + b`-component forest. -/
+theorem forestWeight_append (p : ℕ → ℝ≥0∞) (a b r : ℕ) :
+    forestWeight p (a + b) r = ∑' mn : ℕ × ℕ,
+      if mn.1 + mn.2 = r then forestWeight p a mn.1 * forestWeight p b mn.2 else 0 := by
+  classical
+  let W : PlaneForest → ℝ≥0∞ := fun ts => (ts.map (PlaneTree.weight p)).prod
+  let e := fixedLengthAppendEquiv a b
+  have hW (us vs : PlaneForest) : W (us ++ vs) = W us * W vs := by
+    simp [W, List.map_append]
+  let Q : PlaneForest × PlaneForest → ℝ≥0∞ := fun z =>
+    if z.1.length = a ∧ z.2.length = b ∧ PlaneForest.size z.1 + PlaneForest.size z.2 = r
+    then W z.1 * W z.2 else 0
+  let g : PlaneForest × PlaneForest → ℕ × ℕ := fun z =>
+    (PlaneForest.size z.1, PlaneForest.size z.2)
+  calc
+    forestWeight p (a + b) r = ∑' ts : PlaneForest,
+        Set.indicator {ts : PlaneForest | ts.length = a + b}
+          (fun ts => if PlaneForest.size ts = r then W ts else 0) ts := by
+      unfold forestWeight
+      apply tsum_congr
+      intro ts
+      by_cases ht : ts.length = a + b <;> simp [Set.indicator, ht, W]
+    _ = ∑' ts : {ts : PlaneForest // ts.length = a + b},
+        if PlaneForest.size ts.1 = r then W ts.1 else 0 :=
+      (@tsum_subtype ℝ≥0∞ PlaneForest _ _ {ts : PlaneForest | ts.length = a + b}
+        (fun ts => if PlaneForest.size ts = r then W ts else 0)).symm
+    _ = ∑' z : {us : PlaneForest // us.length = a} × {vs : PlaneForest // vs.length = b},
+        if PlaneForest.size (z.1.1 ++ z.2.1) = r then W (z.1.1 ++ z.2.1) else 0 := by
+      exact (e.tsum_eq (fun ts => if PlaneForest.size ts.1 = r then W ts.1 else 0)).symm
+    _ = ∑' us : {us : PlaneForest // us.length = a},
+        ∑' vs : {vs : PlaneForest // vs.length = b},
+          if PlaneForest.size (us.1 ++ vs.1) = r then W (us.1 ++ vs.1) else 0 :=
+      @ENNReal.tsum_prod {us : PlaneForest // us.length = a}
+        {vs : PlaneForest // vs.length = b}
+        (fun us vs => if PlaneForest.size (us.1 ++ vs.1) = r then W (us.1 ++ vs.1) else 0)
+    _ = ∑' us : PlaneForest, Set.indicator {us : PlaneForest | us.length = a}
+        (fun us => ∑' vs : {vs : PlaneForest // vs.length = b},
+          if PlaneForest.size (us ++ vs.1) = r then W (us ++ vs.1) else 0) us :=
+      (@tsum_subtype ℝ≥0∞ PlaneForest _ _ {us : PlaneForest | us.length = a}
+        (fun us => ∑' vs : {vs : PlaneForest // vs.length = b},
+          if PlaneForest.size (us ++ vs.1) = r then W (us ++ vs.1) else 0))
+    _ = ∑' us : PlaneForest, ∑' vs : PlaneForest, Q (us, vs) := by
+      apply tsum_congr
+      intro us
+      by_cases hu : us.length = a
+      · simp only [Set.indicator, hu, Set.mem_ofPred_eq, ite_true]
+        calc
+          _ = ∑' vs : PlaneForest, Set.indicator {vs : PlaneForest | vs.length = b}
+              (fun vs => if PlaneForest.size (us ++ vs) = r then W (us ++ vs) else 0) vs :=
+            @tsum_subtype ℝ≥0∞ PlaneForest _ _ {vs : PlaneForest | vs.length = b}
+              (fun vs => if PlaneForest.size (us ++ vs) = r then W (us ++ vs) else 0)
+          _ = _ := by
+            apply tsum_congr
+            intro vs
+            by_cases hv : vs.length = b <;>
+              simp [Q, Set.indicator, hu, hv, PlaneForest.size, List.map_append, hW]
+      · simp only [Set.indicator, hu, Set.mem_ofPred_eq, ite_false]
+        symm
+        apply ENNReal.tsum_eq_zero.mpr
+        intro vs
+        simp [Q, hu]
+    _ = ∑' z : PlaneForest × PlaneForest, Q z := ENNReal.tsum_prod.symm
+    _ = ∑' mn : ℕ × ℕ, ∑' z : g ⁻¹' {mn}, Q z.1 :=
+      (ENNReal.tsum_fiberwise Q g).symm
+    _ = ∑' mn : ℕ × ℕ, if mn.1 + mn.2 = r then
+        forestWeight p a mn.1 * forestWeight p b mn.2 else 0 := by
+      apply tsum_congr
+      rintro ⟨m, n⟩
+      by_cases hmn : m + n = r
+      · rw [tsum_subtype, @ENNReal.tsum_prod PlaneForest PlaneForest
+          (fun us vs => Set.indicator (g ⁻¹' {(m, n)}) Q (us, vs))]
+        simp only [hmn, ite_true]
+        unfold forestWeight
+        rw [← @ENNReal.tsum_mul_right PlaneForest
+          (∑' vs : PlaneForest, if vs.length = b ∧ PlaneForest.size vs = n then W vs else 0)
+          (fun us => if us.length = a ∧ PlaneForest.size us = m then W us else 0)]
+        apply tsum_congr
+        intro us
+        rw [← ENNReal.tsum_mul_left]
+        apply tsum_congr
+        intro vs
+        by_cases hu : PlaneForest.size us = m <;>
+          by_cases hv : PlaneForest.size vs = n <;>
+            by_cases hua : us.length = a <;>
+              by_cases hvb : vs.length = b <;>
+                simp [Q, g, Set.indicator, hu, hv, hua, hvb, hmn]
+      · simp only [hmn, ite_false]
+        apply ENNReal.tsum_eq_zero.mpr
+        intro z
+        simp only [Q, ite_eq_right_iff]
+        intro hz
+        exfalso
+        apply hmn
+        have hzsum : PlaneForest.size z.1.1 + PlaneForest.size z.1.2 = m + n := by
+          simpa [g] using congrArg (fun q : ℕ × ℕ => q.1 + q.2) z.2
+        exact hzsum.symm.trans hz.2.2
+
+/-- A finite vector of component counts has the forest weight of its total component count. -/
+theorem forestWeight_vec (p : ℕ → ℝ≥0∞) {q : ℕ} (j : Fin q → ℕ) (r : ℕ) :
+    (∑' f : Fin q → ℕ, if ∑ i, f i = r then ∏ i, forestWeight p (j i) (f i) else 0) =
+      forestWeight p (∑ i, j i) r := by
+  classical
+  induction q generalizing r with
+  | zero =>
+      simp only [Fin.sum_univ_zero, forestWeight_zero]
+      by_cases hr : r = 0
+      · simp [hr]
+      · simp [hr, Ne.symm hr]
+  | succ q ih =>
+      let e := Fin.consEquiv (fun _ : Fin (q + 1) => ℕ)
+      rw [← e.tsum_eq]
+      simp only [Fin.sum_univ_succ, Fin.prod_univ_succ]
+      change (∑' z : ℕ × (Fin q → ℕ), if z.1 + ∑ i, z.2 i = r then
+        forestWeight p (j 0) z.1 * ∏ i : Fin q, forestWeight p (j i.succ) (z.2 i) else 0) = _
+      rw [@ENNReal.tsum_prod ℕ (Fin q → ℕ) (fun m f =>
+        if m + ∑ i, f i = r then forestWeight p (j 0) m *
+          ∏ i : Fin q, forestWeight p (j i.succ) (f i) else 0)]
+      calc
+        _ = ∑' m : ℕ, ∑' n : ℕ, if m + n = r then
+            forestWeight p (j 0) m * forestWeight p (∑ i : Fin q, j i.succ) n else 0 := by
+          apply tsum_congr
+          intro m
+          let H : (Fin q → ℕ) → ℝ≥0∞ := fun f =>
+            if m + ∑ i, f i = r then forestWeight p (j 0) m *
+              ∏ i : Fin q, forestWeight p (j i.succ) (f i) else 0
+          change (∑' f, H f) = ∑' n : ℕ, if m + n = r then
+            forestWeight p (j 0) m * forestWeight p (∑ i : Fin q, j i.succ) n else 0
+          calc
+            _ = ∑' n : ℕ, ∑' f : (fun f : Fin q → ℕ => ∑ i, f i) ⁻¹' {n}, H f.1 :=
+              (ENNReal.tsum_fiberwise H (fun f : Fin q → ℕ => ∑ i, f i)).symm
+            _ = ∑' n : ℕ, if m + n = r then forestWeight p (j 0) m *
+                (∑' f : Fin q → ℕ, if ∑ i, f i = n then
+                  ∏ i : Fin q, forestWeight p (j i.succ) (f i) else 0) else 0 := by
+              apply tsum_congr
+              intro n
+              rw [tsum_subtype]
+              by_cases hmn : m + n = r
+              · simp only [hmn, ite_true]
+                rw [← ENNReal.tsum_mul_left]
+                apply tsum_congr
+                intro f
+                by_cases hf : ∑ i, f i = n <;> simp [H, Set.indicator, hf, hmn]
+              · simp only [hmn, ite_false]
+                apply ENNReal.tsum_eq_zero.mpr
+                intro f
+                by_cases hf : ∑ i, f i = n <;> simp [H, Set.indicator, hf, hmn]
+            _ = ∑' n : ℕ, if m + n = r then
+                forestWeight p (j 0) m * forestWeight p (∑ i : Fin q, j i.succ) n else 0 := by
+              apply tsum_congr
+              intro n
+              rw [ih (fun i => j i.succ) n]
+        _ = forestWeight p (j 0 + ∑ i : Fin q, j i.succ) r := by
+          exact (@ENNReal.tsum_prod ℕ ℕ (fun m n =>
+            if m + n = r then forestWeight p (j 0) m *
+              forestWeight p (∑ i : Fin q, j i.succ) n else 0)).symm.trans
+            (forestWeight_append p (j 0) (∑ i : Fin q, j i.succ) r).symm
+
+
+
 /-- The weights of forests reindexed by their codes. -/
 theorem forestWeight_eq_tsum_codes (p : ℕ → ℝ≥0∞) {ℓ : ℕ} (hℓ : 1 ≤ ℓ) (n : ℕ) :
     forestWeight p ℓ n = ∑' x : List ℤ,

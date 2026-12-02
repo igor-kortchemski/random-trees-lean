@@ -13,6 +13,8 @@ import BGW.Probability.SkorokhodRepresentation
 import BGW.Skorokhod.PolishTightness
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import BGW.Probability.Rounding
+import BGW.StableTrees.RealAttractionInteger
+import BGW.StableTrees.StableProcessAttraction
 
 /-!
 # Convergence of strict prefixes of the discrete bridge
@@ -66,41 +68,125 @@ private theorem ae_prefix_lattice {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
   rw [endValue_forestWalkPath, div_mul_cancel₀ _ (h.pos n hn).ne', round_intCast]
   exact hω
 
-private theorem density_tendsto_on_lattice {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
+/-- Shift of an integer `z` onto the residue class of `-R` modulo `d`, by at most `d`. -/
+private def latticeShift (d R : ℕ) (z : ℤ) : ℤ :=
+  z - (z + R) % d
+
+private theorem dvd_latticeShift (d R : ℕ) (z : ℤ) : (d : ℤ) ∣ latticeShift d R z + R := by
+  refine ⟨(z + R) / d, ?_⟩
+  have h := Int.emod_add_mul_ediv (z + R) d
+  unfold latticeShift
+  linarith
+
+private theorem latticeShift_of_dvd {d R : ℕ} {z : ℤ} (h : (d : ℤ) ∣ z + R) :
+    latticeShift d R z = z := by
+  rw [latticeShift, Int.emod_eq_zero_of_dvd h, sub_zero]
+
+private theorem abs_latticeShift_sub_le {d : ℕ} (hd : 1 ≤ d) (R : ℕ) (z : ℤ) :
+    |((latticeShift d R z : ℤ) : ℝ) - z| ≤ d := by
+  have hd0 : (d : ℤ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
+  have h0 := Int.emod_nonneg (z + R) hd0
+  have h1 := Int.emod_lt_of_pos (z + R) (show (0 : ℤ) < d by exact_mod_cast hd)
+  have heq : ((latticeShift d R z : ℤ) : ℝ) - z = -(((z + R) % d : ℤ) : ℝ) := by
+    rw [latticeShift, Int.cast_sub]
+    ring
+  rw [heq, abs_neg, abs_of_nonneg (by exact_mod_cast h0)]
+  exact_mod_cast h1.le
+
+/-- The bridge prefix density with its remaining endpoint shifted onto the lattice of the walk.
+It agrees almost surely with `bridgePathDensity` under the unconditioned prefix law, and it
+converges along every convergent sequence of paths. -/
+private noncomputable def latticePathDensity (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (a : ℝ≥0)
+    (x : D (a : ℝ) ℝ) : ℝ :=
+  walkProb μ ((n - ⌊(a : ℝ) * n⌋₊ : ℕ) : ℤ)
+      (latticeShift (Scalar.latticeSpan μ) (n - ⌊(a : ℝ) * n⌋₊)
+        (-1 - round (endValue a x * B n))) /
+    walkProb μ (n : ℤ) (-1)
+
+private theorem measurable_latticePathDensity (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (a : ℝ≥0) :
+    Measurable (latticePathDensity μ B n a) :=
+  ((measurable_of_countable (fun z : ℤ => walkProb μ ((n - ⌊(a : ℝ) * n⌋₊ : ℕ) : ℤ)
+    (latticeShift (Scalar.latticeSpan μ) (n - ⌊(a : ℝ) * n⌋₊) (-1 - z)))).comp
+    (measurable_rounded_end B n a)).div_const _
+
+/-- Admissibility puts the endpoint `-1` on the lattice, so a lattice prefix endpoint leaves a
+lattice remaining endpoint. -/
+private theorem dvd_remaining_of_dvd {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ} (h : StableDomain μ θ B)
+    {n : ℕ} (hn : Admissible μ n) (a : ℝ≥0) (ha : a ∈ Ioo (0 : ℝ≥0) 1) {r : ℤ}
+    (hr : (Scalar.latticeSpan μ : ℤ) ∣ r + ⌊(a : ℝ) * n⌋₊) :
+    (Scalar.latticeSpan μ : ℤ) ∣ (-1 - r) + (n - ⌊(a : ℝ) * n⌋₊ : ℕ) := by
+  have hdivn : (Scalar.latticeSpan μ : ℤ) ∣ (-1 : ℤ) + n := by
+    by_contra hnd
+    have hzero := Scalar.walkProb_eq_zero_of_not_dvd h hnd
+    have hpos := walkProb_neg_one_pos hn
+    rw [hzero] at hpos
+    exact (lt_irrefl 0) hpos
+  have hfloor : ⌊(a : ℝ) * n⌋₊ ≤ n := by
+    apply Nat.floor_le_of_le
+    have haR : (a : ℝ) ≤ 1 := by exact_mod_cast ha.2.le
+    exact mul_le_of_le_one_left (Nat.cast_nonneg _) haR
+  have hh := dvd_sub hdivn hr
+  simpa only [Nat.cast_sub hfloor] using (show (Scalar.latticeSpan μ : ℤ) ∣
+    (-1 - r) + ((n : ℤ) - ⌊(a : ℝ) * n⌋₊) by convert hh using 1; ring)
+
+private theorem latticePathDensity_ae_eq {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
+    (h : StableDomain μ θ B) {n : ℕ} (hn : Admissible μ n) (hn1 : 1 ≤ n) (a : ℝ≥0)
+    (ha : a ∈ Ioo (0 : ℝ≥0) 1) :
+    (fun x => ENNReal.ofReal (bridgePathDensity μ B n a x)) =ᵐ[
+      (stepPathLaw (realOffspringStepLaw μ) (a : ℝ) B n : Measure (D (a : ℝ) ℝ))]
+      fun x => ENNReal.ofReal (latticePathDensity μ B n a x) := by
+  filter_upwards [ae_prefix_lattice h hn1 a] with x hx
+  rw [latticePathDensity, latticeShift_of_dvd (dvd_remaining_of_dvd h hn a ha hx)]
+  rfl
+
+/-- Every value of the shifted density is a value of `bridgePathDensity`, at a constant path. -/
+private theorem exists_latticePathDensity_eq (μ : PMF ℕ) {B : ℕ → ℝ} {n : ℕ} (hB : B n ≠ 0)
+    (a : ℝ≥0) (x : D (a : ℝ) ℝ) :
+    ∃ x' : D (a : ℝ) ℝ, latticePathDensity μ B n a x = bridgePathDensity μ B n a x' := by
+  obtain ⟨s, hs⟩ : ∃ s : ℤ, s = latticeShift (Scalar.latticeSpan μ) (n - ⌊(a : ℝ) * n⌋₊)
+      (-1 - round (endValue a x * B n)) := ⟨_, rfl⟩
+  let c : ℝ := ((-1 - s : ℤ) : ℝ) / B n
+  refine ⟨BGW.Skorokhod.ofContinuous (ContinuousMap.const _ c), ?_⟩
+  have hend : endValue a (BGW.Skorokhod.ofContinuous (ContinuousMap.const _ c)) * B n =
+      ((-1 - s : ℤ) : ℝ) := by
+    change c * B n = _
+    exact div_mul_cancel₀ _ hB
+  rw [latticePathDensity, bridgePathDensity, ← hs, hend, round_intCast, sub_sub_cancel]
+
+private theorem latticePathDensity_tendsto {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) {q : ℕ → ℕ} (hqtop : Tendsto q atTop atTop)
     (hq : ∀ k, Admissible μ (q k)) (a : ℝ≥0) (ha : a ∈ Ioo (0 : ℝ≥0) 1)
-    {x : ℕ → D (a : ℝ) ℝ} {y : D (a : ℝ) ℝ} (hx : Tendsto x atTop (𝓝 y))
-    (hlat : ∀ᶠ k in atTop, (Scalar.latticeSpan μ : ℤ) ∣
-      round (endValue a (x k) * B (q k)) + ⌊(a : ℝ) * q k⌋₊) :
-    Tendsto (fun k => bridgePathDensity μ B (q k) a (x k)) atTop
+    {x : ℕ → D (a : ℝ) ℝ} {y : D (a : ℝ) ℝ} (hx : Tendsto x atTop (𝓝 y)) :
+    Tendsto (fun k => latticePathDensity μ B (q k) a (x k)) atTop
       (𝓝 (bridgePrefixWeight θ (a : ℝ) a.coe_nonneg y)) := by
+  let d := Scalar.latticeSpan μ
+  let R : ℕ → ℕ := fun k => q k - ⌊(a : ℝ) * q k⌋₊
+  let z₀ : ℕ → ℤ := fun k => -1 - round (endValue a (x k) * B (q k))
   have he := ((lipschitzWith_one_eval_right (E := ℝ) a.coe_nonneg).continuous.tendsto y).comp hx
   have hBtop := (Scalar.tendsto_atTop h).comp hqtop
   have hr := round_normalized_tendsto he hBtop
-  have hz : Tendsto (fun k => (((-1 - round (endValue a (x k) * B (q k))) : ℤ) : ℝ) /
-      B (q k)) atTop (𝓝 (-endValue a y)) := by
+  have hz₀ : Tendsto (fun k => (z₀ k : ℝ) / B (q k)) atTop (𝓝 (-endValue a y)) := by
     have ht := (hBtop.const_div_atTop (-1 : ℝ)).sub hr
-    simpa only [Function.comp_def, endValue, Int.cast_sub, Int.cast_neg, Int.cast_one,
-      sub_div, zero_sub] using ht
-  have hdiv : ∀ᶠ k in atTop, (Scalar.latticeSpan μ : ℤ) ∣
-      (-1 - round (endValue a (x k) * B (q k))) +
-        (q k - ⌊(a : ℝ) * q k⌋₊ : ℕ) := by
-    filter_upwards [hlat] with k hk
-    have hdivn : (Scalar.latticeSpan μ : ℤ) ∣ (-1 : ℤ) + q k := by
-      by_contra hn
-      have hzero := Scalar.walkProb_eq_zero_of_not_dvd h hn
-      have hpos := walkProb_neg_one_pos (hq k)
-      rw [hzero] at hpos
-      exact (lt_irrefl 0) hpos
-    have hfloor : ⌊(a : ℝ) * q k⌋₊ ≤ q k := by
-      apply Nat.floor_le_of_le
-      have haR : (a : ℝ) ≤ 1 := by exact_mod_cast ha.2.le
-      exact mul_le_of_le_one_left (Nat.cast_nonneg _) haR
-    have hh := dvd_sub hdivn hk
-    simpa only [Nat.cast_sub hfloor] using (show (Scalar.latticeSpan μ : ℤ) ∣
-      (-1 - round (endValue a (x k) * B (q k))) + ((q k : ℤ) - ⌊(a : ℝ) * q k⌋₊) by
-        convert hh using 1; ring)
-  exact bridgeRatio_tendsto h hqtop hq a ha hz hdiv
+    simpa only [z₀, Function.comp_def, endValue, BGW.Probability.BridgeConvergence.endValue,
+      Int.cast_sub, Int.cast_neg, Int.cast_one, sub_div, zero_sub] using ht
+  have hsmall : Tendsto (fun k => ((latticeShift d (R k) (z₀ k) : ℝ) - z₀ k) / B (q k))
+      atTop (𝓝 0) := by
+    apply squeeze_zero_norm' _ (hBtop.const_div_atTop (d : ℝ))
+    filter_upwards [hqtop.eventually (eventually_ge_atTop 1)] with k hk
+    have hB := h.pos (q k) hk
+    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hB]
+    exact div_le_div_of_nonneg_right
+      (abs_latticeShift_sub_le (Scalar.latticeSpan_pos h.critical h.nondegenerate) _ _) hB.le
+  have hz : Tendsto (fun k => (latticeShift d (R k) (z₀ k) : ℝ) / B (q k)) atTop
+      (𝓝 (-endValue a y)) := by
+    have ht := hz₀.add hsmall
+    rw [add_zero] at ht
+    refine ht.congr fun k => ?_
+    rw [← add_div]
+    congr 1
+    ring
+  exact bridgeRatio_tendsto h hqtop hq a ha hz
+    (Eventually.of_forall fun k => dvd_latticeShift d (R k) (z₀ k))
 
 /-- **Prefix convergence of the walk bridge**: for every `a ∈ (0,1)` the law of the walk bridge
 on `[0,a]` converges to the corresponding prefix of the stable bridge. -/
@@ -117,75 +203,44 @@ theorem tendsto_restrictLaw_walkBridgeLaw {μ : PMF ℕ} {θ : ℝ} {B : ℕ →
     have hh := hq k
     rw [this] at hh
     exact hh (by simp [LocallyFinite.sizeEvent_zero])
-  let P := fun k => stepPathLaw (realOffspringStepLaw μ) (a : ℝ) B (q k)
-  let Q := stableProcessLaw θ (a : ℝ)
-  have hconv : Tendsto P atTop (𝓝 Q) := (h.tendsto_stepPathLaw ha0).comp hqtop
-  obtain ⟨X, Y, hXm, hYm, hXlaw, hYlaw, hXY⟩ :=
-    BGW.Probability.exists_tendsto_ae_of_tendsto hconv
-  have hlat : ∀ᵐ ω ∂(volume : Measure unitInterval), ∀ k,
-      (Scalar.latticeSpan μ : ℤ) ∣ round (endValue a (X k ω) * B (q k)) +
-        ⌊(a : ℝ) * q k⌋₊ := by
-    apply ae_all_iff.mpr
-    intro k
-    have hh := ae_prefix_lattice h (hq1 k) a
-    change ∀ᵐ x ∂(P k : Measure (D (a : ℝ) ℝ)), _ at hh
-    rw [← hXlaw k] at hh
-    exact ae_of_ae_map (hXm k).aemeasurable hh
-  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
-  intro φ
-  let F := fun k ω => bridgePathDensity μ B (q k) a (X k ω) * φ (X k ω)
-  let F₀ := fun ω => bridgePrefixWeight θ (a : ℝ) a.coe_nonneg (Y ω) * φ (Y ω)
-  have hFm (k : ℕ) : Measurable (F k) :=
-    ((measurable_bridgePathDensity μ B (q k) a).comp (hXm k)).mul
-      (φ.continuous.measurable.comp (hXm k))
-  have hlim : ∀ᵐ ω ∂(volume : Measure unitInterval),
-      Tendsto (fun k => F k ω) atTop (𝓝 (F₀ ω)) := by
-    filter_upwards [hXY, hlat] with ω hω hlω
-    exact (density_tendsto_on_lattice h hqtop hq a ha hω
-      (Eventually.of_forall hlω)).mul (φ.continuous.tendsto _ |>.comp hω)
-  obtain ⟨C, hC⟩ := bridgePathDensity_le h a ha
-  have hbound : ∃ K : ℝ, ∀ᶠ k in atTop,
-      ∀ᵐ ω ∂(volume : Measure unitInterval), ‖F k ω‖ ≤ K := by
-    refine ⟨max C 0 * ‖φ‖, ?_⟩
-    filter_upwards [hqtop.eventually hC] with k hk
-    apply ae_of_all
-    intro ω
-    have hd := hk (hq k) (X k ω)
-    rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg hd.1]
-    exact mul_le_mul (hd.2.trans (le_max_left _ _)) (φ.norm_coe_le_norm _)
-      (norm_nonneg _) (le_max_right _ _)
-  have hint := tendsto_integral_filter_of_norm_le_const
-    (Eventually.of_forall fun k => (hFm k).aestronglyMeasurable) hbound hlim
-  have hnn (n : ℕ) (x : D (a : ℝ) ℝ) : 0 ≤ bridgePathDensity μ B n a x :=
-    div_nonneg (Scalar.walkProb_nonneg _ _ _) (Scalar.walkProb_nonneg _ _ _)
-  have hsrc (k : ℕ) : (∫ x, φ x ∂(restrictLaw a ha.2.le (walkBridgeLaw μ B (q k) (hq k)))) =
-      ∫ ω, F k ω ∂(volume : Measure unitInterval) := by
-    rw [restrictLaw_walkBridgeLaw_eq_withDensity (hq k) (h.pos (q k) (hq1 k)).ne' a ha,
-      integral_withDensity_eq_integral_toReal_smul
-        (f := fun x => ENNReal.ofReal (bridgePathDensity μ B (q k) a x))
-        (ENNReal.measurable_ofReal.comp (measurable_bridgePathDensity μ B (q k) a))
-        (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-    simp only [ENNReal.toReal_ofReal (hnn _ _), smul_eq_mul]
-    change (∫ x, bridgePathDensity μ B (q k) a x * φ x ∂(P k : Measure _)) = _
-    rw [← hXlaw k, integral_map (hXm k).aemeasurable]
-    exact ((measurable_bridgePathDensity μ B (q k) a).mul
-        φ.continuous.measurable).aestronglyMeasurable
-  have htgt : (∫ x, φ x ∂(restrictLaw a ha.2.le (stableBridgeLaw θ))) =
-      ∫ ω, F₀ ω ∂(volume : Measure unitInterval) := by
-    change (∫ x, φ x ∂((stableBridgeLaw θ : Measure (D 1 ℝ)).map
-      (BGW.Skorokhod.restrict (show (a : ℝ) ≤ 1 by exact_mod_cast ha.2.le)))) = _
-    rw [map_restrict_stableBridgeLaw h.alpha_mem ha0 ha1, bridgePrefixLaw,
-      integral_withDensity_eq_integral_toReal_smul
-        (f := fun x => ENNReal.ofReal (bridgePrefixWeight θ (a : ℝ) a.coe_nonneg x))
-        (ENNReal.measurable_ofReal.comp (measurable_bridgePrefixWeight h.alpha_mem a.coe_nonneg))
-        (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-    simp only [ENNReal.toReal_ofReal
-      (bridgePrefixWeight_nonneg h.alpha_mem a.coe_nonneg ha1 _), smul_eq_mul]
-    change (∫ x, bridgePrefixWeight θ (a : ℝ) a.coe_nonneg x * φ x ∂(Q : Measure _)) = _
-    rw [← hYlaw, integral_map hYm.aemeasurable]
-    exact ((measurable_bridgePrefixWeight h.alpha_mem a.coe_nonneg).mul
-        φ.continuous.measurable).aestronglyMeasurable
-  simpa only [hsrc, htgt] using hint
+  let U := fun k => stepPathLaw (realOffspringStepLaw μ) 1 B (q k)
+  let Q := stableProcessLaw θ 1
+  have hUa (k : ℕ) : BGW.Probability.BridgeConvergence.prefixLaw (U k) a ha.2.le =
+      stepPathLaw (realOffspringStepLaw μ) (a : ℝ) B (q k) := by
+    apply Subtype.ext
+    refine (Measure.map_map (μ := (iidLaw (realOffspringStepLaw μ) : Measure (ℕ → ℝ)))
+      (measurable_restrict (show (a : ℝ) ≤ 1 by exact_mod_cast ha.2.le))
+      (measurable_realStepPath 1 (q k) (B (q k)))).trans ?_
+    change _ = Measure.map (realStepPath (a : ℝ) (q k) (B (q k)))
+      (iidLaw (realOffspringStepLaw μ) : Measure (ℕ → ℝ))
+    congr 1
+  have hQa : BGW.Probability.BridgeConvergence.prefixLaw Q a ha.2.le =
+      stableProcessLaw θ (a : ℝ) :=
+    map_restrict_stableProcessLaw h.alpha_mem ha0 ha1.le
+  refine BGW.Probability.BridgeConvergence.tendsto_prefixLaw_of_withDensity U
+    (fun k => walkBridgeLaw μ B (q k) (hq k)) Q (stableBridgeLaw θ) ha
+    (fun k => latticePathDensity μ B (q k) a) (bridgePrefixWeight θ (a : ℝ) a.coe_nonneg)
+    ((h.tendsto_stepPathLaw one_pos).comp hqtop)
+    (IsStableLevyLaw.ae_continuousAt h.alpha_mem one_pos
+      (isStableLevyLaw_stableProcessLaw h.alpha_mem one_pos) _) ?_ ?_
+    (fun k => measurable_latticePathDensity μ B (q k) a)
+    (measurable_bridgePrefixWeight h.alpha_mem a.coe_nonneg)
+    (fun hx => latticePathDensity_tendsto h hqtop hq a ha hx) ?_
+  · refine Eventually.of_forall fun k => ?_
+    change ((restrictLaw a ha.2.le (walkBridgeLaw μ B (q k) (hq k)) :
+      ProbabilityMeasure (D (a : ℝ) ℝ)) : Measure (D (a : ℝ) ℝ)) = _
+    rw [restrictLaw_walkBridgeLaw_eq_withDensity (hq k) (h.pos (q k) (hq1 k)).ne' a ha, hUa k]
+    exact withDensity_congr_ae (latticePathDensity_ae_eq h (hq k) (hq1 k) a ha)
+  · rw [hQa]
+    change (stableBridgeLaw θ : Measure (D 1 ℝ)).map (BGW.Skorokhod.restrict ha1.le) = _
+    rw [map_restrict_stableBridgeLaw h.alpha_mem ha0 ha1, bridgePrefixLaw]
+  · obtain ⟨C, hC⟩ := bridgePathDensity_le h a ha
+    refine ⟨C, ?_⟩
+    filter_upwards [hqtop.eventually hC, hqtop.eventually (eventually_ge_atTop 1)]
+      with k hk hk1 x
+    obtain ⟨x', hx'⟩ := exists_latticePathDensity_eq μ (h.pos (q k) hk1).ne' a x
+    rw [hx']
+    exact hk (hq k) x'
 
 
 end BGW.StableTrees.DiscreteBridge

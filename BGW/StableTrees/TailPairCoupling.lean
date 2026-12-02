@@ -12,6 +12,7 @@ public import BGW.StableTrees.PathTailRepresentation
 public import BGW.StableTrees.PathTailReconstruction
 import BGW.Skorokhod.PolishTightness
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Full-sequence coupling for localized long-block extraction

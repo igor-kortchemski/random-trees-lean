@@ -514,3 +514,6 @@ theorem isStoppingTime_strictPassageBelow (x : ℝ) :
 end DLoc
 
 end BGW.Skorokhod
+
+/-- The zero local path. -/
+def BGW.Skorokhod.DLoc.zero : BGW.Skorokhod.DLoc := ⟨fun _ => 0, IsCadlag.const⟩

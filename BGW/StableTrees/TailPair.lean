@@ -11,6 +11,7 @@ import BGW.StableTrees.PathTailIntegralComparison
 import BGW.StableTrees.PathTailGoodEvent
 import BGW.MetricMeasure.WeakPerturbation
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Size-tail convergence of the walk and height pair

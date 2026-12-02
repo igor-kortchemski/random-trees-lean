@@ -78,4 +78,26 @@ theorem iid_branch_groups (μ : Measure ℕ) [IsProbabilityMeasure μ] (k : ℕ)
       rw [hi, Measure.infinitePi_map_curry
         (fun (_ : Fin (k + 1)) (_ : Address) => μ), Measure.infinitePi_eq_pi]
 
+/-- Regrouping an iid field over a probability space `(α, μ)` yields `k + 1` independent iid
+branch groups, indexed by `Fin (k + 1)`: the image of `infinitePi μ` under
+`f ↦ (i, u) ↦ f (branchAddress k (i, u))` is `Measure.pi` of `k + 1` copies of `infinitePi μ`.
+This is the additive measurable-type companion of `iid_branch_groups`; `branchAddress` and the
+existing natural-valued theorem are unchanged. -/
+theorem iid_branch_groups' {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) [IsProbabilityMeasure μ] (k : ℕ) :
+    (Measure.infinitePi (fun _ : Address => μ)).map
+        (fun f (i : Fin (k + 1)) (u : Address) => f (branchAddress k (i, u))) =
+      Measure.pi (fun _ : Fin (k + 1) => Measure.infinitePi (fun _ : Address => μ)) := by
+  have hi := Measure.map_infinitePi_infinitePi_of_inj
+    (P := fun _ : Address => μ) (branchAddress_injective k)
+  calc
+    _ = ((Measure.infinitePi (fun _ : Address => μ)).map
+          (fun f q => f (branchAddress k q))).map
+          (MeasurableEquiv.curry (Fin (k + 1)) Address α) := by
+      rw [Measure.map_map (by fun_prop) (by fun_prop)]
+      rfl
+    _ = _ := by
+      rw [hi, Measure.infinitePi_map_curry
+        (fun (_ : Fin (k + 1)) (_ : Address) => μ), Measure.infinitePi_eq_pi]
+
 end BGW.LocallyFinite

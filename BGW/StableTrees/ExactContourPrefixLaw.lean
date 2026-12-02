@@ -11,7 +11,7 @@ import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 /-!
 # Height prefix laws under exact-size conditioning
 
-The height marginal of the sealed joint prefix theorem supplies tightness on every
+The height marginal of the joint prefix theorem supplies tightness on every
 strictly smaller time interval.
 -/
 

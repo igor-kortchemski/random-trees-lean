@@ -11,7 +11,7 @@ public import BGW.StableTrees.ForestLocalLimit
 # Discrete forest mass adapters
 
 The definitions of admissibility, forest masses, tails and prefix weights are
-shared with the sealed periodic local-limit interface.
+shared with the periodic local-limit interface.
 -/
 
 @[expose] public section
@@ -25,7 +25,7 @@ namespace BGW.StableTrees.DiscreteForest
 theorem summable_forestMass (μ : PMF ℕ) (j : ℕ) : Summable (fun r => forestMass μ j r) :=
   Scalar.summable_forestWeight_toReal μ j
 
-/-- The shifted-sum form of `forestTail` agrees with the indicator form of K03. -/
+/-- The shifted-sum form of `forestTail` agrees with the indicator form. -/
 theorem forestTail_eq_tsum_shift (μ : PMF ℕ) (j r : ℕ) (hs : Summable (forestMass μ j)) :
     forestTail μ j r = ∑' k, forestMass μ j (r + k) := by
   unfold forestTail

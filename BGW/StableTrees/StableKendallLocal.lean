@@ -10,6 +10,7 @@ public import BGW.StableTrees.StableDensityAPI
 public import BGW.StableTrees.Scalar.LocalLimit
 public import BGW.StableTrees.Scalar.Lattice
 public import BGW.StableTrees.Scalar.Normalization
+public import BGW.StableTrees.RealAttractionInteger
 
 /-! # Local limit for walk passage times
 

@@ -38,7 +38,7 @@ theorem GoodLongExtractionPath.continuousAt_firstLong_ends {M : ℝ≥0} {f : DL
   exact ⟨hreg.2.1.add hf.infContinuous.continuousAt,
     hreg.2.2.1.add hf.infContinuous.continuousAt⟩
 
-/-- The selected excursion path is the sealed translated stopped cut at its selected endpoints.
+/-- The selected excursion path is the translated stopped cut at its selected endpoints.
 Reference: Billingsley (1999), Chapter 3. -/
 private theorem GoodLongExtractionPath.firstLongMark_path {M : ℝ≥0} {f : DLoc}
     (hf : GoodLongExtractionPath M f) :

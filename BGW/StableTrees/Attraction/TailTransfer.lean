@@ -15,8 +15,8 @@ Let `μ` be an offspring law with `μ[j, ∞) = j ^ (-θ) * L j` for `j ≥ 1`, 
 For `ν = stepLaw μ` (the law of `K - 1`) the strict tail `T x = ν {z | x < z}` satisfies
 `T x = μ[⌊x⌋₊ + 2, ∞)` for `x ≥ 0`; this module shows that `T` is regularly varying at infinity of
 index `-θ` (a consequence of the uniform convergence theorem) and eventually positive.
-Ported from `BGWLeaves/StableAnalysis/TailTransfer.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/TailTransfer.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -25,11 +25,13 @@ open MeasureTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.TailTransfer
+open BGW.Analysis.RegularVariation
+open BGW.Analysis.RegularVariation.MonotoneDensity
 
 open BGW.StableTrees
 open BGW.StableTrees.Attraction
 open BGW.StableTrees.Attraction.MonotoneDensity
-open BGW.StableTrees.Attraction.SlowVariation
+open BGW.Analysis.RegularVariation.SlowVariation
 
 /-- The index `⌊x⌋₊ + 2` as a real number. -/
 noncomputable def floorShift (x : ℝ) : ℝ := ((⌊x⌋₊ + 2 : ℕ) : ℝ)

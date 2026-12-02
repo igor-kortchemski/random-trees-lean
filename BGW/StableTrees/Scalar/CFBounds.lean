@@ -196,7 +196,7 @@ theorem exists_norm_stepCF_pow_le_exp (h : StableDomain μ α a) :
   set k := n / m with hk
   have hk_le : m * k ≤ n := Nat.mul_div_le n m
   have hk_ge : (n : ℝ) / m / 2 ≤ k := by
-    have := BGW.StableTrees.half_le_natFloor hnm1
+    have := BGW.Analysis.RegularVariation.half_le_natFloor hnm1
     rwa [Nat.floor_div_eq_div] at this
   have hφ1 : ‖stepCF μ θ‖ ≤ 1 := norm_stepCF_le μ θ
   have hpow : ‖stepCF μ θ‖ ^ n ≤ q' ^ k := by

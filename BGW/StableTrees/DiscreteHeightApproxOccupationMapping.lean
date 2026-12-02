@@ -9,6 +9,8 @@ public import BGW.StableTrees.DiscreteHeightApproxJoint
 public import BGW.StableTrees.DiscreteHeightApproxOccupationContinuity
 import BGW.Probability.WeakConvergence
 import BGW.StableTrees.StableProcessLaw
+import BGW.StableTrees.RealAttractionInteger
+import BGW.StableTrees.StableProcessAttraction
 
 /-!
 # Continuous mapping for fixed-band occupations

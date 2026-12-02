@@ -12,8 +12,8 @@ import Mathlib.Data.List.GetD
 /-!
 # The integer and real ladder-block coding adapter
 
-Finite ladder times identify K02's equality hits and K04's weak real hits, their selected
-indices, and the closed increments of the decoded first long tree.
+At finite ladder times the equality hits agree with the weak real hits, as do the selected
+indices and the closed increments of the decoded first long tree.
 -/
 
 @[expose] public section
@@ -24,7 +24,7 @@ open scoped Classical NNReal
 
 namespace BGW.StableTrees.PathTail
 
-/-- Real offspring-minus-one increments, matching the sealed forest pushforward. -/
+/-- Real offspring-minus-one increments, matching the forest pushforward. -/
 def realForestIncrements (ω : ℕ → ℕ) (i : ℕ) : ℝ := ((ω i : ℤ) - 1 : ℝ)
 
 private theorem partialSum_realForestIncrements (ω : ℕ → ℕ) (k : ℕ) :
@@ -76,7 +76,7 @@ private theorem increments_blockLF {ω : ℕ → ℕ} (hω : DiscreteForest.Ladd
   rw [DiscreteForest.blockLF, ht, PlaneTree.increments, DiscreteForest.degrees_blockTree hω]
   simp only [DiscreteForest.blockDegrees, List.map_map, Function.comp_def]
 
-/-- K02 first-long-tree closed increments agree exactly with K04 selected block increments. -/
+/-- The first long tree's closed increments agree exactly with the selected block increments. -/
 theorem closedTreeIncrementSeq_firstLongTree {ω : ℕ → ℕ}
     (hω : DiscreteForest.LadderFinite ω) (n : ℕ) :
     closedTreeIncrementSeq (DiscreteForest.firstLongTree n ω) =

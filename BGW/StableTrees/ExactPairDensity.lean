@@ -74,7 +74,7 @@ private theorem ae_tail_good_prefix {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
 
 /-- **Weighted identity at a larger horizon** (the repair): for `a ≤ a' < 1` with
 `⌊an⌋ + 1 ≤ ⌊a'n⌋`, the exact pair law on `[0,a]` is the `[0,a]`-restriction of the tail pair law
-on `[0,a']` weighted by the sealed walk weight at `a'` (a function of the walk value at `a'`). -/
+on `[0,a']` weighted by the walk weight at `a'` (a function of the walk value at `a'`). -/
 theorem exactPairLaw_eq_map_withDensity {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) {n : ℕ} (hn : Admissible μ n) {a a' : ℝ≥0} (haa' : a ≤ a')
     (ha' : a' ∈ Ioo (0 : ℝ≥0) 1) (hm : ⌊(a : ℝ) * n⌋₊ + 1 ≤ ⌊(a' : ℝ) * n⌋₊) :

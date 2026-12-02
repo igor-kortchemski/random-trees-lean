@@ -9,8 +9,14 @@ From this folder:
 ```sh
 lake update
 lake exe cache get
-DOCGEN_SRC=github lake build BGW:docs
+python3 make_umbrella.py
+DOCGEN_SRC=github lake build BGWDocs:docs
 ```
+
+doc-gen4 documents the import closure of a library's root module. `import BGW` loads only the core
+areas (the opt-in areas and some specialized modules are imported by name), so `make_umbrella.py`
+writes `BGWDocs.lean`, a documentation-only module that imports `BGW` and every module under `BGW/`;
+it is generated, not committed. Rerun the script after adding or moving modules.
 
 The pages are written to `.lake/build/doc/` (open `index.html`). Documentation is generated for the
 whole import closure, including the Mathlib modules the library uses, so the first run takes a while;
@@ -21,6 +27,6 @@ not committed; `lake-manifest.json` pins doc-gen4's own dependencies.
 the GitHub repository. In a local clone with another remote, use `DOCGEN_SRC=file` (links to local
 files) instead.
 
-Tested on 8 November 2026 from a fresh local clone: compiling doc-gen4 and the library's dependencies
-took about 25 minutes the first time; `DOCGEN_SRC=file lake build BGW.Tree:docs` then produced 3,266
-pages (BGW.Tree and its import closure) in about a minute.
+Tested on 2 December 2026 on a 16-thread Linux server from a fresh clone: `lake update` and
+`lake exe cache get` take about a minute; the first full build compiles doc-gen4 and the library and
+writes 9,519 pages (2,746 for the library modules, 922 MB in all) in about an hour and a half.

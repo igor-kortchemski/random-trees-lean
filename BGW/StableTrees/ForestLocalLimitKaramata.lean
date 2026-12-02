@@ -5,8 +5,8 @@ Authors: Igor Kortchemski
 -/
 module
 
-public import BGW.StableTrees.RegularVariation.Karamata
-import BGW.StableTrees.RegularVariation.Consequences
+public import BGW.Analysis.RegularVariation.Karamata
+import BGW.Analysis.RegularVariation.Consequences
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -30,6 +30,7 @@ open MeasureTheory Filter Set
 open scoped Topology
 
 namespace BGW.StableTrees
+open BGW.Analysis.RegularVariation
 
 private noncomputable def invNorm (B : ℕ → ℝ) (x : ℝ) : ℝ :=
   1 / (x * B ⌊x⌋₊)

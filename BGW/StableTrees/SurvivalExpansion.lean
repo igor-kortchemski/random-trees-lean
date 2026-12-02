@@ -26,6 +26,7 @@ open MeasureTheory Filter ProbabilityTheory
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Survival
+open BGW.Probability.RandomWalk
 
 open BGW.StableTrees.Attraction
 open BGW.StableTrees.Attraction.LaplaceExpansion
@@ -483,21 +484,21 @@ private theorem norming_centeredLaplace_limit_finiteVariance
     · exact hbound
     · exact hsq.const_mul 2
     · exact Eventually.of_forall fun z => tendsto_exp_remainder_div_sq hu hu0 (z : ℝ)
-  have hvar : 0 < Attraction.variance ν :=
+  have hvar : 0 < BGW.Probability.RandomWalk.variance ν :=
     DomainCriterion.variance_pos_of_integrable_sq hatt hint hsq
   have heq : ∀ᶠ n : ℕ in atTop, (n : ℝ) * (centeredLaplace ν (u n) - 1) =
-      (2 * lam ^ 2 / Attraction.variance ν) * ∫ z : ℤ,
+      (2 * lam ^ 2 / BGW.Probability.RandomWalk.variance ν) * ∫ z : ℤ,
         (Real.exp (-u n * (z : ℝ)) - 1 + u n * (z : ℝ)) / (u n) ^ 2 ∂ν := by
     filter_upwards [hu0, eventually_ge_atTop 1, hA.eventually_gt_atTop 0] with n hn hn1 hAn
     have hn0 : n ≠ 0 := by omega
-    have hnorm : A n = Real.sqrt (Attraction.variance ν) * Real.sqrt ((n : ℝ) / 2) :=
+    have hnorm : A n = Real.sqrt (BGW.Probability.RandomWalk.variance ν) * Real.sqrt ((n : ℝ) / 2) :=
       norming_of_integrable_sq hsq 2 n
-    have hsqrtv : (Real.sqrt (Attraction.variance ν)) ^ 2 = Attraction.variance ν :=
+    have hsqrtv : (Real.sqrt (BGW.Probability.RandomWalk.variance ν)) ^ 2 = BGW.Probability.RandomWalk.variance ν :=
       Real.sq_sqrt hvar.le
     have hsqrtn : (Real.sqrt ((n : ℝ) / 2)) ^ 2 = (n : ℝ) / 2 :=
       Real.sq_sqrt (by positivity)
     have hun : 0 < u n := div_pos hlam hAn
-    have hscale : (n : ℝ) * (u n) ^ 2 = 2 * lam ^ 2 / Attraction.variance ν := by
+    have hscale : (n : ℝ) * (u n) ^ 2 = 2 * lam ^ 2 / BGW.Probability.RandomWalk.variance ν := by
       rw [show u n = lam / A n from rfl, hnorm, div_pow, mul_pow, hsqrtv, hsqrtn]
       field_simp
     rw [centeredLaplace_sub_one_eq_integral hstep hint hun.le, hmean]
@@ -510,12 +511,12 @@ private theorem norming_centeredLaplace_limit_finiteVariance
         rw [← integral_const_mul]
         apply integral_congr_ae
         exact Eventually.of_forall fun z => by field_simp
-      _ = (2 * lam ^ 2 / Attraction.variance ν) * ∫ z : ℤ,
+      _ = (2 * lam ^ 2 / BGW.Probability.RandomWalk.variance ν) * ∫ z : ℤ,
           (Real.exp (-u n * (z : ℝ)) - 1 + u n * (z : ℝ)) / (u n) ^ 2 ∂ν := by
         rw [← mul_assoc, hscale]
-  have hvar_eq : Attraction.variance ν = ∫ z : ℤ, (z : ℝ) ^ 2 ∂ν := by
-    simp [Attraction.variance, hmean]
-  have ht := hInt.const_mul (2 * lam ^ 2 / Attraction.variance ν)
+  have hvar_eq : BGW.Probability.RandomWalk.variance ν = ∫ z : ℤ, (z : ℝ) ^ 2 ∂ν := by
+    simp [BGW.Probability.RandomWalk.variance, hmean]
+  have ht := hInt.const_mul (2 * lam ^ 2 / BGW.Probability.RandomWalk.variance ν)
   rw [integral_div, ← hvar_eq] at ht
   have ht' := ht.congr' (heq.mono fun n hn => hn.symm)
   change Tendsto (fun n : ℕ => (n : ℝ) * (centeredLaplace ν (u n) - 1)) atTop
@@ -804,15 +805,15 @@ theorem tendsto_realGF_difference_zero_finiteVariance
       integral_const, hmean]
     simp
   rw [hInt0] at hInt
-  have hvar : 0 < Attraction.variance ν :=
+  have hvar : 0 < BGW.Probability.RandomWalk.variance ν :=
     DomainCriterion.variance_pos_of_integrable_sq hatt hint hsq
   have hbase : Tendsto (fun n : ℕ => (n : ℝ) * (lam / A n) ^ 2) atTop
-      (𝓝 (2 * lam ^ 2 / Attraction.variance ν)) := by
+      (𝓝 (2 * lam ^ 2 / BGW.Probability.RandomWalk.variance ν)) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hnorm : A n = Real.sqrt (Attraction.variance ν) * Real.sqrt ((n : ℝ) / 2) :=
+    have hnorm : A n = Real.sqrt (BGW.Probability.RandomWalk.variance ν) * Real.sqrt ((n : ℝ) / 2) :=
       norming_of_integrable_sq hsq 2 n
-    have hsqrtv : (Real.sqrt (Attraction.variance ν)) ^ 2 = Attraction.variance ν :=
+    have hsqrtv : (Real.sqrt (BGW.Probability.RandomWalk.variance ν)) ^ 2 = BGW.Probability.RandomWalk.variance ν :=
       Real.sq_sqrt hvar.le
     have hsqrtn : (Real.sqrt ((n : ℝ) / 2)) ^ 2 = (n : ℝ) / 2 :=
       Real.sq_sqrt (by positivity)
@@ -821,7 +822,7 @@ theorem tendsto_realGF_difference_zero_finiteVariance
   have hr : Tendsto (fun n => A n / B n) atTop (𝓝 1) :=
     Norming.norming_isEquivalent ν hstep hint hatt
   have hscale : Tendsto (fun n : ℕ => (n : ℝ) * (u n) ^ 2) atTop
-      (𝓝 (2 * lam ^ 2 / Attraction.variance ν)) := by
+      (𝓝 (2 * lam ^ 2 / BGW.Probability.RandomWalk.variance ν)) := by
     have ht := hbase.mul (hr.mul hr)
     simp only [mul_one] at ht
     apply ht.congr'

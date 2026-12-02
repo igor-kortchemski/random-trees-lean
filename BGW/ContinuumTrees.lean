@@ -6,6 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.ContinuumTrees.RealTree
+public import BGW.ContinuumTrees.ApproxMidpointsGH
 public import BGW.ContinuumTrees.CodingQuotient
 public import BGW.ContinuumTrees.CodingRealTree
 public import BGW.ContinuumTrees.CodingMeasure
@@ -16,6 +17,7 @@ public import BGW.ContinuumTrees.CodingGHCompat
 public import BGW.ContinuumTrees.ContourPaperTransfer
 public import BGW.ContinuumTrees.CodingReroot
 public import BGW.ContinuumTrees.FiniteTree
+public import BGW.ContinuumTrees.FiniteTreeGraftDecoration
 public import BGW.ContinuumTrees.ContourEmbedding
 public import BGW.ContinuumTrees.ContourDensity
 public import BGW.ContinuumTrees.ContourConvergence
@@ -31,6 +33,12 @@ public import BGW.ContinuumTrees.BrownianD
 public import BGW.ContinuumTrees.LeafMeasure
 public import BGW.ContinuumTrees.LeafLawConvergence
 public import BGW.ContinuumTrees.ExcursionCarrier
+public import BGW.ContinuumTrees.Dimension
+public import BGW.ContinuumTrees.BridgeConvergence.TriangularFCLT
+public import BGW.ContinuumTrees.BridgeConvergence.BulkGaussian
+public import BGW.ContinuumTrees.Skeleton
+public import BGW.ContinuumTrees.ReducedTree
+public import BGW.ContinuumTrees.LengthMeasure
 
 /-!
 # Real-tree geometry for continuum random trees

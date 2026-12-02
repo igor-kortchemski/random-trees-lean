@@ -1,75 +1,226 @@
-# Classical theory inputs for random-tree scaling limits
+# Classical theory inputs for arXiv:1110.2163v4 (tranche 2: functional limit theorems)
 
-The items C1–C39 record the classical probability and geometry used in
-[*Invariance principles for Galton–Watson trees conditioned on the number of leaves*](https://arxiv.org/abs/1110.2163v4).
-See the [coverage index](CLASSICAL_THEORY_COVERAGE.md) for the actual Lean declarations,
-their hypotheses, and the remaining article-side obligations.
+**Historical specification, 5 November 2026.** This document describes the classical
+inputs to arXiv:1110.2163v4. For the Lean declarations and import paths, see the
+[coverage index](CLASSICAL_THEORY_COVERAGE.md).
 
-The statement and source fields give the mathematical context. Proof sketches
-describe possible routes and the coverage index identifies the delivered results.
-Source tags distinguish statements read in the primary source, standard results,
-derivations, and numerical checks.
+**Reading guide.**
 
-## Qualifications of the source statements (N1–N15)
+* Items are numbered **C1 to C39**. These labels are stable and the project may cite them (for instance a cited
+  input `Prop` named `CitedC24`).
+* Each item has fields **(a)** statement, **(b)** source, **(c)** use in the paper, **(d)** minimal version,
+  **(e)** dependencies, **(f)** Lean sketch and **(g)** size and pitfalls.
+* Evidence tags, used throughout:
+  * **[read]**: the statement was read in the source text during this study (arXiv LaTeX sources of Kortchemski
+    `Kautre`, Duquesne 2003, Duquesne–Le Gall, Uribe Bravo 2014 and Rizzolo 2015; see Appendix B).
+  * **[std]**: standard result, recalled. The theorem number must be **checked against the book** before it goes into
+    a docstring.
+  * **[D]**: derived here (proof sketch given). It needs a Lean proof or an independent check.
+  * **[num]**: checked numerically in this study.
+* "Paper" means `largetrees_final.tex`, read in the UTF-8 copy. Line numbers refer to that copy. The numbering of
+  results is the printed one (4.1 Duquesne, 5.1 Duquesne–Le Gall, 5.3 `prop:Gamma`, 5.7 `lem:CVproba`, 5.8
+  `lem:absolue`, 5.9 `thm:cvG`, 5.10 `rem:changement`, 6.1 `thm:cvW3`, 6.2 `lem:CVf2`, 6.6 the continuous Vervaat
+  map, 6.7 `cor:vervaatC`, 6.9 `prop:bridge`, 7.1 `thm:max`, 8.1 `thm:general`).
+* `B_n` denotes an admissible norming as in Section 1.3.
 
-These notes explain qualifications and normalizations used in the coverage index.
+---
 
-* **N1 (Theorem 5.1 is not a theorem of Duquesne–Le Gall).** The cited "concluding remark of DLG §2.5" [read,
-  arXiv math/0509558] says that "the rescaled height (or contour) process of the μ_p-GW tree conditioned to have at
-  least pγ_p vertices" should converge to the height excursion conditioned on length > 1, and "We will leave such
-  extensions to the reader". It concerns the height or contour process only, not the joint `(W,H)`. The joint
-  statement must be derived from DLG Corollary 2.5.1 (joint convergence of the forest `(V,H,C)`) by excursion
-  extraction, as in the proof of DLG Prop. 2.5.2. `Kautre` cites "Section 2.6" for the same remark, which is wrong
-  in the arXiv numbering.
-* **N2 (Theorem 5.1 display).** Already R7. The minimal correct form uses the horizon `[0,1]` on both sides (C28).
-* **N3 (Theorem 4.1 source scope).** Duquesne 2003 Thm 3.1 [read] states the convergence of the **height and
-  contour** processes only. The Łukasiewicz path is not part of the statement. Kortchemski's `Kautre` [read]
-  likewise proves `(H, C)` only. The paper uses only the contour, so 4.1 is correctly cited. But neither source
-  states the triple `(W,C,H)` under `ζ = n`, although `Kautre`'s introduction attributes the W-part to Duquesne.
-  This matters for R-G; a wider literature search was not done.
-* **N4 (§5.1, θ = 2).** "If θ = 2, H is set to be equal to X." Under `P` this is wrong: `H = X − I`. Duquesne
-  2003 and the published `Kautre` [read] write `X − I`, and DLG's general definition gives
-  `H_t = β^{-1} m({I^s_t; s ≤ t}) = X_t − I_t` for `ψ(λ) = λ²` [read]. The statement is harmless because `H` is used
-  only under `N`, where `I = 0`.
-* **N5 (Proof of Proposition 6.9(i)).** "The continuity of V at X^br follows from the fact that the absolute
-  minimum of X^br is a.s. attained at a unique time" is incomplete. Continuity of `V` at `f` also needs `f` to be
-  continuous at its minimizing time and at time 1. Counterexample to uniqueness alone: a path whose unique infimum is
-  the left limit `f(g−)` just before an upward jump at `g`. Then `V(f)(0) = f(g) − inf f > 0`, while approximants
-  whose minimum sits just before the jump have `V(f_n)(0) = 0`, and J1 convergence forces convergence at time 0. The
-  missing facts are true for `X^br` a.s. (C32). The correct deterministic statement is C34. Duquesne 2003 §4 [read]
-  proves continuity only at **continuous** paths with a unique minimum.
-* **N6 (Proposition 6.9(ii) and the existence of `X^br`).** 6.9(ii) is the **definition** of the bridge on each
-  `[0,a]`, `a < 1` (Bertoin VIII.3 (8), as cited; Duquesne 2003 §4.2, equation "abscont" [read]). That a law on `D([0,1])`
-  exists with these prefixes **and** `X^br_{1−} = X^br_1 = 0` is a separate classical fact (C31). The paper uses it
-  silently: the Vervaat map needs the whole path.
-* **N7 (Bibliography).** Le Gall–Le Jan, Ann. Probab. 26(1) is pages **213–252**, not 213–512 [read in Duquesne's
-  bibliography]. The Duquesne–Le Gall reference should give the section in the Astérisque numbering (§2.5).
-* **N8 (Do not copy Duquesne 2003's normalizations).** Duquesne 2003 §3.1 [read] writes `E[exp(−λX_t)] =
-  exp(−cλ^α)` (sign misprint) and "when α = 2, X is 1/√2 times the standard Brownian motion" (wrong: `√2`). The
-  paper's §5.1 (`√2`) is correct [num]. Duquesne's bridge reversal `X̂^br_t = −X^br_{1−t}` needs left limits:
-  `X̂^br_t = −X^br_{(1−t)−}`.
-* **N9 (Introduction, GHP claim).** The measure is not specified. With the uniform measure on **vertices**, the
-  claim follows from the contour convergence alone (C38). With the uniform measure on **leaves**, which is Rizzolo's
-  setting for `A = {0}` [read: Rizzolo 2015, Thm 1.1, "uniform probability distribution on its vertices with
-  out-degree in A"], one needs Corollary 3.3 (as the text says) **and** a Prokhorov comparison (C39). Write the claim
-  with the leaf measure and the rescaling `B_ζ/ζ` (or `μ₀^{1−1/θ}B_n/n`) explicitly.
-* **N10 (Lemma 5.7).** Besides the typo already in R7, the proof of 5.9 (eq:cvH) needs **different** factors
-  `K_n` for the two coordinates `(W, H)`: `B_{r_n}/B_ζ` for W and `(B_ζ/ζ)/(B_{r_n}/r_n)` for H. State 5.7 with a
-  vector `K_n ∈ (0,∞)^d` acting coordinatewise (C6(iv)). The horizon `D([0,∞))` can be replaced by `D([0,T])`, `T > a`.
-* **N11 (Cut-offs `1{1/α < X_a < α}` and `1{|X_a| < α}` in 5.8 and 6.1).** These indicators are not continuous.
-  Passing to the limit needs `α` outside the countable set of atoms of the law of `X_a` (which exists for every α
-  but one must choose it), or continuous cut-offs. Clarity item.
-* **N12 ("Billingsley (13.8)" in the proof of 6.1).** The proved estimate (eq:montrertension) is a terminal-oscillation
-  bound. By itself it is not a tightness criterion. It suffices together with convergence on every `[0,a]`, `a < 1`,
-  and continuity of the limit at 1 (C11b). Clarity item; the formula number is not verified here.
-* **N13 (Bertoin's book treats spectrally negative processes in Ch. VII).** Every statement must be transported by
-  `X ↦ −X`: Bertoin's supremum `S` becomes `−I`, first passage above `x` becomes first passage below `−x`. Clarity
-  item for the formalizer.
-* **N14 (`Δ̄(W(τ)) = Δ(τ) − 1`).** False for the one-vertex tree (already R13d). For 7.1(i) it is harmless because
-  `P[λ = n, ζ = 1] = 0` for `n ≥ 2`.
-* **N15 (Proposition 5.3 test functions).** The paper says `F : D([0,a],ℝ²) → ℝ₊`. Since `H` is continuous, the
-  natural space is `D([0,a],ℝ) × C([0,a],ℝ)`. The two formulations agree (C5, JS VI.2.2). `Kautre` states the same
-  identity [read].
+## 0. Executive summary
+
+### 0.1 Overview of the classical items
+
+Columns: **Need**: **P** = needed by the paper's own proofs (consumer layer); **L** = needed only to build the
+library (to construct the objects that the P items talk about); **O** = optional or avoidable. **Have**: what already
+exists (Mathlib v4.35 at rev 56a0058, BGW, this project). **Size**: lines of Lean, ±50%, estimated at the time of writing. **Diff.**: 1 (routine) to 5 (research-level formalization).
+
+| Label | Content | Need | Have | Size | Diff. |
+|---|---|---|---|---|---|
+| C1 | Skorokhod space `D([0,T],ℝ)`, J1 metric `d` | P | `IsCadlag`, `leftLim` (Mathlib) | 500–900 | 2 |
+| C2 | Separability of `D` | P | — | 300–600 | 2 |
+| C3 | Billingsley's metric `d°`, completeness, Polish | O | — | 1200–2200 | 3 |
+| C4 | Borel σ-field of `D` = cylinder σ-field; measurable evaluations | L (P-avoidable) | `C(X,Y)` analogue only | 600–1100 | 3 |
+| C5 | `C ⊂ D`; J1 to a continuous limit is uniform; `D×C` vs `D(ℝ²)` | P | — | 250–400 | 2 |
+| C6 | Continuity facts: evaluation, restriction, stopping, sup/inf, time–space scaling (core of 5.7) | P | — | 800–1500 | 3 |
+| C7 | Stopped-path approximation at a continuity endpoint | P | — | ~100 | 1 |
+| C8 | Relative compactness and tightness in `D` (`w'`, Billingsley 13.2, Aldous) | L | Prokhorov direction tight ⇒ compact (Mathlib) | 1500–2500 | 4 |
+| C9 | Continuous mapping theorem for a.e.-continuous maps | P | CMT for continuous maps | 100–250 | 1 |
+| C10 | Converging-together lemma; metric Slutsky on varying spaces | P | Thm 3.1: BGW `tendsto_probabilityMap_of_error_probability` | 100–200 | 1 |
+| C11 | Billingsley's approximation theorem 3.2; prefix + terminal control ⇒ full convergence | P | — | 150–300 | 2 |
+| C12 | Determining classes: f.d.d.; prefixes + continuity at `T`; countably many fixed jumps | P/L | — | 200–400 | 2 |
+| C13 | Prokhorov | L | Mathlib `isCompact_closure_of_isTightMeasureSet` | 0 | – |
+| C14 | Skorokhod representation | O (avoidable) | real quantile version in a sibling project | (not needed) | – |
+| C15 | Stable law `μ_θ`, density `p_1`, `p_t`, kernels `q_s`, `Γ_a` | P | most of it (BGW + project) | 300–800 | 2 |
+| C16 | The θ-stable spectrally positive Lévy process as a law on `D([0,T])` | P | Brownian case only (BGW) | 1500–3000 | 3 |
+| C17 | Functional limit theorem (FCLT) for walks in the stable domain | P | `maximal_tight`, `walkVecLaw_map_split`, `regularlyVaryingSeq` (BGW) | 1200–2500 | 4 |
+| C18 | Fluctuation basics: regularity of 0, first passage, Kendall's identity, unique minimum (Millar) | P (F6) / L | — | 2000–4000 | 4 |
+| C19 | θ = 2 instance: `X = √2 B` | P (pilot) | BGW Brownian motion, bridge, Vervaat | 300–800 | 2 |
+| C20 | Reflected process `X − I`, local time `−I` | L | — | in C21 | 5 |
+| C21 | Itô excursion theorem for `X − I`, excursion measure `N` | L | — | 4000–8000 (C20–C23) | 5 |
+| C22 | Itô description of `N`, normalized excursion `X^exc`, `N(·∣ζ>1)` | P (as objects) / L | — | in C21 | 4 |
+| C23 | Markov property under `N` | L | — | in C21 | 4 |
+| C24 | Proposition 5.3 (`Γ_a` identity) | P | `pDens`, `qKernel`, `sizeTailKernel` (project) | 500–1000 given C21–C23 | 3 |
+| C25 | Chaumont's path construction of `X^exc` | O | — | – | 4 |
+| C26 | Height process `H`, continuity, `H^exc` | P (as objects) / L | — | 5000–10000 | 5 |
+| C27 | Duquesne–Le Gall forest theorem (unconditioned joint `(W,H,C)`) | L | — | 4000–8000 on top of C26 | 5 |
+| C28 | Theorem 5.1 (trees with `ζ ≥ n`) | P | — | 800–1500 given C27 | 4 |
+| C29 | Theorem 4.1 (Duquesne, trees with `ζ = n`) | P | — | 1500–3000 via R-A | 4 |
+| C30 | θ = 2: `H^exc = X^exc = √2 e`; Aldous's normalization | P (4.6) | BGW `VervaatBridge.law` (by definition) | 300–800 + C35 for BM | 3 |
+| C31 | Stable bridge `X^br` on `D([0,1])` | P | Brownian bridge on `C` (BGW) | 1500–3000 | 4 |
+| C32 | Unique minimum of `X^br`, attained continuously | P | grid version for BM (BGW) | 800–1500 | 4 |
+| C33 | Càdlàg Vervaat map `V` (6.6), discrete correspondence (6.7) | P | continuous loops only (BGW) | 500–900 | 2 |
+| C34 | Continuity of `V` at bridge-like paths | P | — | 600–1000 | 3 |
+| C35 | `V(X^br) = X^exc` in law (Chaumont) | P, or derived (R-B) | — | 0 via R-B | 5 if direct |
+| C36 | Largest-jump functional `Δ̄`, 2-Lipschitz | P | — | 150–300 | 1 |
+| C37 | Real tree coded by `g ∈ C`; GH(P) Lipschitz | P | BGW `lipschitzWith_rootedMeasuredGHSpace` | 0 (+GH forgetful, ~50) | 1 |
+| C38 | Contour ⇒ rooted measured GHP transfer | P | BGW `tendsto_rooted_laws_of_contour` | 100–300 (conventions) | 2 |
+| C39 | Uniform leaf measure vs uniform vertex measure (Prokhorov) | P (Intro GHP) | `cor_Lambda` (project), BGW perturbation | 300–600 | 2 |
+
+**Totals (rough).**
+
+* Consumer layer: C1, C2, C5–C7, C9–C12, C33, C34, C36 and the conversions C38–C39. About **3.5–6.5k** lines. This
+  matches the survey's "staged route E4".
+* Stable process, FCLT, bridge and minimum: C8, C15–C18 (F2, F6), C31, C32. About **+8–15k**.
+* Excursion theory and height process: C20–C24, C26–C28. About **+15–30k**. This is the elephant.
+* C29 and C35 can be **derived** (R-A, R-B) instead of formalized as independent inputs.
+
+### 0.2 Dependency DAG
+
+**Items to items** (`X ← Y` means X uses Y):
+
+```
+C1  ← Mathlib IsCadlag, leftLim
+C2  ← C1                          C3 ← C1 (optional)
+C4  ← C1 (C2 helps)               C5 ← C1
+C6  ← C1, C5                      C7 ← C1
+C8  ← C1, C4 (C3 only for the converse direction)
+C9  ← Mathlib portmanteau (closed sets), IsGδ.setOfPred_continuousAt
+C10 ← BGW WeakPerturbation, C2 (second countability of products)
+C11 ← Mathlib portmanteau / Lévy–Prokhorov metric, C7
+C12 ← C4 (f.d.d. part), C7 + C9 (prefix part)
+C15 ← BGW Scalar.stableDensity/stableCF/DensityLaw, project witnesses (exists_stableDomain_of_Htheta)
+C16 ← C1, C4, C15; existence via C17 + C8 (route R-F) or via Kolmogorov extension + càdlàg modification
+C17 ← C1, C2, C4, C8, C12, C15, BGW maximal_tight, walkVecLaw_map_split, regularlyVaryingSeq
+C18 ← C16 (strong Markov), fluctuation theory
+C19 ← BGW brownian, BrownianBridge.law, VervaatBridge.law
+C20 ← C16, C18
+C21 ← C20 (Itô's theorem for a Markov process with a regular point)
+C22 ← C21, C16 (scaling)
+C23 ← C21, C16 (strong Markov)
+C24 ← C18 (Kendall F4), C22, C23, C26 (H|[0,a] is a functional of X|[0,a]), C4 or C12
+C26 ← C16, C18, C21 (H under N), C22 (H under N(·|ζ=1))
+C27 ← C17, C26, Duquesne–Le Gall ch. 1–2 (exploration process, f.d.d. and tightness)
+C28 ← C27, C21, C22, C26, C9 (excursion extraction)
+C29 ← C28, C24, C6, C9–C11, discrete facts already proved (route R-A)  |  or cited
+C30 ← C19, C22, C26, C35 (θ = 2)
+C31 ← C15, C16 (P5), construction (C8 + limit, or Markov-bridge construction)
+C32 ← C31, C18 (F2, F5, F6), C16
+C33 ← C1 (C4 for measurability, or a.e.-measurability via C9)
+C34 ← C1, C5, C6, C33
+C35 ← C31, C32, C22 (Chaumont)  |  or derived (route R-B) from 5.9(i) and 6.1
+C36 ← C1
+C37 ← BGW            C38 ← BGW, C5            C39 ← BGW, project cor_Lambda
+```
+
+**Items to paper results** (the direction of use is always "classical ⇒ paper"):
+
+```
+4.1  ← C29                                   (only consumer: 4.5, 4.6)
+4.2  ← C22, C26 (identification, definitional)
+4.5  ← 4.1 + Prop 4.4 (proved) + Mathlib portmanteau
+4.6  ← 4.5 + C30
+§5.1 ← C16, C18, C20–C23, C26 (all definitions of the limit objects)
+5.1  ← C28
+5.3  ← C24
+5.7  ← C2, C6(iv), C9, C10
+5.8  ← 5.1, 5.3, 5.7, C15 (Γ_a continuous), C9, C22 (E1, E2)
+5.9  ← 5.8, 5.7, C5, C7, C10, C11, C26 (H^exc continuous, vanishes at 0 and 1)
+5.10 ← 5.9 / 6.1, C10 (B_ζ/B_n → μ₀^{-1/θ}, proved discrete input)
+GH after 5.10 ← 5.9(ii), C37, C38
+6.2(ii) ← C17, C6(iv) (= 5.7)
+6.6, 6.7 ← C33
+6.9(i)  ← C31, C32, C34 (continuity) ; C35 or R-B (law identity)
+6.9(ii) ← C31
+6.1  ← 6.2(ii), 6.9, 5.7, C7, C9, C11, 6.7, 6.8 and 6.10–6.11 (proved)
+7.1(i) ← 6.1, 5.10, C36, Mathlib CMT
+Intro (II) ← 5.8, 5.9, 6.1, C6(iii), C9, C10, C11 (+ C5 for D(ℝ³))
+Intro GHP ← 5.9(ii), 5.10, C37, C38, C39, cor_Lambda (proved)
+8.1(II) ← same classical inputs as Intro (II); new discrete A-analogues (partly proved, lattice caveat, Q10)
+```
+
+Picture of the critical path:
+
+```
+ C1 ─┬─ C2 ─ C10 ──────────────┐
+     ├─ C5 ─ C6 ─(5.7)─────────┼──► 5.8 ─► 5.9 ─► 5.10 ─► GH, Intro(II), 7.1(i)
+     ├─ C7 ─ C11 ──────────────┤          ▲
+     ├─ C33 ─ C34 ─────────────┼──► 6.1 ──┘
+     └─ C36                    │     ▲
+ C15 ─ C16 ─ C17 (FCLT) ───────┼─────┤ 6.2(ii)
+        │      └─ C31 ─ C32 ───┘─────┘ 6.9
+        └─ C18 ─ C20 ─ C21 ─ C22 ─ C23 ─ C24 (5.3) ──► 5.8
+                         └─ C26 ─ C27 ─ C28 (5.1) ───► 5.8
+                                   C28 + C24 ─ R-A ──► C29 (4.1) ─► 4.5, 4.6
+```
+
+### 0.3 Recommended formalization order
+
+Each phase lists what it unlocks in this project. The unlock is **conditional** on the later phases, stated as
+named cited inputs.
+
+1. **Phase 1, deterministic path space** (C1, C5, C6, C7, C33, C34, C36; about 3–5k lines). This unlocks the
+   deterministic parts of 5.7, 6.6, 6.7 and 7.1(i), and the continuity half of 6.9(i), all without any probability.
+2. **Phase 2, weak-convergence add-ons** (C2, C9, C10, C11, C12 prefix part; C4 optional; about 1–2k lines). This
+   unlocks, conditionally on the limit laws, the full consumer layer: 4.5, 5.7, 5.8, 5.9, 5.10, 6.1, 7.1(i),
+   Intro (II) and Intro GHP (with C37–C39).
+3. **Phase 3, θ = 2 pilot** (C19, plus C30 partly; about 1k lines). Every limit object exists in BGW for θ = 2
+   (`X = √2·brownian`, `X^br = √2·BrownianBridge`, `X^exc = √2·VervaatBridge`). This gives a first unconditional
+   check of the interfaces of Phases 1–2: continuity of `V` at the Brownian bridge and the bridge prefix density.
+   6.1 at θ = 2 additionally needs the FCLT (C17; Donsker is not in BGW).
+4. **Phase 4, stable law and process** (C15 remainder, C8, C17, C16 through R-F; about 4–8k lines). This unlocks
+   6.2(ii), the existence of the reference law of 6.9(ii), and the FCLT.
+5. **Phase 5, bridge** (C18 F2/F5/F6, C31, C32; about 3–5k lines). This unlocks 6.9(i) continuity, 6.9(ii), and
+   6.1 with the limit `V(X^br)`.
+6. **Phase 6, excursion theory** (C20–C23, then C24 and C22's properties; about 5–10k lines). This unlocks 5.3,
+   the excursion laws `N(·|ζ>1)` and `N(·|ζ=1)` as genuine objects, and C35 through R-B.
+7. **Phase 7, height process and tree theorems** (C26, C27, C28; about 10–20k lines). This unlocks 5.1, then
+   4.1 through R-A. Until then, keep 5.1 and the existence and properties of `H` as named cited inputs.
+
+Phases 1–2 are worth doing first. They are general, independent of θ, and they turn every functional statement of
+the paper into a theorem conditional only on the existence and the stated properties of the limit laws.
+
+### 0.4 Reductions of the trust base (shortcuts the owner may take)
+
+* **R-A (4.1 is derivable).** Theorem 4.1 follows from {5.1, 5.3} and discrete facts already proved here.
+  This is Kortchemski's `Kautre` proof [read]: the same argument as Lemma 5.8 and Theorem 5.9 of the paper, with
+  `ζ = n` in place of `λ = n` and with the discrete density `(φ_{n−⌊an⌋}(j)/φ_n(1))/(φ*_{n−⌊an⌋}(j)/φ*_n(1)) →
+  Γ_a(j/B_n)`. That limit uses only Kemperman's formula with the uniform LLT (`n φ_n(k) − q_1(k/B_n) → 0`) and
+  Lemma 5.11 (`lem_technical2`, proved). So C29 is not an independent input once C24 and C28 exist.
+* **R-B (Chaumont's identity, 6.9(i), is derivable).** Suppose the project proves (1) Theorem 5.9(i) (prefix
+  convergence of the tree path to `X^exc|[0,a]`, through 5.1 and 5.3) and (2) Theorem 6.1 *with limit `V(X^br)`*
+  (through the bridge, without Chaumont). For all but countably many `a ∈ (0,1)` both give limits of
+  `r_a(tree path)`, so `law(X^exc|[0,a]) = law(V(X^br)|[0,a])` (C12(c)). Both laws are a.s. continuous at 1 with
+  value 0, so they are equal on `D([0,1])` (C12(b)). Hence C35 need not be formalized independently. [D]
+* **R-C (no tightness criterion for the paper's own proofs).** The paper's "usual tightness criterion (Billingsley
+  (13.8))" in the proof of 6.1, and the "easy exercise" of 5.9 (eq:cvC), both follow from C11b (Billingsley's
+  approximation theorem 3.2 plus stopped paths). This needs no compactness theory in `D`, provided the limit law
+  (`X^br`, `H^exc`) has been **constructed**. [D]
+* **R-D (no Skorokhod representation).** The proof of 5.7 uses Billingsley Thm 6.7. It is replaced by C10 (Slutsky)
+  and C9 (extended CMT) applied to the map of C6(iv). Duquesne–Le Gall also use representation in their Cor 2.5.1
+  and Prop 2.5.2; those uses can be replaced the same way. [D]
+* **R-E (no `D([0,∞))`).** Every use is on a compact horizon. 5.1 is needed only on `[0,1]` (only restrictions to
+  `[0,a]`, `a<1`, are used). The FCLT on `[0,1]` plus scaling (C16 P2) and regular variation of `B_n` gives every
+  horizon `T`. 5.7 is needed only for `D([0,T])` with `a < T`. [D]
+* **R-F (the stable process exists as a limit).** Tightness of the walk paths (C8 + BGW `maximal_tight`) and
+  identification of f.d.d. (C12(a)) produce `P^X_T` as the FCLT limit of any walk in the domain of attraction. The
+  project already has witnesses for every θ (`exists_stableDomain_of_Htheta`). This avoids a separate construction
+  through Lévy–Itô and a càdlàg modification theorem.
+* **R-G (alternative trust base for §5).** Instead of {5.1, 5.3} one may take {4.1 in its joint `(W,H)` form, the
+  Itô description C22(E4)}. Then 5.1 follows by mixing over the size (as in Prop 4.4(i), with rescaling) and 5.3
+  follows from the discrete absolute continuity and the LLT, as in the proof of Lemma 5.8 read backwards. [D] Not
+  recommended for this route, which would require a joint `(W,H)` limit.
+* **R-H (definitions over constructions, staged).** Until Phase 6 exists, `N(·|ζ=1)` and `N(·|ζ>1)` can be
+  **defined** by the Itô description C22(E4) from a law `P^exc` of `(X^exc, H^exc)` supplied as data, with named
+  `Prop`s for the facts used (C22 E1–E4, C24, C26). This is the survey's E4 encoding.
 
 ---
 
@@ -113,9 +264,8 @@ These notes explain qualifications and normalizations used in the coverage index
   `IsStableAttracted.exists_stableDomain`.
 * By convergence of types, two such sequences have ratio → 1, so monotonicity is never essential. Duquesne assumes
   an increasing sequence [read].
-* The project's corrected norming `norming (stepLaw μ) θ` qualifies (`locallimit_i`). The **printed** Theorem 1.10
-  norming does not (R2: negative base; R4: factor √2).
-* Every statement below that mentions `B_n` is true for every admissible `B_n` and false for the printed one.
+* The canonical sequence `norming (stepLaw μ) θ` qualifies (`locallimit_i`).
+* Every statement below that mentions `B_n` uses an admissible `B_n`.
 * Regular variation: `B_{⌊nt⌋}/B_n → t^{1/θ}` (BGW `regularlyVaryingSeq`, `tendsto_div_of_tendsto_div`).
 
 ### 1.4 Excursion normalization
@@ -290,7 +440,7 @@ the two.
 * C38 (time conventions of the contour) and C30.
 * Intro (II) if stated in `D([0,1],ℝ³)`.
 
-**(d)** Items 1–3. Item 4 gives the `ℝ³` formulation.
+**(d)** Items 1–3. Item 4 only if the owner wants the `ℝ³` formulation.
 
 **(e)** C1.
 
@@ -335,7 +485,7 @@ for large n, the `min` is inactive. Finally multiply by `k_n → 1` (paths are b
 * Item 3: terminal control in Intro (II) and in R-B.
 * Item 4: Lemma 5.7, hence 5.8, 5.9(i), eq:cvH, 6.1 and 6.2(ii).
 
-**(d)** Items 1–4 as stated. Item 4 is needed with d = 2 (W, H) and with distinct factors per coordinate (N10).
+**(d)** Items 1–4 as stated. Item 4 is needed with d = 2 (W, H) and with distinct factors per coordinate.
 
 **(e)** C1, C5.
 
@@ -403,7 +553,7 @@ does not apply to `D`.
 Two companions:
 1. If `∀ᵐ x ∂P, ContinuousAt h x`, then h is `AEMeasurable` for P, because the continuity set is G_δ.
 2. Every probability law on ℝ has at most countably many atoms. So for any family of cut-offs `{1/α < y < α}` or
-   `{|y| < α}`, all but countably many α give boundaries of P-measure 0 (N11).
+   `{|y| < α}`, all but countably many α give boundaries of P-measure 0.
 
 **(b)** Billingsley 1999, Theorem 2.7 [std; well known].
 
@@ -480,7 +630,7 @@ distance is bounded as in C7.
   `H^exc_0 = 0`.
 * 6.1: in `D_1`, with the paper's eq:montrertension and `|Y^n_1| = 1/B_{T_n} → 0`.
 * Intro (II): in `D × C × C`. The W-part of the terminal control follows from 6.1 by C6(3) and C9.
-* This replaces "Billingsley (13.8)" (N12, R-C).
+* This replaces "Billingsley (13.8)".
 
 **(d)** Item 2. **(e)** C7, C9, C2.
 
@@ -677,7 +827,7 @@ needs a modulus or Aldous's criterion.
 
 **(b)**
 * Bertoin 1996 Ch. VII §1 (Theorem 1 for F3; Corollary 3 for F4, stated for spectrally **negative** processes, see
-  N13) [std; check numbers].
+  by sign reflection) [std; check numbers].
 * Bertoin 2000, MaPhySto Lecture Notes 8, Corollary 2.3 (F4, as cited by `Kautre` [read]).
 * Bertoin 1996 II.1 Lemma 2 (F5) [std].
 * Millar 1977, *Trans. AMS* 226, Propositions 2.2 and 2.4 (F6, as cited by Uribe Bravo 2014 [read]).
@@ -688,14 +838,14 @@ needs a modulus or Aldous's criterion.
 * F2, F5, F6: C32 (unique minimum of the bridge), hence 6.9(i).
 * F1–F3: Part F.
 
-**(d)** For the bridge: F2, F5, F6. For 5.3: F4. The rest is for Part F.
+**(d)** For the bridge (Phase 5): F2, F5, F6. For 5.3: F4. The rest is for Part F.
 
 **(e)** C16 (strong Markov property), C15.
 
 **(f)** `theorem kendall (hx : 0 < x) : law (firstPassageBelow x) = withDensity (fun s => qKernel θ s x)`;
 `theorem ae_unique_argmin (ht : 0 < t) : ∀ᵐ f ∂stableProcessLaw θ t, ∃! s, ... ∧ ContinuousAt f s`.
 
-**(g)** 2000–4000 lines (fluctuation theory from scratch). Pitfalls: Bertoin's sign conventions (N13), and the
+**(g)** 2000–4000 lines (fluctuation theory from scratch). Pitfalls: Bertoin's sign conventions, and the
 distinction between hitting and first passage (equal here because X creeps down).
 
 ### C19. The Brownian instance (θ = 2)
@@ -705,12 +855,12 @@ distinction between hitting and first passage (equal here because X creeps down)
 * `X^br := √2·` BGW `BrownianBridge.law`. Its prefix density on `[0,a]` relative to X is
   `p_{1−a}(−X_a)/p_1(0)` with Gaussian `p_t` of variance 2t (to prove; standard).
 * `X^exc := √2·` BGW `VervaatBridge.law`.
-* `H = X − I`; under N, `H^exc = X^exc` (N4).
+* `H = X − I`; under N, `H^exc = X^exc`.
 
 **(b)** BGW `BrownianMotion/Gaussian/BrownianMotion.lean`, `ContinuumTrees/{BrownianBridge,VervaatBridge}.lean`
 [survey, read in part]; Vervaat 1979, *Ann. Probab.* 7 [std].
 
-**(c)** Remark 4.6 (C30).
+**(c)** Pilot instance (Phase 3); Remark 4.6 (C30).
 
 **(d)** The objects and the bridge prefix density.
 
@@ -830,7 +980,7 @@ TRUE [D]. The derivation, following `Kautre`'s proof [read]:
 4. Also `N(F Γ_a(X_a) 1{ζ>1}) = θ N(F q_{1−a}(X_a) 1{ζ>a})`.
 5. Since `N(ζ>1) = θ p_1(0)` (§1.4), the two sides agree.
 
-The constant θ and the definition of `Γ_a` are therefore correct as printed. It suffices to take F depending on X
+This gives the identity with factor θ. It suffices to take F depending on X
 only, because `H|[0,a]` is a measurable functional of `X|[0,a]` (C26).
 
 **(b)** `Kautre` Proposition 2.3 [read], cited by the paper (line 1400). Le Gall 2010 (*SPA* 120) for the Brownian
@@ -870,7 +1020,7 @@ X, hence attractive for the library. With this definition, C24 still needs Part 
 **(a)**
 * **(H1)** For θ ∈ (1,2) and t ≥ 0, the limit `H_t := lim_{ε↓0} ε^{−1}∫_0^t 1{X_s < I^s_t + ε} ds` exists in
   `P`-probability and in N-measure on `{t < ζ}`, where `I^s_t := inf_{[s,t]} X`. For θ = 2,
-  `H_t = X_t − I_t` (N4).
+  `H_t = X_t − I_t`.
 * **(H2)** H has a continuous modification under P and under N. DLG Theorem 1.4.3: H has continuous paths iff
   `∫_1^∞ du/ψ(u) < ∞`, which holds for `ψ = λ^θ`. Only this modification is used.
 * **(H3)** For each t, `(H_s)_{s≤t}` is a measurable functional of `(X_s)_{s≤t}`. DLG fix the version
@@ -882,7 +1032,7 @@ X, hence attractive for the library. With this definition, C24 still needs Part 
 * **(H6)** θ = 2: `H^exc = X^exc = √2 e`.
 
 **(b)**
-* Le Gall–Le Jan 1998, *Ann. Probab.* 26, 213–252 (N7) [std].
+* Le Gall–Le Jan 1998, *Ann. Probab.* 26, 213–252 [std].
 * Duquesne–Le Gall 2002, Astérisque 281: Ch. 1, Definition 1.2.1, (1.7), Lemma 1.2.? (`techheight`), Theorem 1.4.3
   (`continuityheight`) [read in the arXiv source; Astérisque numbers to check].
 * Duquesne 2003 §3.1 [read].
@@ -934,7 +1084,7 @@ every n. Let `B_n` be admissible (§1.3), let `τ_n ~ P_μ(·|ζ ≥ n)`, and ex
 `((W_{⌊nt⌋}(τ_n)/B_n)_{t∈[0,1]}, ((B_n/n) H_{nt}(τ_n))_{t∈[0,1]}) ⇒ ((X_t)_{t∈[0,1]}, (H_t)_{t∈[0,1]}) under N(·|ζ>1)`
 in `D_1 × C_1`. Equivalently `⇒ tailExcLaw θ` (C22). The same holds on any `[0,T]`.
 
-**(b)** Not a theorem in the cited source (N1). Duquesne–Le Gall 2002, concluding remark of §2.5 [read] (height or
+**(b)** The height and contour case is discussed by Duquesne–Le Gall (2002), concluding remark of §2.5 [read] (height or
 contour only, "left to the reader"); `Kautre` Theorem 3.1 states the joint form and cites DLG [read].
 
 [D] Derivation from C27, following the proof of DLG Prop. 2.5.2 [read]:
@@ -951,7 +1101,7 @@ contour only, "left to the reader"); `Kautre` Theorem 3.1 states the joint form 
 hence 5.9, 6.1 (R-B), Intro (II), 8.1(II). Also `Kautre`'s proof of 4.1 (R-A).
 
 **(d)** On [0,1] (only restrictions to [0,a], a < 1, are used). The paper's display (t ≥ 0 on the left, `0 ≤ t ≤ 1`
-on the right) is reconciled this way (R7, N2).
+on the right) is reconciled this way.
 
 **(e)** C27, C21, C22, C26, C9, C6.
 
@@ -974,7 +1124,7 @@ def CitedDLGTail (θ) : Prop :=          -- Option A form until C27 is formalize
 
 **(b)** Duquesne 2003, *Ann. Probab.* 31, 996–1027, Theorem 3.1 (height and contour; hypothesis (H): an increasing
 sequence `a_p` with `W_p/a_p ⇒ X_1`, μ aperiodic) [read]. Kortchemski `Kautre`, Theorem 3.? (height and contour) [read].
-Not the Łukasiewicz path (N3).
+Not the Łukasiewicz path.
 
 **(c)** Theorem 4.5 (with Prop. 4.4, proved) and Remark 4.6. **Not** used in §§5–8: 5.9 proves the contour limit
 under `λ = n` directly.
@@ -991,7 +1141,7 @@ Alternatively, cite it.
 **(f)** `def CitedDuquesne (θ) : Prop := ∀ μ B, … → Tendsto (fun n => (P_μ[|sizeEvent n]).map (contourRescaled B n)) atTop (𝓝 ((excLaw θ).map Prod.snd))`.
 
 **(g)** 1500–3000 lines via R-A. This is a copy of the 5.8 and 5.9 machinery with ζ in place of λ, and the project
-will have that machinery anyway. Pitfall: the printed norming of 1.10 must not be used (R2, R4).
+will have that machinery. Use the admissible norming of Section 1.3.
 
 ### C30. Finite variance (and θ = 2): Brownian identifications
 
@@ -1011,7 +1161,7 @@ Characterizations of e that the library may use:
 Theorem 1.15 [std; check]; Duquesne 2003, remark after Theorem 3.1 ("If the offspring distribution has a finite
 variance, then α = 2, H^exc is proportional to the normalized Brownian excursion") [read]; Vervaat 1979 [std].
 
-**(c)** Remark 4.6 and the θ = 2 case.
+**(c)** Remark 4.6; the θ = 2 pilot (Phase 3).
 
 **(d)** `H^exc = √2·e` with e defined as in (ii), plus the identification (i) = (ii) if one wants §5.1's literal
 definition.
@@ -1050,7 +1200,7 @@ Uniqueness follows from (i), (ii) and C12(b).
 * As a weak limit of random-walk bridges: Liggett 1968, *J. Math. Mech.* 18, 559–570 [std; check].
 
 **(c)**
-* 6.9(ii) is item (i) verbatim (N6).
+* 6.9(ii) is item (i) verbatim.
 * 6.1 uses the limit law of the bridge path, and needs (ii) for C11b (continuity at 1) and for the Vervaat map.
 * (iii) is used in C32.
 
@@ -1072,7 +1222,7 @@ theorem stableBridgeLaw_prefix (ha : a ∈ Ioo 0 1) (F) (hF) : ∫ F ∘ restric
 theorem stableBridgeLaw_endpoint : ∀ᵐ f ∂stableBridgeLaw θ, f 1 = 0 ∧ leftLim f 1 = 0
 ```
 
-**(g)** 1500–3000 lines. Pitfall: (i) alone does not determine a law on `D_1`; (ii) is a genuine extra statement (N6).
+**(g)** 1500–3000 lines. Pitfall: (i) alone does not determine a law on `D_1`; (ii) is a genuine extra statement.
 
 ### C32. Unique minimum of the bridge, attained continuously
 
@@ -1098,7 +1248,7 @@ Props. 2.2, 2.4) [read].
 
 **(d)** As stated, without uniformity. **(e)** C31, C18 (F2, F5, F6), C16.
 
-**(g)** 800–1500 lines, given C18. Pitfall (N5): uniqueness alone does not give the continuity of V; continuity of
+**(g)** 800–1500 lines, given C18. Pitfall: uniqueness alone does not give the continuity of V; continuity of
 X at g is also needed.
 
 ### C33. The càdlàg Vervaat map (paper 6.6) and the discrete correspondence (6.7)
@@ -1164,7 +1314,7 @@ Then V is J1-continuous at f. Moreover V(f) is continuous at `1 − g` and `V(f)
    `μ_n ∈ Λ_1` with `μ_n(1 − g) = 1 − g_1(f_n)`, close to the identity, such that `V(f_n)∘μ_n → V(f)` uniformly.
    The pieces `[0, 1 − g]` and `[1 − g, 1]` are treated separately.
 
-The hypotheses are necessary in general (N5).
+The hypotheses are necessary in general.
 
 **(b)** No published statement for càdlàg paths was located. Duquesne 2003 §4 [read] proves the continuous-path
 case (there the convergence is uniform). The paper asserts the needed consequence in the proof of 6.9(i).
@@ -1187,7 +1337,7 @@ Theorem 4 [read]: for Lévy processes with (K) and (R), the Vervaat transform of
 has the law of the bridge of the process conditioned to stay positive, `P^{↑,t}_{0,0}`. Identifying the latter with
 `N(·|ζ=t)` is a further step (Chaumont 1997; Miermont 2001, *EJP*, for the spectrally positive case [std]).
 
-The reference "Chaumont–Pitman–Rivero, *The Vervaat transform of Lévy bridges*" given in the task brief was **not
+The reference "Chaumont–Pitman–Rivero, *The Vervaat transform of Lévy bridges*" given in the original specification was **not
 found**. The closest works are Uribe Bravo 2014; Lupu–Pitman–Tang 2015 (Brownian bridges, *EJP*);
 Bertoin–Chaumont–Pitman 2003 (*ECP*, first-passage bridges); Chaumont–Uribe Bravo 2014 (exchangeable increments,
 arXiv:1405.1335).
@@ -1195,7 +1345,7 @@ arXiv:1405.1335).
 **(c)** Prop. 6.9(i) (second half), hence 6.1 (identification of the limit), 7.1(i) and Intro (II).
 
 **(d)** **Avoidable via R-B** (§0.4). Prove 6.1 with limit `V(X^br)`; then, given 5.9(i), the identity follows from
-C12(b, c). If one defines `X^exc := V(X^br)` (as BGW does for θ = 2), then R-B shows that this
+C12(b, c). If the owner prefers to define `X^exc := V(X^br)` (as BGW does for θ = 2), then R-B shows that this
 definition agrees with §5.1, given C24 and C28.
 
 **(e)** Direct proof: C22, C31, C32 (excursion theory). Via R-B: C12, 5.9(i), 6.1.
@@ -1215,7 +1365,7 @@ continuous f; it is attained by finiteness of jumps > ε. Then `|Δ̄(f) − Δ�
 `|Δ̄(f) − Δ̄(h)| ≤ 2‖f − h‖_∞` for every h. Take `h = g∘λ` and the infimum over λ.
 
 The same bound holds for the largest absolute jump. For the paper's step path, the final jump to −1 at t = 1 is
-negative and does not affect `Δ̄`. The identity `Δ̄(W(τ)) = Δ(τ) − 1` fails for the one-vertex tree (N14), which is
+negative and does not affect `Δ̄`. The identity `Δ̄(W(τ)) = Δ(τ) − 1` applies to trees with at least two vertices. The one-vertex case is
 irrelevant for `λ = n ≥ 2`.
 
 **(b)** [D]; Jacod–Shiryaev VI.2.4-type continuity of jump functionals [std; check].
@@ -1298,7 +1448,7 @@ Conversions for this paper:
 **(b)** [D] (paper-level); Le Gall 2005 (the inequality for `d_gr`) [std]; Rizzolo 2015 [read] for the target
 statement with the leaf measure.
 
-**(c)** The Introduction's GHP claim (N9).
+**(c)** The Introduction's GHP claim.
 
 **(d)** As stated. **(e)** BGW, `cor_Lambda`, C10, 5.9(ii).
 
@@ -1308,7 +1458,7 @@ statement with the leaf measure.
 
 ## 10. Usage map: paper result to classical inputs, with the proof skeleton
 
-Each entry gives the corrected statement where needed, then the classical items in the order the proof uses them.
+The entries give the formulations used here and the classical inputs in proof order.
 "Proved" refers to tranche 1 (`FORMALIZATION_REPORT.md`).
 
 * **4.1** (contour, `ζ = n`, `C([0,1])`): C29. If R-A is used: C28 + C24 + the proved size estimates.
@@ -1319,7 +1469,7 @@ Each entry gives the corrected statement where needed, then the classical items 
 * **§5.1** (the objects): C16, C18, C20–C23, C26. Encoding R-H: `excLaw`, `tailExcLaw`.
 * **5.1**: C28.
 * **5.3**: C24.
-* **5.7**, corrected (N10, R7):
+* **5.7**:
   * Statement: let `Z^n` be random elements of `D_T(ℝ)×C_T^{d−1}` (or `D_T(ℝ^d)`) with `Z^n ⇒ Z`, Z a.s. continuous
     at a < T, and `K_n ∈ (0,∞)^d`, `S_n > 0` → 1 in probability on the same spaces. Then
     `(K_n ⊙ Z^n_{(S_n t) ∧ T})_{t∈[0,a]} ⇒ (Z_t)_{t∈[0,a]}`.
@@ -1330,7 +1480,7 @@ Each entry gives the corrected statement where needed, then the classical items 
   2. 5.7 with `S_n = T_{aμ₀n}/(an) → 1` (Lemma 5.6, proved).
   3. Prop. 5.2 and eq:cva (from Cor. 5.5 and Thm 3.1, proved).
   4. C15 item 7 (`Γ_a` continuous, so the functional `F·Γ_a(π_a)·cutoff` is a.e. continuous), C9 with α chosen
-     off the atoms (N11).
+     off the atoms.
   5. 5.3 (C24).
   6. E1 of C22 (`X^exc_a > 0`) to remove the cut-off.
 * **5.9(i)**: 5.8 + 5.7, with `K_n = B_{r_n}/B_ζ` and `S_n = aζ/T_{aμ₀r_n}` (from Cor. 3.3 and Lemma 5.6(ii),
@@ -1348,7 +1498,7 @@ Each entry gives the corrected statement where needed, then the classical items 
     `μ₀^{1−1/θ}B_n/n`.
   * Proof: 5.9(ii) + 5.10 + C38 + C37 (forgetful map).
 * **6.2(ii)**: C17 along `N_n = ⌊n/μ₀⌋`, then 5.7 with `S_n = T_{an}/(aN_n) → 1` (Lemma 6.2(i), proved). The
-  printed "for every a > 0" needs the FCLT on horizons `T > a`; use C17 for every T, or C17 on [0,1] with C16 (P2)
+  prefix result at each `a > 0` uses the FCLT on a horizon `T > a`, either directly by C17 or by scaling with C16 (P2)
   and regular variation (R-E).
 * **6.6**: C33 (definition). **6.7**: C33 fact 5 + Prop. 6.5 (proved).
 * **6.9(i)**:
@@ -1356,9 +1506,9 @@ Each entry gives the corrected statement where needed, then the classical items 
   * Law: C35, or R-B.
 * **6.9(ii)**: C31(i).
 * **6.1**:
-  1. Prefix: Lemma 6.10 + Lemma 6.11 (proved) + 6.2(ii) + 6.9(ii); C9 with cut-offs (N11).
+  1. Prefix: Lemma 6.10 + Lemma 6.11 (proved) + 6.2(ii) + 6.9(ii); C9 with cut-offs.
   2. Random time and space: 5.7.
-  3. Terminal: eq:montrertension, discrete, using Prop. 6.8 (proved), then C11b in `D_1` (N12, R-C).
+  3. Terminal: eq:montrertension, discrete, using Prop. 6.8 (proved), then C11b in `D_1`.
   4. Vervaat: C9 with C34 at `X^br`.
   5. Identification: C35 or R-B; 6.7.
 * **7.1(i)** (θ < 2):
@@ -1370,20 +1520,134 @@ Each entry gives the corrected statement where needed, then the classical items 
   2. Terminal control: for W from 6.1 via C6(3) + C9; for C and H from the proof of 5.9(ii).
   3. Conclude by C11b in `D_1 × C_1 × C_1`; transfer to `D_1(ℝ³)` by C5(4) if wanted.
 * **Introduction, GHP**: C38 (vertex measure) and C39 (leaf measure), with 5.9(ii) and 5.10. The measure must be
-  specified (N9).
+  specified.
 * **8.1(II)**: the same classical inputs as Introduction (II), with ζ_A in place of λ. The discrete A-analogues of
-  5.2, 5.4, 5.6, 6.5, 6.10, 6.11 are partly proved (`eq_gen_corrected`, M10). When the span exceeds one, the discrete densities must be restricted to the admissible residue class.
+  5.2, 5.4, 5.6, 6.5, 6.10, 6.11 are partly proved (`eq_gen_corrected`, M10). Lattice caveat: Q10.
 
 ---
 
-## Sources
+## 11. Final tables
+
+### 11.1 What this project will import (once the library provides it)
+
+| Label | Expected library declaration (sketch) | Consumed by |
+|---|---|---|
+| C1, C2, C5, C6, C7 | `Skorokhod.D`, metric/Borel/separable instances, `restrict`, `extendConst`, `timeSpaceScale`, `ofContinuous`, `continuousAt_*` | everything functional |
+| C9, C10, C11, C12 | `tendsto_map_of_ae_continuousAt`, metric Slutsky, `tendsto_of_restrict_of_terminal`, `eq_of_restrict` | 5.7–5.10, 6.1, 7.1(i), Intro (II) |
+| C15 | `stableLaw`, `pDens_conv`, `gammaA`, `continuousOn_gammaA` | 5.3, 5.8, 6.9 |
+| C16, C17 | `stableProcessLaw`, `fclt_stable` | 6.2(ii), 6.9(ii) |
+| C31, C32 | `stableBridgeLaw`, `stableBridgeLaw_prefix`, `stableBridgeLaw_endpoint`, `ae_unique_argmin_bridge` | 6.9, 6.1 |
+| C33, C34 | `vervaatD`, `vervaatD_stepPath`, `continuousAt_vervaatD` | 6.6, 6.7, 6.9(i), 6.1 |
+| C36 | `maxJump`, `lipschitzWith_two_maxJump` | 7.1(i) |
+| C22, C26 | `excLaw θ`, `tailExcLaw θ`, E1–E4, H2–H5 | 4.1, 5.1, 5.3, 5.8–5.9, 6.1, Intro |
+| C24, C28 | `gamma_identity`, `dlg_tail` | 5.3, 5.1 |
+| C37, C38 | BGW (exists) | GH, GHP claims |
+
+### 11.2 What may stay a named cited input (`Prop`, Option A) if the owner decides not to formalize it
+
+| Cited input | Content | Consequence for the report |
+|---|---|---|
+| `CitedExcursionLaws θ` | existence of `excLaw θ` with C22 E1–E2 and C26 H2–H5 (or `excLaw` supplied as data, R-H) | 4.1–6.1 conditional |
+| `CitedGamma θ` | C24 (5.3) for `excLaw`/`tailExcLaw` | 5.8, 5.9 conditional |
+| `CitedDLGTail θ` | C28 (5.1) | 5.8, 5.9 conditional |
+| `CitedDuquesne θ` | C29 (4.1); unnecessary once C24 and C28 are available (R-A) | 4.5, 4.6 conditional |
+| `CitedChaumont θ` | C35; unnecessary via R-B | 6.1 identification |
+| `CitedBridge θ` | C31 + C32 (if Phase 5 is postponed) | 6.9, 6.1 conditional |
+| `CitedFCLT θ` | C17 (if Phase 4 is postponed) | 6.2(ii), 6.1 conditional |
+
+Each cited input is a statement about the classical objects only (laws on `D`, `C`, ℝ), **never** about trees or the
+paper's targets. This complies with Option A: no hypothesis equals a target.
+
+### 11.3 Open questions for the owner
+
+* **Q1 (path-space encoding).** A generic `D T E` over `Set.Icc 0 T` (recommended), or only `D01` with rescaled
+  restrictions `f ↦ f(a·)`? The second is lighter, but then every statement "in `D([0,a])`" becomes a statement about
+  a rescaled path.
+* **Q2 (joint statements).** Products `D × C × C` (recommended; JS VI.2.2 optional), or `D(ℝ³)`?
+* **Q3 (trust base).** Formalize Part F/H (C20–C28, 15–30k lines), or keep {`CitedExcursionLaws`, `CitedGamma`,
+  `CitedDLGTail`} and derive everything else, including 4.1 (R-A) and Chaumont (R-B)?
+* **Q4 (definition of `X^exc`).**
+  * Via N, as in §5.1 (faithful);
+  * via `V(X^br)` (BGW style; then R-B proves agreement, given C24 and C28);
+  * via Chaumont's straddling excursion (C25).
+* **Q5 (bridge construction).** Direct Markov-bridge construction (FPY, Chaumont–Uribe Bravo), or as a limit of
+  random-walk bridges (needs C8, shared with C17)?
+* **Q6 (FCLT proof route).** Aldous's criterion (C8) with BGW `maximal_tight`, or Billingsley 13.2 with a truncation
+  argument?
+* **Q7 (Polishness, C3).** Is it wanted in the library? The paper does not need it.
+* **Q8 (GHP claim).** Formalize the leaf-measure version (C39; Rizzolo's setting) or only the vertex-measure version?
+* **Q9 (θ = 2 pilot).** Do Phase 3 first, as an unconditional end-to-end check of the interfaces with BGW's Brownian
+  objects?
+* **Q10 (8.1(II) and lattices).** Under `ζ_A = n` with `e = arithFactor μ A > 1`, the discrete densities of the
+  5.2 and 6.10 analogues vanish off a residue class. The classical inputs are unchanged, but the averaging argument
+  of 5.8 and 6.1 needs a lattice version (density `e·Γ_a` on the admissible class). The paper's §5 avoids this with
+  its non-lattice standing assumption; 8.1(II) claims all attainable n. This must be settled at the paper level before
+  freezing 8.1(II).
+* **Q11 (normalization of N).** Fix `N(ζ > t) = t^{−1/θ}/Γ(1−1/θ)` (local time `−I`). The paper is insensitive to
+  this choice, but docstrings should state it.
+
+---
+
+## Appendix A. Consolidated Lean interface sketch (not compiled)
+
+```lean
+namespace BGW.Skorokhod
+-- C1–C7
+structure D (T : ℝ) (E : Type*) [TopologicalSpace E] where
+  toFun : Set.Icc (0:ℝ) T → E
+  isCadlag : IsCadlag toFun
+instance : MetricSpace (D T ℝ); instance : MeasurableSpace (D T ℝ) := borel _; instance : BorelSpace (D T ℝ)
+instance : SeparableSpace (D T ℝ)
+def ofContinuous : C(Set.Icc (0:ℝ) T, ℝ) → D T ℝ
+def restrict (a) (h : a ≤ T) : D T ℝ → D a ℝ
+def extendConst (a) (h : a ≤ T) : D a ℝ → D T ℝ
+def timeSpaceScale (a T : ℝ) : D T ℝ × ℝ × ℝ → D a ℝ
+def evalEnd : D T ℝ → ℝ
+def maxJump : D T ℝ → ℝ
+def vervaatD : D 1 ℝ → D 1 ℝ
+end BGW.Skorokhod
+
+namespace BGW.WeakConvergence
+-- C9–C12 (statements as in §3)
+end BGW.WeakConvergence
+
+namespace BGW.StableProcess
+-- C15–C18, C31–C32
+def stableLaw (θ : ℝ) : ProbabilityMeasure ℝ
+def stableProcessLaw (θ T : ℝ) : ProbabilityMeasure (Skorokhod.D T ℝ)
+def stableBridgeLaw (θ : ℝ) : ProbabilityMeasure (Skorokhod.D 1 ℝ)
+theorem fclt_stable … ; theorem stableBridgeLaw_prefix … ; theorem ae_continuousAt_vervaatD_bridge …
+end BGW.StableProcess
+
+namespace BGW.StableExcursion
+-- C20–C26
+def excLaw (θ : ℝ) : ProbabilityMeasure (Skorokhod.D 1 ℝ × C(unitInterval, ℝ))
+def tailExcLaw (θ : ℝ) : ProbabilityMeasure (Skorokhod.D 1 ℝ × C(unitInterval, ℝ))
+theorem gamma_identity … ; theorem tailExcLaw_eq_mixture …
+end BGW.StableExcursion
+
+namespace BGW.StableTrees.Invariance
+-- C27–C29: dlg_forest, dlg_tail, duquesne
+end BGW.StableTrees.Invariance
+```
+
+Measurability of tree-to-path maps follows BGW's `tendsto_rooted_laws_of_contour` pattern (varying `Ω n`, explicit
+measurability hypotheses). The conditioned tree laws are countably supported, so a.e.-measurability is free (C4(d)).
+
+## Appendix B. Sources consulted in this study
 
 | Source | How | What was checked |
 |---|---|---|
 | Kortchemski, *A simple proof of Duquesne's theorem…* (arXiv:1109.4138, revised source 2014; Sém. Probab. XLV, LNM 2078) | LaTeX source read | normalization of N, Itô description (i)–(iii), Prop. 2.1 (Markov under N), Prop. 2.2 (Kendall, citing Bertoin 2000 Cor. 2.3), Prop. 2.3 = Γ_a identity and its proof, Theorem 3.1 (cites DLG §2.6), H = X − I at θ = 2, main theorem (H and C only) |
-| Duquesne, Ann. Probab. 31 (2003) (arXiv:math/0509522) | LaTeX source read | Thm 3.1 (H and C under ζ = p; hypothesis (H)); §3.1 misprints (N8); bridge prefix density and reversal; Vervaat definition; continuity of V only at continuous paths (N5); bibliography (LGLJ pages, N7) |
-| Duquesne–Le Gall, Astérisque 281 (arXiv:math/0509558) | LaTeX source read | (H1)–(H3), Definition of H, β > 0 case, Theorem 1.4.3 (continuity iff ∫du/ψ < ∞), Theorem 2.1.1 (Skorokhod 1957 Thm 2.7), Theorems 2.3.1–2.3.2, 2.4.1, Corollary 2.5.1, Prop. 2.5.2 and the concluding remark of §2.5 (N1) |
+| Duquesne, Ann. Probab. 31 (2003) (arXiv:math/0509522) | LaTeX source read | Thm 3.1 (H and C under ζ = p; hypothesis (H)); bridge prefix density and reversal; Vervaat definition; continuity of V only at continuous paths; bibliography (LGLJ pages, N7) |
+| Duquesne–Le Gall, Astérisque 281 (arXiv:math/0509558) | LaTeX source read | (H1)–(H3), Definition of H, β > 0 case, Theorem 1.4.3 (continuity iff ∫du/ψ < ∞), Theorem 2.1.1 (Skorokhod 1957 Thm 2.7), Theorems 2.3.1–2.3.2, 2.4.1, Corollary 2.5.1, Prop. 2.5.2 and the concluding remark of §2.5 |
 | Uribe Bravo, Bernoulli 20(1) (2014) (arXiv:1101.4184) | LaTeX source read | hypotheses (K), (R); Theorem 4 (Vervaat for Lévy bridges); Millar 1977 Props. 2.2, 2.4 for the unique minimum |
 | Rizzolo, Ann. IHP 51 (2015) (arXiv:1105.2528) | LaTeX source read | Theorem 1.1: rooted GHP, uniform measure on A-vertices, finite variance |
 | Mathlib (pinned) | grep | `TendstoInDistribution.prodMk_of_tendstoInMeasure_const` hypotheses; `isCompact_closure_of_isTightMeasureSet`; `IsTightMeasureSet.prodMk`; `IsGδ.setOfPred_continuousAt` |
 | BGW | grep and reading | `StableDomain`, `stableDensity`, `stableDensity_zero`, `lipschitzWith_stableDensity`, `regularlyVaryingSeq`, `maximal_tight`, `tendsto_probabilityMap_of_error_probability`, `tendsto_rooted_laws_of_contour`, `lipschitzWith_rootedMeasuredGHSpace`, `BrownianBridge.law`, `VervaatBridge.law` |
+| Numerical check (pure Python, `scratchpad/num/check.py`) | computed | `p_1(0) = 1/(θΓ(1−1/θ))` and `P(X_1 < 0) = 1/θ` at θ = 1.2, 1.5, 1.8, 2 (6 digits); `E e^{−X_1} = e` at θ = 1.5 (sign convention of `stableCF`) |
+
+Not available as text in this environment (no PDF tools) and therefore marked [std]: Billingsley 1999, Jacod–Shiryaev
+2003, Bertoin 1996, Kallenberg FMP, Whitt 2002, Chaumont 1997, Le Gall 2005/2010, Aldous 1993, Zolotarev 1986,
+Millar 1977, Fitzsimmons–Pitman–Yor 1993, Chaumont–Uribe Bravo 2011, Liggett 1968. Their **theorem numbers must be
+checked** before they enter Lean docstrings; the mathematical statements above do not depend on the numbering.

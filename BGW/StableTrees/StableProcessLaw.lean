@@ -13,10 +13,10 @@ import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 /-!
 # The stable process law and the functional limit theorem
 
-Tightness and finite-dimensional limits construct the stable Lévy law from the offspring-law
-witness of `exists_stableDomain`. Uniqueness then identifies every subsequential limit of an
-attracted real walk (Billingsley, *Convergence of Probability Measures*, 2nd ed., 1999,
-Theorem 13.1; Kallenberg, *Foundations of Modern Probability*, 2nd ed., 2002, Theorem 16.14).
+Tightness and finite-dimensional limits construct the stable Lévy law from exact stable
+self-attraction. Uniqueness then identifies every subsequential limit of an attracted real walk
+(Billingsley, *Convergence of Probability Measures*, 2nd ed., 1999, Theorem 13.1; Kallenberg,
+*Foundations of Modern Probability*, 2nd ed., 2002, Theorem 16.14).
 -/
 
 @[expose] public section
@@ -64,21 +64,20 @@ theorem IsRealStableAttracted.isStableLevyLaw_of_tendsto {ν : ProbabilityMeasur
     exact (ae_map_iff (measurable_eval z).aemeasurable
       (measurableSet_singleton 0)).mp hae
   · intro k t ht _
-    -- `hT` belongs to the frozen signature; this proof does not need it.
+    -- `hT` belongs to the given signature; this proof does not need it.
     have _ := hT
     exact congrArg ProbabilityMeasure.toMeasure (h.map_increments_of_tendsto hq hP t ht)
 
 /-! ## Existence, uniqueness and the chosen law -/
 
-/-- Existence of a stable Lévy law, from the offspring-law witness of `exists_stableDomain`. -/
+/-- Existence of a stable Lévy law, using the exact stable law as its own attracted real walk. -/
 theorem exists_isStableLevyLaw {θ T : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (hT : 0 < T) :
     ∃ P : ProbabilityMeasure (D T ℝ), IsStableLevyLaw θ T P := by
-  obtain ⟨μ, a, hμ⟩ := exists_stableDomain hθ
-  have h := hμ.isRealStableAttracted
+  have h := isRealStableAttracted_stableLaw hθ
   obtain ⟨P, r, hr, hP⟩ := h.exists_subseq_stepPathLaw hT id
   exact ⟨P, h.isStableLevyLaw_of_tendsto hT hr.tendsto_atTop hP⟩
 
-/-- Existence and uniqueness (uniqueness is the sealed `IsStableLevyLaw.unique`). -/
+/-- Existence and uniqueness (uniqueness is the `IsStableLevyLaw.unique`). -/
 theorem existsUnique_isStableLevyLaw {θ T : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (hT : 0 < T) :
     ∃! P : ProbabilityMeasure (D T ℝ), IsStableLevyLaw θ T P := by
   obtain ⟨P, hP⟩ := exists_isStableLevyLaw hθ hT
@@ -200,20 +199,5 @@ theorem IsRealStableAttracted.tendsto_map_realStepPath_iid {ν : ProbabilityMeas
       (Measurable.of_eval hξ), hjoint]
     rfl
   simpa only [heq] using h.tendsto_stepPathLaw hT
-
-/-- Integer-step corollary through `Attraction.IsStableAttracted.isRealStableAttracted`
-(centering `0`, eventual positivity of `B`). -/
-theorem Attraction.IsStableAttracted.tendsto_stepPathLaw {ν : Measure ℤ}
-    [IsProbabilityMeasure ν] {θ : ℝ} {B : ℕ → ℝ}
-    (h : Attraction.IsStableAttracted ν θ 0 B) {T : ℝ} (hT : 0 < T) :
-    Tendsto (fun n => stepPathLaw (castLaw ν) T B n) atTop (𝓝 (stableProcessLaw θ T)) := by
-  exact h.isRealStableAttracted.tendsto_stepPathLaw hT
-
-/-- Offspring corollary: the step `K - 1` as a real law, normalizer `a` of `StableDomain`. -/
-theorem StableDomain.tendsto_stepPathLaw {μ : PMF ℕ} {θ : ℝ} {a : ℕ → ℝ}
-    (h : StableDomain μ θ a) {T : ℝ} (hT : 0 < T) :
-    Tendsto (fun n => stepPathLaw (realOffspringStepLaw μ) T a n) atTop
-      (𝓝 (stableProcessLaw θ T)) := by
-  exact h.isRealStableAttracted.tendsto_stepPathLaw hT
 
 end BGW.StableTrees

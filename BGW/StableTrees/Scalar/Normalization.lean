@@ -6,7 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.Scalar.Convergence
-public import BGW.StableTrees.RegularVariation.Consequences
+public import BGW.Analysis.RegularVariation.Consequences
 public import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
@@ -37,6 +37,7 @@ open MeasureTheory ProbabilityTheory Complex Filter Set
 open scoped Topology
 
 namespace BGW.StableTrees.Scalar
+open BGW.Analysis.RegularVariation
 
 variable {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ}
 
@@ -210,7 +211,7 @@ theorem tendsto_succ_div (h : StableDomain μ α a) :
   rwa [Real.one_rpow] at this
 
 /-- **`a_n / n^{1/α}` is slowly varying** (source line 850, in the sense of
-`BGW.StableTrees.SlowlyVarying`, with `a_x := a_{⌊x⌋}` for real `x`). -/
+`BGW.Analysis.RegularVariation.SlowlyVarying`, with `a_x := a_{⌊x⌋}` for real `x`). -/
 theorem slowlyVarying (h : StableDomain μ α a) :
     SlowlyVarying (fun x : ℝ => a ⌊x⌋₊ / x ^ (1 / α)) := by
   intro c hc

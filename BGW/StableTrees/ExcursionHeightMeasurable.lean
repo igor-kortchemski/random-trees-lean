@@ -168,7 +168,7 @@ theorem measurableSet_exists_isExcursionHeightVersion (θ : ℝ) :
 theorem measurable_excursionHeight (θ : ℝ) : Measurable (excursionHeight θ) :=
   (excursion_version_measurable θ).2
 
-/-- Joint measurability of `(t, e) ↦ excursionHeight θ e t` (Fubini arguments in J01). -/
+/-- Joint measurability of `(t, e) ↦ excursionHeight θ e t` for use in Fubini arguments. -/
 theorem measurable_excursionHeight_uncurry (θ : ℝ) :
     Measurable (fun p : ℝ≥0 × Excursion => excursionHeight θ p.2 p.1) := by
   exact measurable_uncurry_of_continuous_of_measurable (fun e => (excursionHeight θ e).continuous)

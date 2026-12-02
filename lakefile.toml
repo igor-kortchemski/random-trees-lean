@@ -1,5 +1,5 @@
 name = "bgw"
-version = "0.1.1"
+version = "1.0.0"
 license = "Apache-2.0"
 defaultTargets = ["BGW"]
 requiresModuleSystem = true
@@ -18,10 +18,35 @@ git = "https://github.com/leanprover-community/mathlib4"
 # Mathlib v4.35.0
 rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
-[[require]]
-name = "BrownianMotion"
-path = "vendor/brownian-motion"
-
 [[lean_lib]]
 name = "BGW"
 globs = ["BGW.*"]
+
+# The vendored source slices (see `vendor/*/README.md`) are libraries of this package, not path
+# dependencies, so that a Git dependency on this repository resolves no local path packages.
+# Their options are those of their upstream packages.
+[[lean_lib]]
+name = "KolmogorovExtension4"
+srcDir = "vendor/kolmogorov-extension4"
+globs = ["KolmogorovExtension4.+"]
+
+[lean_lib.leanOptions]
+autoImplicit = false
+warningAsError = false
+linter.style.header = false
+linter.style.native = false
+linter.style.maxHeartbeats = false
+linter.style.longFile = 0
+
+[[lean_lib]]
+name = "BrownianMotion"
+srcDir = "vendor/brownian-motion"
+globs = ["BrownianMotion.+"]
+
+[lean_lib.leanOptions]
+autoImplicit = false
+warningAsError = false
+linter.style.header = false
+linter.style.native = false
+linter.style.maxHeartbeats = false
+linter.style.longFile = 0

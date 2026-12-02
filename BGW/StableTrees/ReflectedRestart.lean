@@ -617,7 +617,7 @@ theorem isGenMinimizer_shift_restrict_of_isExcursionInterval {f : DLoc} (hf : No
 
 /-- **Window minimizer adapter for candidates**: the same statement for an excursion candidate
 `(g,d)` (jump start allowed); the generalized minimum over the rational window is attained at `g`
-as a left limit.  Sealed continuity of minimizers on countably many rational windows then gives
+as a left limit. Continuity of minimizers on countably many rational windows then gives
 `R g = 0` (a.s., stochastic step). -/
 theorem isGenMinimizer_shift_restrict_of_isExcursionCandidate {f : DLoc} (hf : NoNegJumps f)
     (h0 : f.1 0 = 0) {g d r q : ℝ≥0} (h : IsExcursionCandidate f g d) (hrg : r < g) (hgq : g < q)

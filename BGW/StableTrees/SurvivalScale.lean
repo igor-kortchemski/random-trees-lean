@@ -20,11 +20,17 @@ open MeasureTheory Filter ProbabilityTheory
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Survival
+open BGW.Analysis.RegularVariation
+open BGW.Probability.RandomWalk
 
 open BGW.StableTrees.Attraction
 open BGW.StableTrees.Attraction.LaplaceExpansion
 
-private theorem tendsto_natCast_div_norming_sq_of_index_lt {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
+/-- For an index `θ < 2`, `n / B n ^ 2 → 0`: the norming grows faster than `√n`. This is the
+height negligibility input of [CurienKortchemski2014] (Curien–Kortchemski, arXiv:1304.1044,
+`thm:continuity` (ii);
+`cor:discretencstable` states it with the reversed ratio). -/
+theorem tendsto_natCast_div_norming_sq_of_index_lt {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) (hθ : θ < 2) :
     Tendsto (fun n : ℕ => (n : ℝ) / (B n) ^ 2) atTop (𝓝 0) := by
   let ρ : ℝ := 1 / θ
@@ -56,7 +62,8 @@ private theorem tendsto_natCast_div_norming_sq_of_index_lt {μ : PMF ℕ} {θ : 
     rw [heq']
     simp
 
-private theorem tendsto_natCast_div_norming_sq_infiniteVariance {μ : PMF ℕ} {B : ℕ → ℝ}
+/-- At Gaussian index, `n / B n ^ 2` tends to zero when the squared step is nonintegrable. -/
+theorem tendsto_natCast_div_norming_sq_infiniteVariance {μ : PMF ℕ} {B : ℕ → ℝ}
     (h : StableDomain μ 2 B)
     (hsq : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) (stepLaw μ)) :
     Tendsto (fun n : ℕ => (n : ℝ) / (B n) ^ 2) atTop (𝓝 0) := by

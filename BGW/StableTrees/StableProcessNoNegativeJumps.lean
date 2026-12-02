@@ -7,7 +7,9 @@ module
 
 public import BGW.StableTrees.StableProcessLaw
 public import BGW.StableTrees.StableProcessJumps
+import BGW.StableTrees.StableLawAttraction
 import Mathlib.MeasureTheory.Measure.Portmanteau
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Spectral positivity of the stable process

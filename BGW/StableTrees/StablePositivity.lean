@@ -63,8 +63,7 @@ theorem integral_stableDensity_neg_Ioi {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
 /-- `P(X_1 < 0) = 1/θ` for the spectrally positive stable law. -/
 theorem stableLaw_Iio_zero {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     (stableLaw θ : Measure ℝ) (Set.Iio 0) = ENNReal.ofReal (1 / θ) := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
-  have hi := (Scalar.integrable_stableDensity h).integrableOn (s := Set.Iio 0)
+  have hi := (Scalar.integrable_stableDensity_of_index hθ).integrableOn (s := Set.Iio 0)
   have hint : (∫ x in Set.Iio (0 : ℝ), Scalar.stableDensity θ x) = 1 / θ := by
     simpa only [integral_comp_neg_Ioi, neg_zero, integral_Iic_eq_integral_Iio] using
       integral_stableDensity_neg_Ioi hθ

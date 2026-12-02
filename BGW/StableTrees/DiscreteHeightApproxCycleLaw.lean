@@ -155,7 +155,7 @@ theorem clusterVisits_iid (μ : PMF ℕ) (hc : IsCritical μ) (hne : μ 1 ≠ 1)
         (fun ω => clusterVisits ω a i) =
       ((offspringSeqLaw μ : ProbabilityMeasure (ℕ → ℕ)) : Measure (ℕ → ℕ)).map
         (fun ω => clusterVisits ω a 0) := by
-  -- Restart holds even for nonpositive bands; retain the frozen positive-band hypothesis.
+  -- Restart holds even for nonpositive bands.
   have _ha := ha
   exact ⟨iIndepFun_clusterVisits μ hc hne a, map_clusterVisits_eq_zero μ hc hne a⟩
 

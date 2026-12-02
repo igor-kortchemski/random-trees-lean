@@ -15,8 +15,8 @@ public import Mathlib.MeasureTheory.Measure.Stieltjes
 The height approximation uses future interval infima. Reversal is extended constantly
 beyond its horizon, with the left-limit convention of `reverseIncrements`.
 
-This module supplies the deterministic and measurability part of H02. The occupation-limit,
-ancestral, support, positive-erasure and restart theorems of the H02 contract remain open.
+This module covers deterministic identities and measurability. Occupation limits,
+ancestral convergence, support, positive erasure and restart are outside its scope.
 -/
 
 @[expose] public section
@@ -121,7 +121,7 @@ theorem reversedAt_apply (t : ℝ≥0) (f : DLoc) (u : ℝ≥0) :
     (reversedAt t f).1 u = reversedPath t f u := by
   simp [reversedAt, isCadlag_reversedPath]
 
-/-- On `[0,t]` the reversed path is the sealed `reverseIncrements` of the restriction. -/
+/-- On `[0,t]` the reversed path is the `reverseIncrements` of the restriction. -/
 theorem restrict_reversedAt (t : ℝ≥0) (f : DLoc) :
     DLoc.restrict t (reversedAt t f) = reverseIncrements t.2 (DLoc.restrict t f) := by
   ext u
@@ -169,7 +169,7 @@ theorem measurable_reversedAt_uncurry :
   simpa only [Function.comp_def, DLoc.eval, reversedAt_apply, reversedPath] using hm.comap_le
 
 /-- **Law of the reversed prefix**: for each `t > 0`, reversal at `t` preserves the law of the
-prefix `[0,t]` (sealed `map_reverseIncrements_stableProcessLaw`, transferred to `DLoc`). -/
+prefix `[0,t]` (`map_reverseIncrements_stableProcessLaw`, transferred to `DLoc`). -/
 theorem map_restrict_reversedAt_stableLocalLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ≥0}
     (ht : 0 < t) :
     (stableLocalLaw θ : Measure DLoc).map (fun f => DLoc.restrict t (reversedAt t f)) =
@@ -182,7 +182,7 @@ theorem map_restrict_reversedAt_stableLocalLaw {θ : ℝ} (hθ : 1 < θ ∧ θ �
     (P : Measure (D (t : ℝ) ℝ)))
     (map_reverseIncrements_stableProcessLaw hθ ht)
 
-/-- **The height** `H_t = M_t(reversed process at t)`: the H01 supremum local time of the
+/-- **The height** `H_t = M_t(reversed process at t)`: the supremum local time of the
 time-reversed process. -/
 noncomputable def height (θ : ℝ) (f : DLoc) (t : ℝ≥0) : ℝ :=
   supLocalTime θ (reversedAt t f) t

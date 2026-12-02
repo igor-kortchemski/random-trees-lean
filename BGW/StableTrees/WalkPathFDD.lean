@@ -10,6 +10,7 @@ public import BGW.StableTrees.StableLaw
 public import BGW.StableTrees.StableLevyLaw
 public import BGW.StableTrees.RealAttractionBounds
 public import BGW.StableTrees.WalkPathTightness
+public import BGW.Probability.RealWalkExitCount
 public import BGW.Probability.RealWalk
 public import Mathlib.MeasureTheory.Measure.FiniteMeasurePi
 
@@ -34,18 +35,7 @@ namespace BGW.StableTrees
 
 open BGW.Probability.RealWalk BGW.Skorokhod
 
-/-! ## Increment maps and stable increment laws -/
-
-/-- The increment vector `(f t_1 - f t_0, …, f t_k - f t_{k-1})` of a path at the times `t`. -/
-def incrementsMap {T : ℝ} {k : ℕ} (t : Fin (k + 1) → Set.Icc (0 : ℝ) T) :
-    D T ℝ → (Fin k → ℝ) := fun f i => f (t i.succ) - f (t i.castSucc)
-
-theorem measurable_incrementsMap {T : ℝ} {k : ℕ} (t : Fin (k + 1) → Set.Icc (0 : ℝ) T) :
-    Measurable (incrementsMap t) := by
-  apply Measurable.of_eval
-  intro i
-  exact (BGW.Skorokhod.measurable_eval (t i.succ)).sub
-    (BGW.Skorokhod.measurable_eval (t i.castSucc))
+/-! ## Stable increment laws -/
 
 /-- The product of the stable increment laws at a finite family of times
 (Node 10; the underlying measure is `Measure.pi (fun i => stableLawAt θ (t (i+1) - t i))`). -/
@@ -69,99 +59,6 @@ theorem IsStableLevyLaw.map_incrementsMap {θ T : ℝ} {P : ProbabilityMeasure (
     Measure.pi (fun i : Fin k =>
       (stableLawAt θ ((t i.succ : ℝ) - t i.castSucc) : Measure ℝ))
   exact hP.increments k t ht ht0
-
-/-- The step path starts at `0` with the exact increments being block sums: for `0 ≤ s ≤ u`,
-`path u - path s = blockSum ω ⌊n s⌋₊ (⌊n u⌋₊ - ⌊n s⌋₊) / b`. -/
-theorem realStepPath_sub {T : ℝ} (n : ℕ) (b : ℝ) (ω : ℕ → ℝ) (s u : Set.Icc (0 : ℝ) T)
-    (hsu : s ≤ u) :
-    realStepPath T n b ω u - realStepPath T n b ω s =
-      blockSum ω ⌊(n : ℝ) * s⌋₊ (⌊(n : ℝ) * u⌋₊ - ⌊(n : ℝ) * s⌋₊) / b := by
-  rw [realStepPath_apply, realStepPath_apply]
-  let a := ⌊(n : ℝ) * (s : ℝ)⌋₊
-  let c := ⌊(n : ℝ) * (u : ℝ)⌋₊
-  have hac : a ≤ c := by
-    apply Nat.floor_mono
-    exact mul_le_mul_of_nonneg_left hsu (Nat.cast_nonneg n)
-  have hidx : a + (c - a) = c := Nat.add_sub_of_le hac
-  have hsum : partialSum ω c = partialSum ω a + blockSum ω a (c - a) := by
-    rw [← hidx, partialSum_add]
-    rw [Nat.add_sub_cancel_left]
-  change partialSum ω c / b - partialSum ω a / b = blockSum ω a (c - a) / b
-  rw [hsum]
-  ring
-
-/-- Exact finite-dimensional structure for every `n` (Node 1 block independence, valid even when
-blocks are empty): along a monotone family of times the increments of the step path are
-independent, with the laws of the normalized block sums of lengths
-`⌊n t_{i+1}⌋₊ - ⌊n t_i⌋₊`. -/
-theorem map_stepPathLaw_incrementsMap (ν : ProbabilityMeasure ℝ) (T : ℝ) (B : ℕ → ℝ) (n : ℕ)
-    {k : ℕ} (t : Fin (k + 1) → Set.Icc (0 : ℝ) T) (ht : Monotone t) :
-    ((stepPathLaw ν T B n).map (incrementsMap t) : Measure (Fin k → ℝ)) =
-      Measure.pi (fun i : Fin k =>
-        (sumLaw ν (⌊(n : ℝ) * t i.succ⌋₊ - ⌊(n : ℝ) * t i.castSucc⌋₊) : Measure ℝ).map
-          (fun x => x / B n)) := by
-  let a : Fin k → ℕ := fun i => ⌊(n : ℝ) * (t i.castSucc : ℝ)⌋₊
-  let e : Fin k → ℕ := fun i => ⌊(n : ℝ) * (t i.succ : ℝ)⌋₊
-  let m : Fin k → ℕ := fun i => e i - a i
-  have hae : ∀ i, a i ≤ e i := by
-    intro i
-    apply Nat.floor_mono
-    exact mul_le_mul_of_nonneg_left (ht (Fin.castSucc_le_succ i)) (Nat.cast_nonneg n)
-  have hdisj : ∀ i j : Fin k, i < j → a i + m i ≤ a j := by
-    intro i j hij
-    have hij' : i.succ ≤ j.castSucc := by
-      apply Fin.le_iff_val_le_val.mpr
-      change i.val + 1 ≤ j.val
-      omega
-    have htime : t i.succ ≤ t j.castSucc := ht hij'
-    have heaj : e i ≤ a j := by
-      apply Nat.floor_mono
-      exact mul_le_mul_of_nonneg_left htime (Nat.cast_nonneg n)
-    have hsum : a i + m i = e i := Nat.add_sub_of_le (hae i)
-    exact hsum ▸ heaj
-  have hind : iIndepFun (fun i (ω : ℕ → ℝ) => blockSum ω (a i) (m i))
-      (iidLaw ν : Measure (ℕ → ℝ)) := iIndepFun_blockSum ν a m hdisj
-  have hmeas (i : Fin k) :
-      AEMeasurable (fun ω : ℕ → ℝ => blockSum ω (a i) (m i) / B n)
-        (iidLaw ν : Measure (ℕ → ℝ)) :=
-    ((measurable_blockSum (a i) (m i)).div_const (B n)).aemeasurable
-  have hscaled : Measure.map (fun ω (i : Fin k) => blockSum ω (a i) (m i) / B n)
-      (iidLaw ν : Measure (ℕ → ℝ)) =
-      Measure.pi (fun i : Fin k =>
-        (sumLaw ν (m i) : Measure ℝ).map (fun x => x / B n)) := by
-    calc
-      Measure.map (fun ω (i : Fin k) => blockSum ω (a i) (m i) / B n)
-          (iidLaw ν : Measure (ℕ → ℝ)) =
-      Measure.pi (fun i : Fin k => Measure.map
-          (fun ω : ℕ → ℝ => blockSum ω (a i) (m i) / B n)
-          (iidLaw ν : Measure (ℕ → ℝ))) := by
-        have hind' := hind.comp (fun _ x => x / B n) (fun _ => by fun_prop)
-        exact iIndepFun.map_fun_eq_pi_map hmeas hind'
-      _ = Measure.pi (fun i : Fin k =>
-          (sumLaw ν (m i) : Measure ℝ).map (fun x => x / B n)) := by
-        congr 1
-        funext i
-        calc
-          Measure.map (fun ω : ℕ → ℝ => blockSum ω (a i) (m i) / B n)
-              (iidLaw ν : Measure (ℕ → ℝ)) =
-            Measure.map (fun x : ℝ => x / B n)
-              (Measure.map (fun ω : ℕ → ℝ => blockSum ω (a i) (m i))
-                (iidLaw ν : Measure (ℕ → ℝ))) := by
-              exact (Measure.map_map (g := fun x : ℝ => x / B n)
-                (f := fun ω : ℕ → ℝ => blockSum ω (a i) (m i))
-                (measurable_id.div_const _) (measurable_blockSum (a i) (m i))).symm
-          _ = (sumLaw ν (m i) : Measure ℝ).map (fun x => x / B n) := by
-            rw [iidLaw_map_blockSum]
-  have hfun : (incrementsMap t ∘ realStepPath T n (B n)) =
-      (fun ω i => blockSum ω (a i) (m i) / B n) := by
-    funext ω i
-    dsimp [incrementsMap, a, e, m, Function.comp_apply]
-    exact realStepPath_sub n (B n) ω (t i.castSucc) (t i.succ)
-      (ht (Fin.castSucc_le_succ i))
-  change Measure.map (incrementsMap t)
-      (Measure.map (realStepPath T n (B n)) (iidLaw ν : Measure (ℕ → ℝ))) = _
-  rw [Measure.map_map (measurable_incrementsMap t) (measurable_realStepPath T n (B n)), hfun]
-  simpa [a, e, m] using hscaled
 
 private theorem tendsto_map_mul_of_tendsto {μ : ℕ → ProbabilityMeasure ℝ}
     {P : ProbabilityMeasure ℝ} {r : ℕ → ℝ} {c : ℝ}

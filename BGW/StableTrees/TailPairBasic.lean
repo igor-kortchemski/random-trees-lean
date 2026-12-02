@@ -115,7 +115,7 @@ noncomputable def treeHeightPath (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0) (τ :
       continuous_const.mul (h.comp (continuous_const.mul continuous_subtype_val))⟩
   else 0
 
-/-- **Tree pair path** on `[0,T]`: the sealed walk path `W_⌊nt⌋ / B n` and the height path
+/-- **Tree pair path** on `[0,T]`: the walk path `W_⌊nt⌋ / B n` and the height path
 of the same tree. -/
 noncomputable def treePairPath (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0) (τ : BGW.LocallyFinite.Tree) :
     D (T : ℝ) ℝ × C(Set.Icc (0 : ℝ) (T : ℝ), ℝ) :=
@@ -183,7 +183,7 @@ theorem treeHeightPath_eq_zero (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0) (t : Pl
     PlaneTree.heightSeq_of_le _ (by have := Nat.le_floor hx; omega)]
   simp
 
-/-- The first marginal of the pair law is exactly the sealed tail walk law. -/
+/-- The first marginal of the pair law is exactly the tail walk law. -/
 theorem tailPairLaw_map_fst (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0) :
     (tailPairLaw μ B n T).map Prod.fst = tailWalkLaw μ B n T := by
   apply ProbabilityMeasure.toMeasure_injective

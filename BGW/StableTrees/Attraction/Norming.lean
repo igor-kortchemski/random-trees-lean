@@ -6,7 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.Attraction.Defs
-public import BGW.StableTrees.Attraction.SlowVariation
+public import BGW.Analysis.RegularVariation.SlowVariation
 public import BGW.StableTrees.Attraction.CanonicalAttraction
 public import BGW.StableTrees.Attraction.DomainCriterion
 public import BGW.StableTrees.Attraction.QuantileAnalysis
@@ -16,8 +16,8 @@ public import BGW.StableTrees.Attraction.TransformConvergence
 /-!
 # Canonical norming
 
-Ported from `BGWLeaves/StableAnalysis/Norming.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/Norming.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 @[expose] public section
 
@@ -25,6 +25,9 @@ open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
 namespace BGW.StableTrees.Attraction.Norming
+open BGW.Probability.RandomWalk
+open BGW.Analysis.RegularVariation
+open BGW.Analysis.RegularVariation.SlowVariation
 
 open BGW.StableTrees
 
@@ -188,7 +191,7 @@ section LocalLimit
 
 variable (ν : Measure ℤ) [IsProbabilityMeasure ν] {θ : ℝ}
 
-/-- Theorem 1.10(i), with the corrected canonical norming. -/
+/-- Theorem 1.10(i), with the canonical norming. -/
 theorem locallimit_i (hstep : ν {z | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
     (hDA : ∃ b, IsStableAttracted ν θ (mean ν) b) :
@@ -196,7 +199,7 @@ theorem locallimit_i (hstep : ν {z | z < -1} = 0)
   obtain ⟨b, hb⟩ := hDA
   exact canonical_attraction_of_attracted hstep hint hb
 
-/-- The corrected canonical norming is equivalent to every attracting norming. -/
+/-- The canonical norming is equivalent to every attracting norming. -/
 theorem norming_isEquivalent (hstep : ν {z | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν) {b : ℕ → ℝ}
     (hb : IsStableAttracted ν θ (mean ν) b) :

@@ -28,6 +28,7 @@ open MeasureTheory ProbabilityTheory Filter Complex Set Asymptotics
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Scalar
+open BGW.Analysis.RegularVariation
 
 variable {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ}
 
@@ -82,48 +83,6 @@ lemma step_secondMoment_pos (hc : IsCritical μ) (hne : μ 1 ≠ 1)
     omega
   rw [hp, PMF.toMeasure_apply_singleton μ 0 (measurableSet_singleton _)] at heq
   exact hc.apply_zero_ne_zero hne heq
-
-/-- Weak convergence of probability measures also controls characteristic functions at moving
-arguments. This is the equicontinuity argument used for the stable normalization. -/
-lemma tendsto_charFun_moving {P : ℕ → ProbabilityMeasure ℝ} {Q : ProbabilityMeasure ℝ}
-    (hP : Tendsto P atTop (𝓝 Q)) {s : ℕ → ℝ} {t : ℝ}
-    (hs : Tendsto s atTop (𝓝 t)) :
-    Tendsto (fun n => charFun (P n : Measure ℝ) (s n)) atTop
-      (𝓝 (charFun (Q : Measure ℝ) t)) := by
-  have hr := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 hP)
-  have hcf := ProbabilityMeasure.tendsto_iff_tendsto_charFun.1 hP t
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  have hδ : ∃ δ : ℝ, 0 < δ ∧ ∫ x, bumpFn δ x ∂(Q : Measure ℝ) < ε / 4 := by
-    have h1 := (tendsto_integral_bumpFn (Q : Measure ℝ)).eventually
-      (gt_mem_nhds (by linarith : (0 : ℝ) < ε / 4))
-    have h2 : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-        ∫ x, bumpFn δ x ∂(Q : Measure ℝ) < ε / 4 ∧ 0 < δ :=
-      (h1.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
-    obtain ⟨δ, hδ1, hδ2⟩ := h2.exists
-    exact ⟨δ, hδ2, hδ1⟩
-  obtain ⟨δ, hδpos, hδν⟩ := hδ
-  have e1 : ∀ᶠ j in atTop, |s j - t| ≤ δ := by
-    have := (Metric.tendsto_nhds.1 hs) δ hδpos
-    filter_upwards [this] with j hj
-    rw [Real.dist_eq] at hj
-    exact hj.le
-  have e2 : ∀ᶠ j in atTop, ∫ x, bumpFn δ x ∂(P j : Measure ℝ) < ε / 2 :=
-    (hr (bumpFn δ)).eventually (gt_mem_nhds (by linarith))
-  have e3 : ∀ᶠ j in atTop,
-      dist (charFun (P j : Measure ℝ) t) (charFun (Q : Measure ℝ) t) < ε / 4 :=
-    (Metric.tendsto_nhds.1 hcf) (ε / 4) (by linarith)
-  obtain ⟨N, hN⟩ := (e1.and (e2.and e3)).exists_forall_of_atTop
-  refine ⟨N, fun j hj => ?_⟩
-  obtain ⟨h1, h2, h3⟩ := hN j hj
-  calc dist (charFun (P j : Measure ℝ) (s j)) (charFun (Q : Measure ℝ) t)
-      ≤ dist (charFun (P j : Measure ℝ) (s j)) (charFun (P j : Measure ℝ) t) +
-        dist (charFun (P j : Measure ℝ) t) (charFun (Q : Measure ℝ) t) := dist_triangle _ _ _
-    _ < ε / 2 + ε / 4 := by
-        gcongr
-        rw [dist_eq_norm]
-        exact (norm_charFun_sub_le _ h1).trans_lt h2
-    _ < ε := by linarith
 
 /-- The law of the `n`-step offspring-minus-one walk divided by `σ * Real.sqrt n`. -/
 noncomputable def finiteVarianceLaw (μ : PMF ℕ) (σ : ℝ) (n : ℕ) : ProbabilityMeasure ℝ :=

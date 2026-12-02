@@ -61,7 +61,7 @@ noncomputable def extendHeight (h : C(Set.Icc (0 : ℝ) 1, ℝ)) : C(ℝ≥0, �
   h.comp ⟨fun t => Set.projIcc (0 : ℝ) 1 zero_le_one t,
     continuous_projIcc.comp NNReal.continuous_coe⟩
 
-/-- Height scaling `t ↦ c^(1-1/θ) g(t/c)`, with the time convention of the sealed `scaleLoc`. -/
+/-- Height scaling `t ↦ c^(1-1/θ) g(t/c)`, with the time convention of `scaleLoc`. -/
 noncomputable def scaleHeight (θ : ℝ) (c : Set.Ioi (0 : ℝ)) (g : C(ℝ≥0, ℝ)) :
     C(ℝ≥0, ℝ) :=
   ⟨fun t => (c : ℝ) ^ (1 - 1 / θ) * g (t / (c : ℝ).toNNReal),
@@ -140,12 +140,12 @@ private theorem restrictPair_excursionPair (θ : ℝ) {a T : ℝ≥0} (h : a ≤
 
 /-! ### Marginals and projectivity -/
 
-/-- **First marginal of `excLaw`**: exactly the sealed `levyExcLaw θ` (every `θ`). -/
+/-- **First marginal of `excLaw`**: exactly the `levyExcLaw θ` (every `θ`). -/
 theorem excLaw_map_fst (θ : ℝ) : (excLaw θ).map Prod.fst = levyExcLaw θ := by
   apply Subtype.ext
   exact Measure.map_map measurable_fst (measurable_excursionPair θ 1)
 
-/-- **First marginal of `tailExcLaw`**: exactly the sealed `tailLevyExcLaw θ T` (every `θ`,
+/-- **First marginal of `tailExcLaw`**: exactly the `tailLevyExcLaw θ T` (every `θ`,
 every horizon). -/
 theorem tailExcLaw_map_fst (θ : ℝ) (T : ℝ≥0) :
     (tailExcLaw θ T).map Prod.fst = tailLevyExcLaw θ T := by
@@ -190,7 +190,7 @@ private theorem ae_excursionPair_tail_prefix {θ : ℝ} (hθ : 1 < θ ∧ θ ≤
 /-! ### Common graph -/
 
 /-- **Joint unit prefix** on `[0,a]`, `0 < a < 1`: the graph image of the unit path prefix under
-the H04 a.e.-time prefix map. -/
+the prefix map defined at almost every time. -/
 theorem map_restrictPair_excLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (a : ℝ≥0)
     (ha : a ∈ Ioo (0 : ℝ≥0) 1) :
     ((excLaw θ).map (restrictPair ha.2.le)).toMeasure =
@@ -204,7 +204,7 @@ theorem map_restrictPair_excLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (a : ℝ�
   exact Measure.map_congr (ae_excursionPair_unit_prefix hθ a ha)
 
 /-- **Joint tail prefix** on `[0,a]`, `a ≤ 1`: the graph image of the tail path prefix under the
-same H04 a.e.-time prefix map. -/
+same prefix map defined at almost every time. -/
 theorem tailExcLaw_eq_map_heightPrefixAE {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (a : ℝ≥0)
     (ha : a ≤ 1) :
     (tailExcLaw θ a).toMeasure = (tailPrefix θ a).map (fun x => (x, heightPrefixAE θ a x)) := by

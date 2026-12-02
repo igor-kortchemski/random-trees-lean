@@ -20,6 +20,7 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees
+open BGW.Analysis.RegularVariation
 
 private noncomputable def paretoTail (θ : ℝ) (n : ℕ) : ℝ :=
   ((n + 1 : ℕ) : ℝ) ^ (-θ)

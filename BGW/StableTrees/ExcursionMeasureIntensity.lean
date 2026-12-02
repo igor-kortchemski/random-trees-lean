@@ -24,7 +24,7 @@ namespace BGW.StableTrees
 theorem lebNN_singleton_zero : lebNN {0} = 0 := by
   have he : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
     MeasurableEmbedding.subtype_coe measurableSet_Ici
-  rw [lebNN, he.comap_apply]
+  rw [lebNN, BGW.Probability.lebNN, he.comap_apply]
   simp
 
 /-- The local-time Lebesgue measure of an initial closed interval. -/

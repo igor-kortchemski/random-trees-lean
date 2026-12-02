@@ -5,6 +5,7 @@ Authors: Igor Kortchemski
 -/
 module
 
+public import BGW.Probability.NNRealLebesgue
 public import BGW.StableTrees.ExcursionMeasureBasic
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -25,26 +26,11 @@ namespace BGW.StableTrees
 
 /-- Lebesgue measure on `ℝ≥0` (flagged: Mathlib has no `MeasureSpace ℝ≥0`; this is the pullback of
 `volume` on `ℝ` under the coercion, so `lebNN (Ioc a b) = b - a`). -/
-noncomputable def lebNN : Measure ℝ≥0 := Measure.comap ((↑) : ℝ≥0 → ℝ) volume
+noncomputable def lebNN : Measure ℝ≥0 := BGW.Probability.lebNN
 
 /-- Lebesgue measure of an interval. -/
 theorem lebNN_Ioc (a b : ℝ≥0) : lebNN (Ioc a b) = ((b - a : ℝ≥0) : ℝ≥0∞) := by
-  have he : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
-    (MeasurableEmbedding.subtype_coe measurableSet_Ici)
-  rw [lebNN, he.comap_apply]
-  have hi : ((↑) : ℝ≥0 → ℝ) '' Ioc a b = Ioc (a : ℝ) (b : ℝ) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact hy
-    · intro hx
-      exact ⟨⟨x, le_trans a.2 hx.1.le⟩, hx, rfl⟩
-  rw [hi, Real.volume_Ioc]
-  calc
-    ENNReal.ofReal ((b : ℝ) - (a : ℝ)) =
-        ENNReal.ofReal (b : ℝ) - ENNReal.ofReal (a : ℝ) :=
-      ENNReal.ofReal_sub (b : ℝ) (NNReal.coe_nonneg a)
-    _ = _ := by simp only [ENNReal.ofReal_coe_nnreal, ENNReal.coe_sub]
+  exact BGW.Probability.lebNN_Ioc a b
 
 /-- The increasing lifetime exhaustion used to extend finite-rate formulas. -/
 def excursionLifetimeSlab (n : ℕ) : Set Excursion :=

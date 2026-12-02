@@ -1,0 +1,12 @@
+old module	new module	disposition
+BGW.StableTrees.RegularVariation.Defs	BGW.Analysis.RegularVariation.Defs	deleted (moved whole)
+BGW.StableTrees.RegularVariation.Potter	BGW.Analysis.RegularVariation.Potter	deleted (moved whole)
+BGW.StableTrees.RegularVariation.Consequences	BGW.Analysis.RegularVariation.Consequences	deleted (moved whole)
+BGW.StableTrees.RegularVariation.Karamata	BGW.Analysis.RegularVariation.Karamata	deleted (moved whole)
+BGW.StableTrees.Attraction.SlowVariation	BGW.Analysis.RegularVariation.SlowVariation	deleted (moved whole)
+BGW.StableTrees.Attraction.KaramataTransforms	BGW.Analysis.RegularVariation.KaramataTransforms	deleted (moved whole)
+BGW.StableTrees.Attraction.MonotoneDensity	BGW.Analysis.RegularVariation.Defs, BGW.Analysis.RegularVariation.MonotoneDensity	kept: section LayerCake only; public-imports the new modules
+BGW.StableTrees.Attraction.QuantileInversion	BGW.Analysis.AsymptoticInverse	kept: section Measure only; public-imports the new module
+BGW.StableTrees.Defs	BGW.Analysis.RegularVariation.Defs	kept without SlowlyVarying; public-imports the new module
+BGW.StableTrees.Attraction.Defs	BGW.Probability.RandomWalk.Defs, BGW.Analysis.RegularVariation.Bridges	kept without the walk definitions (N5) and measurable_floor_ratio (N5c); public-imports the random-walk module
+BGW.StableTrees.IndexOne.LimitAux	BGW.Probability.RandomWalk.Basic	kept without the two walk lemmas; imports the new module

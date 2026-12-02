@@ -16,8 +16,7 @@ Restart exit times give a finite partition with small oscillation on its half-op
 When successive exits of the walk are far apart and the initial and terminal windows are good,
 Billingsley's modulus `w'` of the rescaled step path `t ↦ S_{⌊nt⌋} / b` is at most `4ε`
 (`cadlagModulus_realStepPath_le`). This is the deterministic step of the tightness argument for
-walks in a stable domain of attraction (Billingsley 1999, §12–13), following the campaign's
-audited plan (node 8).
+walks in a stable domain of attraction (Billingsley 1999, §12–13).
 -/
 
 @[expose] public section
@@ -75,8 +74,8 @@ namespace BGW.Skorokhod
 
 open BGW.Probability.RealWalk
 
-/-- The càdlàg floor-step path `t ↦ S_{⌊n t⌋} / b` on `[0,T]` (Node 2). The same formula is used
-at `T`: if `n T` is an integer there is a genuine terminal jump. -/
+/-- The càdlàg floor-step path `t ↦ S_{⌊n t⌋} / b` on `[0,T]`. The same formula is used at `T`:
+if `n T` is an integer there is a genuine terminal jump. -/
 noncomputable def realStepPath (T : ℝ) (n : ℕ) (b : ℝ) (ω : ℕ → ℝ) : D T ℝ where
   toFun t := partialSum ω ⌊(n : ℝ) * (t : ℝ)⌋₊ / b
   isCadlag' := isCadlag_stepPath n b ω
@@ -419,7 +418,7 @@ private lemma endpointCuts_succ_last {T : ℝ} {n : ℕ} {a : ℕ → ℕ} {K : 
     endpointCuts T n a K i.succ = T := by
   simp [endpointCuts, Fin.succ, hi]
 
-/-- Node 8, deterministic bound. Hypotheses (i) no close consecutive exits at scale `ε b`, with
+/-- Deterministic bound. Hypotheses (i) no close consecutive exits at scale `ε b`, with
 index gap `l = ⌈2 n δ + 2⌉₊` (so that consecutive cuts are more than `2δ` apart in time, the
 `+2` absorbing the floors), (ii) no big initial move, (iii) no big terminal move. The exits
 live in the walk of length `M = ⌊n T⌋₊`. Conclusion: `w'(δ) ≤ 4 ε` for Billingsley's modulus

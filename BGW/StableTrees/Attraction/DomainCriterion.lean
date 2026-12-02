@@ -6,7 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.Attraction.GaussianSmoothing
-public import BGW.StableTrees.Attraction.KaramataTransforms
+public import BGW.Analysis.RegularVariation.KaramataTransforms
 public import BGW.StableTrees.Attraction.MonotoneDensity
 public import BGW.StableTrees.Attraction.GaussianBranch
 
@@ -25,8 +25,8 @@ without a Tauberian theorem or a calculation of the smoothing constant.
 Main exports: `rightTail_regularlyVarying`,
 `truncSecondMoment_slowlyVarying_unbounded`, `index_eq_two_of_integrable_sq`,
 and `smoothing_isEquivalent_variance`.
-Ported from `BGWLeaves/StableAnalysis/DomainCriterion.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/DomainCriterion.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -35,6 +35,10 @@ open Filter MeasureTheory Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.DomainCriterion
+open BGW.Probability.RandomWalk
+open BGW.Analysis.RegularVariation
+open BGW.Analysis.RegularVariation.KaramataTransforms
+open BGW.Analysis.RegularVariation.MonotoneDensity
 
 open GaussianSmoothing
 
@@ -240,10 +244,10 @@ theorem smoothing_pos {ν : Measure ℤ} [IsProbabilityMeasure ν]
     pos_of_mul_pos_right hn (Nat.cast_nonneg n)
   exact hH.trans_le (smoothing_mono ν (by positivity) hscale)
 
-/-- D3 in the positive, reciprocal-coordinate predicate expected by B1. -/
+/-- The smoothed transform limit in positive reciprocal coordinates. -/
 theorem smoothing_regularlyVaryingAtZero {ν : Measure ℤ} [IsProbabilityMeasure ν]
     {θ m : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ m b) :
-    KaramataTransforms.RegularlyVaryingAtZero (smoothing ν) (θ / 2) := by
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVaryingAtZero (smoothing ν) (θ / 2) := by
   constructor
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
     exact smoothing_pos hb (by positivity : 0 < 1 / x)
@@ -261,7 +265,7 @@ theorem smoothing_regularlyVaryingAtZero {ν : Measure ℤ} [IsProbabilityMeasur
 for the integrated squared-difference tail, including the boundary exponent zero. -/
 theorem smoothing_quotient_regularlyVaryingAtZero {ν : Measure ℤ} [IsProbabilityMeasure ν]
     {θ m : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ m b) :
-    KaramataTransforms.RegularlyVaryingAtZero
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVaryingAtZero
       (fun s => smoothing ν s / s) (θ / 2 - 1) := by
   constructor
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
@@ -322,10 +326,11 @@ theorem squaredTailMeasure_laplace_integrable (ν : Measure ℤ) [IsProbabilityM
     rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_nonneg _) (squaredTail_bounds ν y).1)]
     exact mul_le_of_le_one_right (Real.exp_nonneg _) (squaredTail_bounds ν y).2
 
-/-- The layer-cake/Fubini identity that turns D3 into the transform hypothesis of B1. -/
+/-- The layer-cake/Fubini identity relating the smoothed transform to the squared-difference tail.
+-/
 theorem laplace_squaredTailMeasure (ν : Measure ℤ) [IsProbabilityMeasure ν]
     {s : ℝ} (hs : 0 < s) :
-    KaramataTransforms.laplace (squaredTailMeasure ν) s = smoothing ν s / s := by
+    BGW.Analysis.RegularVariation.KaramataTransforms.laplace (squaredTailMeasure ν) s = smoothing ν s / s := by
   let μ := symmetrizedLaw ν
   let η : Measure ℝ := volume.restrict (Ici 0)
   let k : ℝ × ℝ → ℝ := fun p => if p.2 < p.1 ^ 2 then Real.exp (-s * p.2) else 0
@@ -373,8 +378,8 @@ theorem laplace_squaredTailMeasure (ν : Measure ℤ) [IsProbabilityMeasure ν]
     rw [integral_div]
     rfl
   have hright : (∫ y, ∫ x, k (x, y) ∂μ ∂η) =
-      KaramataTransforms.laplace (squaredTailMeasure ν) s := by
-    unfold KaramataTransforms.laplace squaredTailMeasure
+      BGW.Analysis.RegularVariation.KaramataTransforms.laplace (squaredTailMeasure ν) s := by
+    unfold BGW.Analysis.RegularVariation.KaramataTransforms.laplace squaredTailMeasure
     rw [setIntegral_withDensity_eq_setIntegral_toReal_smul
       (squaredTail_antitone ν).measurable.ennreal_ofReal
       (ae_of_all _ fun _ => ENNReal.ofReal_lt_top) _ measurableSet_Ici]
@@ -393,9 +398,9 @@ theorem laplace_squaredTailMeasure (ν : Measure ℤ) [IsProbabilityMeasure ν]
 /-- The cumulative mass of the tail-density measure is the integrated tail. -/
 theorem cumulative_squaredTailMeasure (ν : Measure ℤ) [IsProbabilityMeasure ν]
     {y : ℝ} (hy : 0 ≤ y) :
-    KaramataTransforms.cumulative (squaredTailMeasure ν) y =
+    BGW.Analysis.RegularVariation.KaramataTransforms.cumulative (squaredTailMeasure ν) y =
       ∫ t in (0 : ℝ)..y, squaredTail ν t := by
-  unfold KaramataTransforms.cumulative
+  unfold BGW.Analysis.RegularVariation.KaramataTransforms.cumulative
   have hone : (squaredTailMeasure ν).real (Icc 0 y) =
       ∫ _ in Icc 0 y, (1 : ℝ) ∂(squaredTailMeasure ν) := by simp
   rw [hone, squaredTailMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
@@ -407,10 +412,10 @@ theorem cumulative_squaredTailMeasure (ν : Measure ℤ) [IsProbabilityMeasure �
 /-- The Tauberian output for the symmetrized squared step, valid also at index two. -/
 theorem integratedSquaredTail_regularlyVarying {ν : Measure ℤ} [IsProbabilityMeasure ν]
     {θ m : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ m b) :
-    KaramataTransforms.RegularlyVarying
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying
       (fun y => ∫ t in (0 : ℝ)..y, squaredTail ν t) (1 - θ / 2) := by
-  have hF : KaramataTransforms.RegularlyVaryingAtZero
-      (KaramataTransforms.laplace (squaredTailMeasure ν)) (-(1 - θ / 2)) := by
+  have hF : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVaryingAtZero
+      (BGW.Analysis.RegularVariation.KaramataTransforms.laplace (squaredTailMeasure ν)) (-(1 - θ / 2)) := by
     have he : -(1 - θ / 2) = θ / 2 - 1 := by ring
     rw [he]
     have h := smoothing_quotient_regularlyVaryingAtZero hb
@@ -422,7 +427,7 @@ theorem integratedSquaredTail_regularlyVarying {ν : Measure ℤ} [IsProbability
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
       rw [laplace_squaredTailMeasure ν (by positivity),
         laplace_squaredTailMeasure ν (by positivity)]
-  have hU := KaramataTransforms.laplace_tauberian (squaredTailMeasure ν)
+  have hU := BGW.Analysis.RegularVariation.KaramataTransforms.laplace_tauberian (squaredTailMeasure ν)
     (by linarith [hb.alpha_mem.2] : 0 ≤ 1 - θ / 2)
     (fun _ hs => squaredTailMeasure_laplace_integrable ν hs) hF
   constructor
@@ -445,7 +450,7 @@ theorem squaredTail_density_limit {ν : Measure ℤ} [IsProbabilityMeasure ν]
 /-- Below the Gaussian index, the squared-difference tail itself is regularly varying. -/
 theorem squaredTail_regularlyVarying {ν : Measure ℤ} [IsProbabilityMeasure ν]
     {θ m : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ m b) (hθ : θ < 2) :
-    MonotoneDensity.IsRegVaryAtTop (squaredTail ν) (-θ / 2) := by
+    BGW.Analysis.RegularVariation.IsRegVaryAtTop (squaredTail ν) (-θ / 2) := by
   have hU := (integratedSquaredTail_regularlyVarying hb).of_ratio
     (by linarith : 0 < 1 - θ / 2) (squaredTail_density_limit hb)
   intro c hc
@@ -604,7 +609,7 @@ theorem cappedSecondMoment_regularlyVarying {ν : Measure ℤ} [IsProbabilityMea
     {θ m : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ m b)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
     (hinf : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν) :
-    KaramataTransforms.RegularlyVarying (cappedSecondMoment ν) (1 - θ / 2) := by
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying (cappedSecondMoment ν) (1 - θ / 2) := by
   let U : ℝ → ℝ := fun y => ∫ t in (0 : ℝ)..y, squaredTail ν t
   let C : ℝ := 2 * (∫ z : ℤ, |(z : ℝ)| ∂ν) ^ 2
   have htop := cappedSecondMoment_tendsto_atTop ν hinf
@@ -646,7 +651,7 @@ theorem stepSquaredTail_density_limit {ν : Measure ℤ} [IsProbabilityMeasure �
       ∫ t in (0 : ℝ)..y, stepSquaredTail ν t :=
     integral_min_sq_eq_integrated_tail ν (fun z : ℤ => (z : ℝ)) (by fun_prop) hy
   have hC := cappedSecondMoment_regularlyVarying hb hint hinf
-  have hU : MonotoneDensity.IsRegVaryAtTop
+  have hU : BGW.Analysis.RegularVariation.IsRegVaryAtTop
       (fun y => ∫ t in (0 : ℝ)..y, stepSquaredTail ν t) (1 - θ / 2) := by
     intro c hc
     refine (hC.2 c hc).congr' ?_
@@ -662,7 +667,7 @@ theorem stepSquaredTail_regularlyVarying {ν : Measure ℤ} [IsProbabilityMeasur
     {θ m : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ m b)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
     (hinf : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν) (hθ : θ < 2) :
-    MonotoneDensity.IsRegVaryAtTop (stepSquaredTail ν) (-θ / 2) := by
+    BGW.Analysis.RegularVariation.IsRegVaryAtTop (stepSquaredTail ν) (-θ / 2) := by
   have hU := (cappedSecondMoment_regularlyVarying hb hint hinf).of_ratio
     (by linarith : 0 < 1 - θ / 2) (stepSquaredTail_density_limit hb hint hinf)
   intro c hc
@@ -692,14 +697,14 @@ theorem stepSquaredTail_sq_eq_rightTail (ν : Measure ℤ)
   · intro h
     nlinarith
 
-/-- **D4, non-Gaussian branch:** attraction with infinite second moment forces
+/-- **Non-Gaussian converse:** attraction with infinite second moment forces
 regular variation of the right tail with index `-θ`. -/
 theorem rightTail_regularlyVarying {ν : Measure ℤ} [IsProbabilityMeasure ν]
     {θ : ℝ} {b : ℕ → ℝ} (hb : IsStableAttracted ν θ (mean ν) b)
     (hneg : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
     (hinf : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν) (hθ : θ < 2) :
-    MonotoneDensity.IsRegVaryAtTop (fun x : ℝ => ν.real {z : ℤ | x < (z : ℝ)}) (-θ) := by
+    BGW.Analysis.RegularVariation.IsRegVaryAtTop (fun x : ℝ => ν.real {z : ℤ | x < (z : ℝ)}) (-θ) := by
   intro c hc
   have h := ((stepSquaredTail_regularlyVarying hb hint hinf hθ) (c ^ 2)
     (sq_pos_of_pos hc)).comp (tendsto_pow_atTop (n := 2) (by norm_num))
@@ -741,16 +746,16 @@ theorem truncSecondMoment_sqrt_eq_capped_sub_tail (ν : Measure ℤ) [IsProbabil
     integral_indicator_const _ MeasurableSet.of_discrete, smul_eq_mul, mul_comm]
   rfl
 
-/-- **D4, Gaussian branch:** infinite second moment and Gaussian attraction imply
+/-- **Gaussian converse:** infinite second moment and Gaussian attraction imply
 slow variation and divergence of the truncated second moment. The proof needs no
 support bound, because the capped-moment comparison already handles both tails. -/
 theorem truncSecondMoment_slowlyVarying_unbounded {ν : Measure ℤ} [IsProbabilityMeasure ν]
     {b : ℕ → ℝ} (hb : IsStableAttracted ν 2 (mean ν) b)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
     (hinf : ¬ Integrable (fun z : ℤ => (z : ℝ) ^ 2) ν) :
-    BGW.StableTrees.SlowlyVarying (truncSecondMoment ν) ∧
+    BGW.Analysis.RegularVariation.SlowlyVarying (truncSecondMoment ν) ∧
       Tendsto (truncSecondMoment ν) atTop atTop := by
-  have hC : KaramataTransforms.RegularlyVarying (cappedSecondMoment ν) 0 := by
+  have hC : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying (cappedSecondMoment ν) 0 := by
     simpa using cappedSecondMoment_regularlyVarying hb hint hinf
   have hD : Tendsto (fun y => y * stepSquaredTail ν y / cappedSecondMoment ν y) atTop (𝓝 0) := by
     simpa using stepSquaredTail_density_limit hb hint hinf

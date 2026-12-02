@@ -9,6 +9,7 @@ public import BGW.StableTrees.DiscreteForestSequence
 public import BGW.StableTrees.WalkPathTightness
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 import Mathlib.Topology.Algebra.Order.Floor
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Walk and interpolated-height path laws of the discrete forest

@@ -37,7 +37,7 @@ noncomputable def longRate (θ : ℝ) : ℝ := 1 / Real.Gamma (1 - 1 / θ)
 noncomputable def firstLongLabelLaw (θ : ℝ) : Measure ℝ≥0 :=
   (expMeasure (longRate θ)).map Real.toNNReal
 
-/-- `N(ζ > 1) = r_θ`, from the sealed lifetime tail. -/
+/-- `N(ζ > 1) = r_θ`, from the lifetime tail. -/
 theorem excursionMeasure_longMarks (hθ : 1 < θ ∧ θ ≤ 2) :
     excursionMeasure θ {e : Excursion | 1 < (e.lifetime : ℝ)} =
       ENNReal.ofReal (longRate θ) := by

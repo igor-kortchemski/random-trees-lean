@@ -7,7 +7,9 @@ module
 
 public import BGW.StableTrees.ForestLocalLimitDefs
 import BGW.StableTrees.StableKendall
+import BGW.StableTrees.Scalar.ForestBounds
 import Mathlib.Probability.CDF
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Inclusive forest tails and passage-law convergence
@@ -264,8 +266,10 @@ theorem forestTail_limit_seq {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
   rw [hL] at hℓk
   exact (htail k hk hqk hℓk).symm
 
-/-- **Forest tail limit, compact-uniform, NO lattice condition.**  Uniformly for `r/n ∈ [a,b]`,
-`j/B_n ∈ [ε,M]`: `G_j(r) - G_{r/n}(j/B_n) → 0` (`G = sizeTailKernel θ`). -/
+/-- **Forest tail limit, compact-uniform, no lattice condition.** Uniformly for `r/n ∈ [a,b]`,
+`j/B_n ∈ [ε,M]`: `G_j(r) - G_{r/n}(j/B_n) → 0` (`G = sizeTailKernel θ`). The interval-order
+assumptions `hab` and `hεM` delimit nonempty compact parameter ranges; this proof does not use
+them. -/
 theorem forestTailLimit_uniform {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ} (h : StableDomain μ θ B)
     {a b ε M : ℝ} (ha : 0 < a) (hab : a ≤ b) (hε : 0 < ε) (hεM : ε ≤ M) {η : ℝ}
     (hη : 0 < η) :
@@ -311,5 +315,91 @@ theorem forestTailLimit_uniform {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ} (h :
   have hsmall := hJ J le_rfl
   rw [Real.dist_eq, sub_zero] at hsmall
   exact (not_lt_of_ge (herr (σ (φ (ψ J)))).le) hsmall
+
+/-- The inclusive forest tail is bounded linearly in `j / B n`, uniformly in the number of
+components. The constant combines the local mass at the included endpoint `n` with the
+strict scalar tail above `n`. -/
+theorem forestTail_le {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
+    (h : StableDomain μ θ B) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ j n : ℕ, 1 ≤ n →
+      forestTail μ j n ≤ C * ((j : ℝ) / B n) := by
+  classical
+  obtain ⟨C₀, hC₀, hlocal⟩ := Scalar.forestWeight_toReal_le h
+  obtain ⟨C₁, hC₁, htail⟩ := Scalar.forest_tail_le h
+  refine ⟨C₀ + C₁, add_nonneg hC₀ hC₁, fun j n hn => ?_⟩
+  have hs := Scalar.summable_forestWeight_toReal μ j
+  have heq : forestTail μ j n = forestMass μ j n +
+      ∑' q, (Ioi n).indicator (fun q => (BGW.forestWeight μ j q).toReal) q := by
+    unfold forestTail
+    have he : (Ici n).indicator (forestMass μ j) =
+        (fun q => if q = n then forestMass μ j n else 0) +
+          (Ioi n).indicator (fun q => (BGW.forestWeight μ j q).toReal) := by
+      funext q
+      by_cases hq : q = n
+      · subst q; simp
+      · by_cases hnq : n ≤ q
+        · have hnq' : n < q := lt_of_le_of_ne hnq (Ne.symm hq)
+          simp [hq, hnq, hnq', forestMass]
+        · have hnq' : ¬ n < q := by omega
+          simp [hq, hnq, hnq']
+    rw [he]
+    simp only [Pi.add_apply]
+    rw [(hasSum_ite_eq n (forestMass μ j n)).summable.tsum_add (hs.indicator (Ioi n))]
+    simp
+  rw [heq]
+  have hmass : forestMass μ j n ≤ C₀ * j / B n := by
+    apply (hlocal j n hn).trans
+    have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    exact div_le_div_of_nonneg_left (by positivity) (h.pos n hn)
+      (by nlinarith [h.pos n hn])
+  calc _ ≤ C₀ * j / B n + C₁ * j / B n := add_le_add hmass (htail j n hn)
+    _ = (C₀ + C₁) * ((j : ℝ) / B n) := by ring
+
+/-- For any stable domain and any `α, η > 0`, eventually the inclusive forest tail at `n`
+approximates `sizeTailKernel θ 1 (j / B n)` to error `η`, uniformly throughout
+`1 ≤ j ≤ α B n`. Positive levels use compact-uniform passage convergence; small levels use
+the inclusive forest-tail and kernel bounds. No aperiodicity or positive lower cutoff is
+assumed. -/
+theorem forestTailLimit_uniform_fullRange {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
+    (h : StableDomain μ θ B) {α : ℝ} (hα : 0 < α) {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ n : ℕ in atTop, ∀ j : ℕ, 1 ≤ j →
+      (j : ℝ) ≤ α * B n →
+      |forestTail μ j n - sizeTailKernel θ 1 ((j : ℝ) / B n)| ≤ η := by
+  obtain ⟨C, hC, htail⟩ := forestTail_le h
+  obtain ⟨L, hL, hLip⟩ := sizeTailKernel_lipschitz h.alpha_mem
+  let δ : ℝ := min α (η / (C + L + 1))
+  have hδ : 0 < δ := lt_min hα (div_pos hη (by positivity))
+  have hδα : δ ≤ α := min_le_left _ _
+  have hsmall : (C + L) * δ ≤ η := by
+    have hd : δ ≤ η / (C + L + 1) := min_le_right _ _
+    have hd' := (le_div_iff₀ (by positivity : 0 < C + L + 1)).mp hd
+    nlinarith [hδ]
+  have hu := forestTailLimit_uniform h (a := 1) (b := 1) zero_lt_one le_rfl hδ hδα hη
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hu
+  filter_upwards [eventually_ge_atTop (max N 1)] with n hn
+  intro j hj hjα
+  have hnN : N ≤ n := (le_max_left _ _).trans hn
+  have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
+  have hBn := h.pos n hn1
+  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+  have hx : 0 ≤ (j : ℝ) / B n := div_nonneg (Nat.cast_nonneg _) hBn.le
+  by_cases hδx : δ ≤ (j : ℝ) / B n
+  · have hupper : (j : ℝ) / B n ≤ α := by
+      exact (div_le_iff₀ hBn).mpr hjα
+    simpa only [div_self hnR] using hN n hnN n j (by simp) (by simp) hδx hupper
+  · have hxδ : (j : ℝ) / B n ≤ δ := (lt_of_not_ge hδx).le
+    have hzero : sizeTailKernel θ 1 0 = 0 := by simp [sizeTailKernel, qKernel]
+    have hk := hLip ((j : ℝ) / B n) 0 hx le_rfl
+    rw [hzero, sub_zero, sub_zero, abs_of_nonneg hx] at hk
+    have ht : |forestTail μ j n| ≤ C * ((j : ℝ) / B n) := by
+      rw [abs_of_nonneg (tsum_nonneg (fun q => by
+        exact Set.indicator_nonneg (fun _ _ => ENNReal.toReal_nonneg) _))]
+      exact htail j n hn1
+    calc _ ≤ |forestTail μ j n| + |sizeTailKernel θ 1 ((j : ℝ) / B n)| :=
+            abs_sub _ _
+      _ ≤ C * ((j : ℝ) / B n) + L * ((j : ℝ) / B n) := add_le_add ht hk
+      _ = (C + L) * ((j : ℝ) / B n) := by ring
+      _ ≤ (C + L) * δ := mul_le_mul_of_nonneg_left hxδ (add_nonneg hC hL)
+      _ ≤ η := hsmall
 
 end BGW.StableTrees

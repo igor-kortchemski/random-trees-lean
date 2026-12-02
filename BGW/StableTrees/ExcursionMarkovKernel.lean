@@ -244,7 +244,7 @@ theorem ae_killedPath_spec_simultaneous {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     filter_upwards [ae_firstPassageBelow_spec hθ] with f hf y hy
     exact killedPath_spec_of_creeping hf.1 (hf.2 y hy).1 (hf.2 y hy).2.2
 
-/-- `T_0 = 0` a.s.: sealed supplier is `ae_passageTime_eq_firstPassageBelow` (second clause
+/-- `T_0 = 0` a.s., by `ae_passageTime_eq_firstPassageBelow` (second clause
 `passageTime 0 f = 0`, with `firstPassageBelow 0 f` its finite reading), itself from
 `ae_strictPassage_zero_stableLocalLaw` (regularity, `StableRegularity.lean`). -/
 theorem ae_firstPassageBelow_zero {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :

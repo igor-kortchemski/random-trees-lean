@@ -45,7 +45,8 @@ noncomputable def forestTripleLaw (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (T 
   (offspringSeqLaw μ).map (forestTriplePath B n T)
 
 /-- **The C27 limit** on `[0,T]`: the stable path restricted to `[0,T]` and its continuous
-height (H03 prefix map), the height being used for both the height and contour coordinates. -/
+height (restricted by the prefix map), the height being used for both the height and contour
+coordinates. -/
 noncomputable def forestTripleLimit (θ : ℝ) (T : ℝ≥0) :
     ProbabilityMeasure
       (D (T : ℝ) ℝ × C(Set.Icc (0 : ℝ) (T : ℝ), ℝ) × C(Set.Icc (0 : ℝ) (T : ℝ), ℝ)) :=
@@ -58,7 +59,7 @@ theorem measurable_forestTriplePath (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0) :
   exact (measurable_forestPairPath B n T).fst.prodMk
     ((measurable_forestPairPath B n T).snd.prodMk (measurable_forestContourPath B n T))
 
-/-- The walk/height coordinates of the triple law form the sealed forest pair law. -/
+/-- The walk/height coordinates of the triple law form the forest pair law. -/
 theorem forestTripleLaw_map_pair (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (T : ℝ≥0) :
     (forestTripleLaw μ B n T : Measure
         (D (T : ℝ) ℝ × C(Set.Icc (0 : ℝ) (T : ℝ), ℝ) × C(Set.Icc (0 : ℝ) (T : ℝ), ℝ))).map

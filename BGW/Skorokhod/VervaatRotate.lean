@@ -20,7 +20,9 @@ open Set Filter Topology
 
 namespace BGW.Skorokhod
 
-private theorem isCadlag_rotate (f : D 1 ℝ) (g : Icc (0 : ℝ) 1) (m : ℝ) :
+/-- The centered rotation at `g`, subtracting `m`, is càdlàg. After wrapping, the correction
+`f 1 - m - f 0` matches the right limit at the seam and preserves a terminal jump. -/
+theorem isCadlag_rotate (f : D 1 ℝ) (g : Icc (0 : ℝ) 1) (m : ℝ) :
     IsCadlag (fun t : Icc (0 : ℝ) 1 =>
       if (g : ℝ) + t ≤ 1 then f (projIcc 0 1 zero_le_one ((g : ℝ) + t)) - m
       else f (projIcc 0 1 zero_le_one ((g : ℝ) + t - 1)) +
@@ -150,7 +152,8 @@ private theorem isCadlag_rotate (f : D 1 ℝ) (g : Icc (0 : ℝ) 1) (m : ℝ) :
 
 /-- The càdlàg Vervaat map: rotate at `g = vervaatTime f`, subtract the infimum, and correct
 by `f 1 - f 0` after the wrap point:
-`V f t = f (g + t) - m` if `g + t ≤ 1`, `V f t = f (g + t - 1) + f 1 - m - f 0` otherwise (C33). -/
+`V f t = f (g + t) - m` if `g + t ≤ 1`, `V f t = f (g + t - 1) + f 1 - m - f 0`
+otherwise (C33). -/
 noncomputable def vervaatD (f : D 1 ℝ) : D 1 ℝ where
   toFun t :=
     if (vervaatTime f : ℝ) + t ≤ 1 then

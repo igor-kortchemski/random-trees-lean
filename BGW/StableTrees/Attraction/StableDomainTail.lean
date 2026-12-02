@@ -17,12 +17,12 @@ public import BGW.StableTrees.Attraction.QuantileAnalysis
 # Bridge, tail branch
 
 `μ[j,∞) = j^{-θ} L(j)` with `L` slowly varying gives a normalized stable domain of attraction.
-The step law `ν = stepLaw μ` has a regularly varying strict tail (`TailTransfer`); for `θ < 2` the
-canonical attraction D2(i) applies, for `θ = 2` either the finite variance CLT of BGW or the
-Gaussian criterion D2(ii) (slow variation of the truncated second moment, B3-a).  The canonical
-norming is monotone, so `IsStableAttracted.exists_stableDomain` repairs its first terms.
-Ported from `BGWLeaves/StableAnalysis/StableDomainTail.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+The step law `ν = stepLaw μ` has a regularly varying strict tail (`TailTransfer`). For `θ < 2`,
+the regularly varying tail criterion applies. For `θ = 2`, use the finite-variance CLT or the
+Gaussian criterion based on slow variation of the truncated second moment. The canonical norming
+is monotone, so `IsStableAttracted.exists_stableDomain` repairs its first terms.
+Adapted from `BGWLeaves/StableAnalysis/StableDomainTail.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -31,6 +31,8 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction
+open BGW.Analysis.RegularVariation
+open BGW.Probability.RandomWalk
 
 open BGW.StableTrees
 open BGW.StableTrees.Attraction

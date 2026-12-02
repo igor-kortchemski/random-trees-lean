@@ -12,7 +12,7 @@ public import BGW.StableTrees.WalkPathTightness
 # Measurability of the selected long block
 
 Discrete first hits, selection, endpoints and closed increments are measurable even on
-sequences with infinite ladder times, with the sealed totalization conventions.
+sequences with infinite ladder times, with the totalization conventions.
 -/
 
 @[expose] public section
@@ -118,7 +118,7 @@ theorem measurable_extractionTriple (b : ℝ) (n : ℕ) (T : ℝ≥0) :
         (measurable_selected_blockIncrements n)))
 
 /-- The event that the selected block exists, is long, and ends within a fixed prefix is
-measurable, with the sealed finite-hit guard. -/
+measurable, with the finite-hit guard. -/
 theorem measurableSet_extractionLocalEvent (N n : ℕ) :
     MeasurableSet {ω : ℕ → ℝ | firstLongIndex n ω ∈ longBlockSet n ω ∧
       ladderTime ω (firstLongIndex n ω + 1) ≤ N} := by

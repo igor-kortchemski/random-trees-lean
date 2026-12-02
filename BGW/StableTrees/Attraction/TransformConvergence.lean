@@ -10,9 +10,9 @@ public import BGW.StableTrees.Attraction.Defs
 /-!
 # Centered walk transforms and convergence of types
 
-The A1 transform identities are followed by A2 convergence of types for arbitrary
-**eventually positive** normings. No monotonicity, step lower bound, or moment
-assumption is needed for A2. In particular all results apply with centering `mean ν`.
+The centered transform identities are followed by convergence of types for arbitrary
+**eventually positive** normings. Convergence of types needs no monotonicity, step lower bound,
+or moment assumption. In particular all results apply with centering `mean ν`.
 
 The scale-ratio proof adapts `BGW.StableTrees.Scalar.Normalization` and the private
 proof in `BGW.StableTrees.Attraction.LocalLimit`: compactify the ratio as `u / (1 + u)`,
@@ -24,8 +24,8 @@ Divergence follows separately: attraction supplies a frequency with one-step CF
 modulus strictly below one. On a convergent bounded subsequence of scales, moving
 frequencies turn the normalized CF moduli into powers of that fixed modulus. These
 powers tend to zero, contradicting the strictly positive stable CF modulus.
-Ported from `BGWLeaves/StableAnalysis/TransformConvergence.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/TransformConvergence.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -34,6 +34,8 @@ open MeasureTheory ProbabilityTheory Complex Filter Set
 open scoped Topology
 
 namespace BGW.StableTrees.Attraction.TransformConvergence
+open BGW.Probability.RandomWalk
+open BGW.Analysis.RegularVariation
 
 open BGW.StableTrees.Attraction
 open BGW.StableTrees.Scalar
@@ -588,7 +590,7 @@ theorem tendsto_div_of_tendsto_div' (ν : Measure ℤ) [IsProbabilityMeasure ν]
 /-- Every stable norming is regularly varying with index `1 / θ`. -/
 theorem regularlyVaryingSeq (ν : Measure ℤ) [IsProbabilityMeasure ν]
     {θ m : ℝ} {a : ℕ → ℝ} (h : IsStableAttracted ν θ m a) :
-    BGW.StableTrees.RegularlyVaryingSeq (1 / θ) a := by
+    BGW.Analysis.RegularVariation.RegularlyVaryingSeq (1 / θ) a := by
   intro c hc
   apply tendsto_div_of_tendsto_div' ν h h hc
   exact (tendsto_nat_floor_mul_div_atTop (R := ℝ) hc.le).comp tendsto_natCast_atTop_atTop

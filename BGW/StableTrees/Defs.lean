@@ -11,6 +11,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import BGW.Analysis.RegularVariation.Defs
+public import BGW.OffspringCriticality
 
 /-!
 # Scalar walks and normalized stable attraction
@@ -19,6 +21,8 @@ The walk has offspring increments `K - 1`. Its stable-domain hypothesis states
 scalar weak convergence to a probability law with Laplace transform
 `exp (λ ^ α)`, for `1 < α ≤ 2`. It assumes neither a local limit estimate nor
 regular variation of the normalizing sequence.
+
+The generic slowly varying predicate now lives in `BGW.Analysis.RegularVariation.Defs`.
 
 Extracted from the scalar definitions in `PoissonDeclumping/Statements/Defs.lean`
 and `PoissonDeclumping/Setup/Walk.lean` in
@@ -33,9 +37,6 @@ open scoped Topology ENNReal
 
 namespace BGW.StableTrees
 
-/-- The offspring mean is one, including finiteness of the mean. -/
-def IsCritical (μ : PMF ℕ) : Prop := ∑' j : ℕ, (j : ℝ≥0∞) * μ j = 1
-
 /-- The law of one increment `X = K - 1`. -/
 noncomputable def stepLaw (μ : PMF ℕ) : Measure ℤ :=
   μ.toMeasure.map (fun k : ℕ => (k : ℤ) - 1)
@@ -44,11 +45,6 @@ noncomputable def stepLaw (μ : PMF ℕ) : Measure ℤ :=
 noncomputable def walkLaw (μ : PMF ℕ) : ℕ → Measure ℤ
   | 0 => Measure.dirac 0
   | m + 1 => (walkLaw μ m).conv (stepLaw μ)
-
-/-- Ratio slow variation at infinity. Positivity and measurability are not part
-of this predicate; applications retain the needed hypotheses explicitly. -/
-def SlowlyVarying (ℓ : ℝ → ℝ) : Prop :=
-  ∀ a : ℝ, 0 < a → Tendsto (fun x : ℝ => ℓ (a * x) / ℓ x) atTop (𝓝 1)
 
 /-- Normalized scalar attraction to a spectrally positive stable law with
 Laplace exponent `λ ^ α`. The limit law is an existence hypothesis here.

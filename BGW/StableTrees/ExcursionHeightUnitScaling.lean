@@ -135,7 +135,7 @@ theorem ae_excursionHeight_scale_unit {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (c 
   rw [mul_div_cancel_left₀ _ (Real.toNNReal_pos.mpr c.2).ne']
 
 /-- **Scaling with a measurable parameter** under the unit law: `(Lebesgue ⊗ unit)`-a.e. in
-`(c, e)` (a form J01's common-lifetime mixture can use). -/
+`(c, e)` for use in the common-lifetime mixture. -/
 theorem ae_prod_excursionHeight_scale_unit {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     ∀ᵐ p ∂(volIoi.prod (unitExcursionLaw θ : Measure Excursion)), ∀ t : ℝ≥0,
       excursionHeight θ (excursionScale θ p.1 p.2) ((p.1 : ℝ).toNNReal * t) =

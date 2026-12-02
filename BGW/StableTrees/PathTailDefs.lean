@@ -32,10 +32,11 @@ open scoped Topology ENNReal NNReal Classical
 open BGW.StableTrees.DiscreteForest (tailTreeLaw)
 
 namespace BGW.StableTrees.PathTail
+open BGW.Probability.RandomWalk
 
 open BGW BGW.Skorokhod BGW.Probability.RealWalk BGW.StableTrees
 
-/-! ## 1. Shared carriers (K05b owns the path carriers; K02 copies are marked) -/
+/-! ## 1. Shared carriers -/
 
 /-- The DFS increments `(d_i - 1)` of a finite tree (empty list for infinite trees). -/
 noncomputable def treeIncrements (τ : BGW.LocallyFinite.Tree) : List ℤ :=
@@ -116,13 +117,13 @@ noncomputable def tailWalkLaw (μ : PMF ℕ) (B : ℕ → ℝ)
 theorem tailWalkPrefixLaw_eq_tailWalkLaw (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ) (a : ℝ≥0) :
     tailWalkPrefixLaw μ B n a = tailWalkLaw μ B n a := rfl
 
-/-- The tail prefix limit is the sealed `tailLevyExcLaw` (same map). -/
+/-- The tail prefix limit is the `tailLevyExcLaw` (same map). -/
 theorem tailPrefixLimit_eq_tailLevyExcLaw (θ : ℝ) (a : ℝ≥0) :
     tailPrefixLimit θ a = tailLevyExcLaw θ a := rfl
 
 /-! ## 2. Terminal convention: closed tree increments -/
 
-/-- The tree increments with the terminal `-1` step replaced by `0` (the K04 `blockIncrements`
+/-- The tree increments with the terminal `-1` step replaced by `0` (the `blockIncrements`
 convention); `0` after the end of the tree. -/
 noncomputable def closedTreeIncrementSeq (τ : BGW.LocallyFinite.Tree) : ℕ → ℝ :=
   fun i => if i + 1 < (treeIncrements τ).length then treeIncrementSeq τ i else 0

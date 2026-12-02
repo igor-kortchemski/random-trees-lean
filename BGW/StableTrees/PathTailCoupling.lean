@@ -9,6 +9,8 @@ public import BGW.StableTrees.PathTailDefs
 public import BGW.StableTrees.PathTailRepresentation
 public import BGW.StableTrees.PathTailReconstruction
 import BGW.Skorokhod.PolishTightness
+public import BGW.StableTrees.RealAttractionInteger
+import BGW.StableTrees.StableProcessAttraction
 
 /-!
 # Full-sequence coupling for localized long-block extraction

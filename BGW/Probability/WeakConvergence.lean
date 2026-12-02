@@ -7,10 +7,13 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Portmanteau
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 public import Mathlib.Topology.GDelta.MetrizableSpace
 public import BGW.MetricMeasure.WeakPerturbation
 
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Order.LiminfLimsup
+import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 /-!
 # Generic weak-convergence tools
@@ -351,3 +354,133 @@ theorem tendsto_of_tendsto_approx {Ω : ℕ → Type*} [∀ n, MeasurableSpace (
 
 end BGW.Probability
 
+open ProbabilityTheory Complex
+
+namespace BGW.StableTrees.Scalar
+
+lemma norm_cexp_mul_I_sub_le (s t x : ℝ) :
+    ‖cexp (s * x * I) - cexp (t * x * I)‖ ≤ min 2 (|s - t| * |x|) := by
+  apply le_min
+  · calc ‖cexp (s * x * I) - cexp (t * x * I)‖ ≤ ‖cexp (s * x * I)‖ + ‖cexp (t * x * I)‖ :=
+          norm_sub_le _ _
+      _ = 2 := by
+        rw [show (s : ℂ) * x * I = ((s * x : ℝ) : ℂ) * I by push_cast; ring,
+          show (t : ℂ) * x * I = ((t * x : ℝ) : ℂ) * I by push_cast; ring,
+          Complex.norm_exp_ofReal_mul_I, Complex.norm_exp_ofReal_mul_I]; norm_num
+  · have h : cexp (s * x * I) - cexp (t * x * I) =
+        cexp (t * x * I) * (cexp (I * (((s - t) * x : ℝ) : ℂ)) - 1) := by
+      rw [mul_sub, ← Complex.exp_add, mul_one]
+      congr 2
+      push_cast; ring
+    rw [h, norm_mul, show (t : ℂ) * x * I = ((t * x : ℝ) : ℂ) * I by push_cast; ring,
+      Complex.norm_exp_ofReal_mul_I, one_mul]
+    refine Real.norm_exp_I_mul_ofReal_sub_one_le.trans ?_
+    rw [Real.norm_eq_abs, abs_mul]
+
+/-- The bounded continuous function `x ↦ min 2 (|δ| |x|)`. -/
+noncomputable def bumpFn (δ : ℝ) : BoundedContinuousFunction ℝ ℝ :=
+  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => min 2 (|δ| * |x|))
+    (by fun_prop) 2 (fun x => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (le_min (by norm_num) (by positivity))]
+      exact min_le_left _ _)
+
+lemma bumpFn_apply (δ x : ℝ) : bumpFn δ x = min 2 (|δ| * |x|) := rfl
+
+lemma norm_charFun_sub_le (P : Measure ℝ) [IsProbabilityMeasure P] {s t δ : ℝ}
+    (hst : |s - t| ≤ δ) : ‖charFun P s - charFun P t‖ ≤ ∫ x, bumpFn δ x ∂P := by
+  have hi : ∀ u : ℝ, Integrable (fun x : ℝ => cexp (u * x * I)) P := fun u =>
+    Integrable.of_bound (C := 1) (by fun_prop) (Eventually.of_forall fun x => by
+      rw [show (u : ℂ) * x * I = ((u * x : ℝ) : ℂ) * I by push_cast; ring,
+        Complex.norm_exp_ofReal_mul_I])
+  rw [charFun_apply_real, charFun_apply_real, ← integral_sub (hi s) (hi t)]
+  refine (norm_integral_le_integral_norm _).trans ?_
+  apply integral_mono_of_nonneg (Eventually.of_forall fun x => norm_nonneg _)
+    (BoundedContinuousFunction.integrable P (bumpFn δ))
+  refine Eventually.of_forall fun x => ?_
+  refine (norm_cexp_mul_I_sub_le s t x).trans ?_
+  rw [bumpFn_apply]
+  apply min_le_min le_rfl
+  apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
+  exact hst.trans (le_abs_self δ)
+
+lemma tendsto_integral_bumpFn (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    Tendsto (fun δ : ℝ => ∫ x, bumpFn δ x ∂ν) (𝓝 0) (𝓝 0) := by
+  have h0 : (0 : ℝ) = ∫ x, (fun _ => (0 : ℝ)) x ∂ν := by simp
+  rw [h0]
+  apply tendsto_integral_filter_of_dominated_convergence (fun _ => (2 : ℝ))
+  · exact Eventually.of_forall fun δ => (bumpFn δ).continuous.aestronglyMeasurable
+  · refine Eventually.of_forall fun δ => Eventually.of_forall fun x => ?_
+    rw [bumpFn_apply, Real.norm_eq_abs, abs_of_nonneg (le_min (by norm_num) (by positivity))]
+    exact min_le_left _ _
+  · exact integrable_const 2
+  · refine Eventually.of_forall fun x => ?_
+    have : Continuous fun δ : ℝ => min 2 (|δ| * |x|) := by fun_prop
+    simpa [bumpFn_apply] using this.tendsto 0
+
+/-- Weak convergence of probability measures also controls characteristic functions at moving
+arguments. This is the equicontinuity argument used for the stable normalization. -/
+lemma tendsto_charFun_moving {P : ℕ → ProbabilityMeasure ℝ} {Q : ProbabilityMeasure ℝ}
+    (hP : Tendsto P atTop (𝓝 Q)) {s : ℕ → ℝ} {t : ℝ}
+    (hs : Tendsto s atTop (𝓝 t)) :
+    Tendsto (fun n => charFun (P n : Measure ℝ) (s n)) atTop
+      (𝓝 (charFun (Q : Measure ℝ) t)) := by
+  have hr := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.1 hP)
+  have hcf := ProbabilityMeasure.tendsto_iff_tendsto_charFun.1 hP t
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hδ : ∃ δ : ℝ, 0 < δ ∧ ∫ x, bumpFn δ x ∂(Q : Measure ℝ) < ε / 4 := by
+    have h1 := (tendsto_integral_bumpFn (Q : Measure ℝ)).eventually
+      (gt_mem_nhds (by linarith : (0 : ℝ) < ε / 4))
+    have h2 : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+        ∫ x, bumpFn δ x ∂(Q : Measure ℝ) < ε / 4 ∧ 0 < δ :=
+      (h1.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
+    obtain ⟨δ, hδ1, hδ2⟩ := h2.exists
+    exact ⟨δ, hδ2, hδ1⟩
+  obtain ⟨δ, hδpos, hδν⟩ := hδ
+  have e1 : ∀ᶠ j in atTop, |s j - t| ≤ δ := by
+    have := (Metric.tendsto_nhds.1 hs) δ hδpos
+    filter_upwards [this] with j hj
+    rw [Real.dist_eq] at hj
+    exact hj.le
+  have e2 : ∀ᶠ j in atTop, ∫ x, bumpFn δ x ∂(P j : Measure ℝ) < ε / 2 :=
+    (hr (bumpFn δ)).eventually (gt_mem_nhds (by linarith))
+  have e3 : ∀ᶠ j in atTop,
+      dist (charFun (P j : Measure ℝ) t) (charFun (Q : Measure ℝ) t) < ε / 4 :=
+    (Metric.tendsto_nhds.1 hcf) (ε / 4) (by linarith)
+  obtain ⟨N, hN⟩ := (e1.and (e2.and e3)).exists_forall_of_atTop
+  refine ⟨N, fun j hj => ?_⟩
+  obtain ⟨h1, h2, h3⟩ := hN j hj
+  calc dist (charFun (P j : Measure ℝ) (s j)) (charFun (Q : Measure ℝ) t)
+      ≤ dist (charFun (P j : Measure ℝ) (s j)) (charFun (P j : Measure ℝ) t) +
+        dist (charFun (P j : Measure ℝ) t) (charFun (Q : Measure ℝ) t) := dist_triangle _ _ _
+    _ < ε / 2 + ε / 4 := by
+        gcongr
+        rw [dist_eq_norm]
+        exact (norm_charFun_sub_le _ h1).trans_lt h2
+    _ < ε := by linarith
+
+end BGW.StableTrees.Scalar
+
+namespace BGW.StableTrees
+
+/-- Almost sure pointwise convergence of measurable maps implies convergence of their laws. -/
+theorem tendsto_probabilityMeasure_map_of_ae_tendsto {Ω S : Type*} [MeasurableSpace Ω]
+    [MetricSpace S] [MeasurableSpace S] [BorelSpace S] (P : ProbabilityMeasure Ω)
+    {g : ℕ → Ω → S} {f : Ω → S} (hg : ∀ n, Measurable (g n)) (hf : Measurable f)
+    (hlim : ∀ᵐ ω ∂(P : Measure Ω), Tendsto (fun n => g n ω) atTop (𝓝 (f ω))) :
+    Tendsto (fun n => P.map (g n)) atTop (𝓝 (P.map f)) := by
+  rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
+  intro φ
+  simp only [ProbabilityMeasure.toMeasure_map,
+    integral_map (hg _).aemeasurable φ.continuous.aestronglyMeasurable,
+    integral_map hf.aemeasurable φ.continuous.aestronglyMeasurable]
+  apply tendsto_integral_of_dominated_convergence (fun _ => ‖φ‖)
+  · intro n
+    exact (φ.continuous.measurable.comp (hg n)).aestronglyMeasurable
+  · exact integrable_const _
+  · intro n
+    exact Eventually.of_forall fun ω => φ.norm_coe_le_norm (g n ω)
+  · filter_upwards [hlim] with ω hω
+    exact φ.continuous.continuousAt.tendsto.comp hω
+
+end BGW.StableTrees

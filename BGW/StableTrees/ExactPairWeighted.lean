@@ -26,9 +26,9 @@ namespace BGW.StableTrees.ExactPair
 open BGW.StableTrees.DiscreteForest BGW.StableTrees.PathTail BGW.StableTrees.TailPair
   BGW.StableTrees.ExactPrefix
 
-/-- **Weighted tail convergence at horizon `a'`** (K07's generic helper on the pair space, J01's
-joint Γ identity): bounded continuous tests of the tail pair on `[0,a']`, weighted by the sealed
-walk weight, converge to the tests of the excursion/height prefix on `[0,a']`. -/
+/-- **Weighted tail convergence at horizon `a'`** (using the generic helper on the pair space and
+the joint Γ identity): bounded continuous tests of the tail pair on `[0,a']`, weighted by the walk
+weight, converge to the tests of the excursion/height prefix on `[0,a']`. -/
 theorem tendsto_integral_mul_prefixWeightFn_tailPairLaw {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) {q : ℕ → ℕ} (hqtop : Tendsto q atTop atTop)
     (hq : ∀ k, Admissible μ (q k)) (a' : ℝ≥0) (ha' : a' ∈ Ioo (0 : ℝ≥0) 1)

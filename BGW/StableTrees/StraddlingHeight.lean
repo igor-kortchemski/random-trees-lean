@@ -26,7 +26,7 @@ namespace BGW.StableTrees
 
 /-! ### Definition -/
 
-/-- **Normalized host height of the straddling excursion** (C25, height part): the continuous
+/-- **Normalized host height of the straddling excursion** (height part): the continuous
 function `s ↦ ζ_t^{1/θ-1} H_{g_t + ζ_t s}` on `[0,1]`, with `H = heightLoc θ f` the continuous
 height of the host path. -/
 noncomputable def straddleHeightPath (θ : ℝ) (t : ℝ≥0) (f : DLoc) :
@@ -56,7 +56,7 @@ theorem ae_heightLoc_straddle_endpoints {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (
   filter_upwards [ae_heightLoc_passageEndpoints_all hθ] with f h
   exact h (localTimeNN f t)
 
-/-- **Scaling of the straddling excursion's height** (the H04 normalization identity at the
+/-- **Scaling of the straddling excursion's height** (the normalization identity at the
 random lifetime `ζ_t`): `H(e_t)(ζ s) = ζ^{1-1/θ} H(normalizeExc e_t)(s)` for all `s`, a.s. -/
 theorem ae_excursionHeight_straddling_scale {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ≥0}
     (ht : 0 < t) :
@@ -109,7 +109,7 @@ theorem ae_excursionHeight_straddling_scale {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 
   rw [hrecon] at he
   simpa only [Excursion.lifetimePos, Real.toNNReal_coe, e] using he
 
-/-- **Duquesne's `pathHexc` identity** (C25, height part, pointwise form): almost surely, for
+/-- **Duquesne's `pathHexc` identity** (height part, pointwise form): almost surely, for
 all `s ∈ [0,1]`, the height of the normalized straddling excursion is
 `ζ_t^{1/θ-1} H_{g_t + ζ_t s}`. -/
 theorem ae_excursionHeight_normalize_straddling {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ≥0}
@@ -133,7 +133,7 @@ theorem ae_excursionHeight_normalize_straddling {θ : ℝ} (hθ : 1 < θ ∧ θ 
   have hexp : (1 / θ - 1) + (1 - 1 / θ) = 0 := by ring
   rw [hexp, Real.rpow_zero, one_mul]
 
-/-- **Pair identity**: almost surely, the J01 pair of the normalized straddling excursion is
+/-- **Pair identity**: almost surely, the pair of the normalized straddling excursion is
 (normalized straddling path on `[0,1]`, normalized host height). -/
 theorem ae_excursionPair_normalize_straddling {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ≥0}
     (ht : 0 < t) :
@@ -150,7 +150,7 @@ theorem ae_excursionPair_normalize_straddling {θ : ℝ} (hθ : 1 < θ ∧ θ �
 
 /-! ### Laws -/
 
-/-- **C25 (height part), joint law.**  The normalized straddling path on `[0,1]` and the
+/-- **Height part, joint law.**  The normalized straddling path on `[0,1]` and the
 normalized host height `s ↦ ζ_t^{1/θ-1} H_{g_t + ζ_t s}` have JOINTLY the law `excLaw θ` of
 `(X^exc, H^exc)`. -/
 theorem map_straddleHeight_eq_excLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ≥0} (ht : 0 < t) :

@@ -1,66 +1,113 @@
-# Formalization report
+# Formalization report — Random Trees 1.0.0
 
-The [coverage index](CLASSICAL_THEORY_COVERAGE.md) maps the classical theory of random-tree
-scaling limits to the Lean declarations. This report records the discrete foundations,
-source correspondence, and mathematical qualifications.
+Release date **2026-12-02**. Development revision `c5b559608be372098f059a59628809c48517b3f3`, accepted checkpoint
+**159**.
 
-## Scope and environment
+This exact release tree was checked on Linux on 2026-12-02 with `python3 scripts/check.py`
+(Lean 4.35.0 and the pinned Mathlib). The checker passed: the import-graph check, the build
+of the library and both vendored libraries (2,776 modules), the 11 test suppliers
+and 343 consumers with warnings as errors, `docBlame` (0 errors in 43,576 declarations), and
+an audit of 71,641 public, private and generated constants, which use only the standard
+axioms `propext`, `Classical.choice` and `Quot.sound`. A separate Lake project importing
+`BGW` from this tree also built. To reproduce, run `python3 scripts/check.py` on a checkout
+with the pinned Lean and Mathlib versions.
 
-- **Paper:** Igor Kortchemski and Leonard Vetter, [*Rare subtree patterns in size-conditioned Bienaymé trees: Poisson approximation and declumping*, arXiv:2607.22291v1][P9]. Source line numbers below refer to the locally reviewed TeX file `poisson-declumping-arxiv.tex`; its SHA-256 at inventory time is `3b75c02ec5e8a7e12d32cccddfe463ae79ca596d1b8b239bc0352110b6472595`. Manuscript sources are not redistributed in this repository.
-- **Library scope:** the reusable foundations described below and the results in the [C1–C39 coverage index](CLASSICAL_THEORY_COVERAGE.md). Paper-specific results belong to the companion projects.
-- **Pinned environment:** Lean `leanprover/lean4:v4.35.0` in [lean-toolchain](lean-toolchain); Mathlib v4.35.0 at commit `56a005855ea17e0b0958f73ec801ae140b0a1679` in [lakefile.toml](lakefile.toml).
+## Source correspondence and scope
 
-The reusable BGW foundations now include the generation process conditional on its entire
-finite history, exponential tilting, geometric/uniform plane trees, discrete contours, fringe
-blocks and the exact uniform-vertex fringe identity. The unrooted GHP quotient is a Polish
-metric space with compactness and tightness transfer to GH. The deterministic real-tree
-criterion and the scalar stable toolkit are integrated; their limits are described below.
-P9 `cor:cyclicshift` and `lem:forest_estimates` are **Proved in atomic form**; the other 33 labeled P9 results remain
-**Unproved in this library**. This does not describe their status in companion projects.
-A completed entry needs a proved export or checked specialization, source correspondence,
-and relevant build and axiom evidence. A conditional helper does not close a source result.
+### Weighted bridge limits (Kortchemski–Marzouk 2021)
 
-The P9 probability results use critical offspring with $\mu_1\ne1$, stable index $\alpha\in(1,2]$, and conditioning through admissible sizes. These are not assumptions of the deterministic library. Preserve positive-probability conditions, lattice endpoints and each statement's additional assumptions. The source defines microscopicity `(M)` at 215–225, structural condition `(S)` at 239–257, and pair non-clustering `(C)` at 275–295; `(S)` is a sufficient route to `(M)`, not an additional universal premise.
+Source: [Kortchemski–Marzouk 2021](https://arxiv.org/abs/2101.01682).
 
-## Required foundations and grouped consequences
+The PMF path clause of Theorem 3.2(i) uses
+`BGW.Probability.BridgeConvergence.bulkMovingBridge_tendsto` and
+`bulkMovingBridge_tendsto_movingVariance` in [BulkGaussian.lean](BGW/ContinuumTrees/BridgeConvergence/BulkGaussian.lean).
+Their hypotheses include positive atoms at zero and one, an exponential-moment
+neighbourhood, summable row tilts tending to zero, positive variance, convergence of
+the centered endpoint displacement divided by `√n`, and positive bridge normalizers at
+every row. The conclusions use the fixed and moving variance normings, respectively.
 
-These rows track shared foundations and substantive claims outside numbered result environments. They do not introduce separate implementation frameworks.
+The bulk square-sum clause of Theorem 3.2(i) remains outside this formalization.
 
-| Target | Source | Lean export | Coverage |
-| --- | --- | --- | --- |
-| Finite plane trees and forests: addresses/children, root and parent, fringe subtrees, size, leaves, generation sizes, degree sum, fixed-size finiteness and leaf grafting | P9 464–473, 676–695, 2497–2510 | `BGW.PlaneTree.mem_vertices_iff`, `length_vertices`, `nodup_vertices`, `generationSize_zero`, `sum_degrees_add_one`, `finite_size_eq`, `graft_cut`, `size_graft_of_isLeaf` | Partial: implemented tree/address/grafting foundation; further generation, ancestry and leaf APIs as needed |
-| DFS tree/excursion equivalence and reconstruction | P9 681–695, 716–728 | `BGW.PlaneTree.isTreeExcursion_iff_existsUnique`, `ofIncrements?_increments`, `ofIncrements?_eq_some_iff`, `exists_ofIncrements?_eq_some`, `increments_injective`; natural-degree counterparts in `Decode.lean` | Proved: explicit excursion conditions, executable decoder and both inverse identities |
-| Forest concatenation and first passage at component boundaries | P9 walk coding at 716–728 | `BGW.PlaneForest.increments_append`, `sum_take_increments_gt`, `take_increments_size_take`, `sum_take_increments_size_take`, `sum_take_increments_gt_before_size_take` | Proved: the end of the first $r$ components is the first visit to $-r$; empty-forest cases included |
-| Finite trees as the finite part of the locally finite BGW carrier | `freezing1` canonical offspring representation | `BGW.PlaneTree.present_toLocallyFinite`, `toLocallyFinite_injective`, `equivFiniteVertices`; `BGW.LocallyFinite.exists_toLocallyFinite_iff` | Proved: explicit index shift and exact finite-part equivalence. This is an `Equiv`; its measurability is not yet proved |
-| Polish/Borel structure, canonical pruning and the constructed BGW law on locally finite trees | `freezing1` `PlaneTree`, `PlaneTreePruning`, `PlaneBienaymeLaw` | `BGW.LocallyFinite.isClosed_canonical`, `instPolishSpaceTree`, `continuous_degree`, `continuous_child`, `prune`, `prune_val`, `child_prune`, `measurable_prune`, `offspringFieldLaw`, `bienaymeLaw`, `bienaymeLaw_probability`, `bienaymeLaw_map_degree`, `bienaymeLaw_leaf` | Proved for every `μ` with `IsProbabilityMeasure μ`, with no mean, support or criticality assumption: topology, pruning and its measurability, a probability law on the Borel σ-algebra, root degree distributed as `μ`. The branching property and uniqueness are in the next row |
-| Fringe blocks and cyclic first-hitting-time decoding | P9 `eq:fringe`, 691–695 | `BGW.PlaneTree.increments_fringe_prefix`, `take_rotate_increments_fringe`, `ofIncrements?_take_rotate_eq_some_iff` | Proved for certified DFS vertices. The whole-word decoder is applied to the truncated rotated word; the converse retains the essential bound `m ≤ t.size`. |
-| Cycle lemma, forest Kemperman/Dwass and the uniform cyclic-shift bridge representation | P9 `eq:shifts`, 716–728; forest estimate proof 1136–1180; `PoissonDeclumping/Lukasiewicz/CyclicShift.lean` | `BGW.bridgeWords`, `BGW.exists_unique_rotate_isTreeExcursion`, `BGW.PlaneTree.shiftEquiv`, `BGW.walkWeight_rotate`, `BGW.PlaneTree.natCast_mul_tsum_weight_size`; `BGW.LocallyFinite.natCast_mul_bienaymeLaw_sizeEvent`; `BGW.countBridges`, `stepWord`, `tsum_bridgeWords_walkWeight`, `pi_countBridges`, `BGW.LocallyFinite.natCast_mul_bienaymeLaw_sizeEvent_eq_pi` | Partial. Trees: proved, for arbitrary step masses `p : ℕ → ℝ≥0∞`: a word of $n$ integers at least $-1$ with sum $-1$ has exactly one rotation (by an index below $n$) that is a tree excursion, namely the first minimum of its prefix sums; $(t,i)\mapsto(\mathrm{increments}\ t)\text{ rotated by }i$ is a bijection from trees of size $n$ times $\{0,\dots,n-1\}$ onto these bridge words; walk weights are rotation invariant; hence $n\sum_{|t|=n}\mathrm{weight}(t)=\sum_{x\ \text{bridge}}\mathrm{walkWeight}(x)$ and $n\,P(|T|=n)=\sum_{x\ \text{bridge}}\mathrm{walkWeight}(x)$. Also proved, for every offspring probability measure $\mu$ and every $n$: $n\,P(|T|=n)=\mathrm{Measure.pi}\,(\mu^{\otimes n})\{\omega:\sum_i\omega_i+1=n\}$, that is Kemperman's identity $n\,P(|T|=n)=P(S_n=-1)$ for the walk with steps $\omega_i-1$ (no criticality, aperiodicity or positivity; both sides vanish at $n=0$). Forests: proved in the next row. Scalar local limits are proved under `StableDomain`; the conditional bridge law and the uniform cyclic-shift representation are proved in the row for the bridge law below |
-| Forest codes, generalized cycle lemma and Kemperman's identity for forests | P9 `eq:shifts`, 1136–1180; `PoissonDeclumping/Bridge/Kemperman.lean` (`card_filter_rotate_firstPassageAt`, `forestMap_bijective`, `natCast_mul_forestSizeWeight`) | `BGW.IsForestCode`, `isForestCode_iff_isTreeExcursion_cons`, `PlaneForest.increments_injective`, `PlaneForest.isForestCode_iff_existsUnique`, `PlaneForest.walkWeight_increments`, `forestBridgeWords`, `isForestCode_rotate_iff`, `ncard_rotate_isForestCode`, `forestWeight`, `forestWeight_eq_tsum_codes`, `natCast_mul_forestWeight`, `forestWeight_eq_zero_of_lt`; `countForestBridges`, `tsum_forestBridgeWords_walkWeight`, `pi_eq_tsum_indicator`, `natCast_mul_forestWeight_eq_pi`, `forestWeight_one`, `LocallyFinite.forestWeight_one_eq_bienaymeLaw_sizeEvent` | Proved for $\ell\ge1$ and every $n$, with no criticality, aperiodicity or positivity. A forest code is a word of steps at least $-1$ with sum $-\ell$ and all proper prefix sums (empty prefix included) above $-\ell$; these are exactly the codes of the unique ordered forests with $\ell$ components, through the artificial root $\ell-1$ and the tree-excursion bijection, and the weight of a forest (product over components, the root weight $p(\ell)$ not used) is the walk weight of its code. A word of length $n$, steps at least $-1$ and sum $-\ell$ has exactly $\ell$ good rotation indices below $n$, counted with multiplicity even for periodic words. Hence, for arbitrary $p$, $n\,F_p(\ell,n)=\ell\sum_{x}\mathbf 1_{\{|x|=n,\ \sum x=-\ell,\ x\ge-1\}}\mathrm{walkWeight}(x)$, and for an offspring probability measure $\mu$: $n\,F_\mu(\ell,n)=\ell\,\mu^{\otimes n}\{\omega:\sum_i\omega_i+\ell=n\}$, i.e. $n\,P(|\mathcal G_\ell|=n)=\ell\,P(S_n=-\ell)$. Boundary cases: both sides vanish for $n<\ell$ (including $n=0$); $\ell=1$ is the tree identity. The empty forest $\ell=0$ is outside the statements |
-| First-passage decomposition and convolution for forests | P9 2250–2255 (Markov property at the first passage time to $-\ell$); `PoissonDeclumping/Bridge/Kemperman.lean` (`firstPassageAt_take_unique`, `walkMass_neg_eq_sum`, `walkProb_neg_eq_sum`) | `BGW.walkWeight_append`, `length_eq_of_isForestCode_take`, `firstPassageWords`, `mem_firstPassageWords_iff`, `sum_indicator_firstPassageWords`, `tsum_firstPassageWords_walkWeight`, `tsum_forestBridgeWords_eq_sum`; `countForestBridges_zero`, `pi_countForestBridges_eq_sum`, `pi_countBridges_eq_sum` | Proved for $\ell\ge1$, every $N$ and every offspring probability measure $\mu$, with no criticality, positivity or lattice hypothesis. A word of length $N$, steps at least $-1$ and sum $-\ell$ reaches $-\ell$ for the first time at a unique $q\le N$; its prefix of length $q$ is then a forest code and its suffix a word of length $N-q$, steps at least $-1$ and sum $0$ (`forestBridgeWords 0 (N - q)`), and conversely. Since `walkWeight` is multiplicative under concatenation, for arbitrary $p$ the total weight of `forestBridgeWords ℓ N` is $\sum_{q\le N}F_p(\ell,q)\cdot(\text{total weight of }\texttt{forestBridgeWords 0 (N-q)})$. For $\mu$: $P(S_N=-\ell)=\sum_{q\le N}P(|\mathcal G_\ell|=q)\,P(S_{N-q}=0)$, that is `Measure.pi (μ^N) (countForestBridges ℓ N) = ∑ q ∈ range (N+1), forestWeight (fun d => μ {d}) ℓ q * Measure.pi (μ^(N-q)) (countForestBridges 0 (N-q))`. Boundary cases: $N<\ell$ (including $N=0$) both sides vanish; $N=\ell$ the sum reduces to $q=\ell$ with $P(S_0=0)=1$; $\ell=1$ is `pi_countBridges_eq_sum`, with $P(|T|=q)$ the mass of `sizeEvent q`. The empty forest $\ell=0$ is outside the statements |
-| Conditional bridge law and uniform cyclic-shift representation of the size-conditioned tree | P9 `eq:shifts`, 716–728; `PoissonDeclumping/Lukasiewicz/BridgeLaw.lean` (`map_shift_conditioned`) | `BGW.countsOfWord`, `countsOfWord_stepWord`, `stepWord_countsOfWord`, `tsum_bridgeWords_walkWeight_mul`, `tsum_shift_weight_mul`, `pi_countBridges_ne_zero_iff`, `isProbabilityMeasure_cond_pi_countBridges`, `cond_pi_countBridges_singleton`, `cond_pi_countBridges_singleton_shift`, `cond_pi_countBridges_apply_eq_tsum` | Proved for every offspring probability measure $\mu$ and every $n$, with no criticality, aperiodicity or positivity. The conditional bridge law is `cond (Measure.pi (μ^n)) (countBridges n)`; it is a probability measure iff $n\ne0$ and the size $n$ is admissible (`pi_countBridges_ne_zero_iff`, from $P(S_n=-1)=n\,P(|T|=n)$), and zero otherwise; its atoms are the point masses over $P(S_n=-1)$. Uniform cyclic shift, without a measure on finite trees: if the step word of the count vector $\omega$ is the rotation by $i$ of the code of a tree $t$ of size $n$, then $\nu_n\{\omega\}=n^{-1}\cdot\mathrm{cond}\{t\}$ (`cond_pi_countBridges_singleton_shift`); and for every set $A$ of count vectors, $\nu_n(A)=\sum_{(t,i)}n^{-1}\,\mathrm{cond}\{t\}\,\mathbf 1_A(\texttt{countsOfWord}\ n\ (\text{the }i\text{-th rotation of the code of }t))$, the expectation over $t$ drawn from the size-conditioned law and an independent uniform index (`cond_pi_countBridges_apply_eq_tsum`), true with no hypothesis since both sides vanish at inadmissible sizes and at $n=0$. The proof reindexes the pairs $(t,i)$ by the shift equivalence of the cycle lemma and the bridge words by count vectors through `stepWord`. Unproved: admissible-size asymptotics (the excursion law has its own row) |
-| Excursion law: the code of the size-conditioned tree | P9 716–728; `PoissonDeclumping/Lukasiewicz/BridgeLaw.lean` (`map_dfsSeq_conditioned`, `walkVecLaw_zeta_eq_bienayme`) | `BGW.countExcursions`, `stepWord_mem_excursions_iff`, `tsum_excursions_walkWeight`, `pi_countExcursions`, `pi_countExcursions_ne_zero_iff`, `isProbabilityMeasure_cond_pi_countExcursions`, `cond_pi_countExcursions_eq_zero`, `cond_pi_countExcursions_singleton`, `stepWord_countsOfWord_increments`, `cond_pi_countExcursions_singleton_code`, `cond_pi_countExcursions_apply_eq_tsum` | Proved for every offspring probability measure $\mu$ and every $n$, with no criticality, aperiodicity or positivity. `countExcursions n` is the set of count vectors whose step word is a tree excursion, i.e. $\{\zeta(X)=n\}$; $P(\zeta(X)=n)=P(|T|=n)$ (`pi_countExcursions`). The excursion law is `cond (Measure.pi (μ^n)) (countExcursions n)`; it is a probability measure iff the size $n$ is admissible and zero otherwise ($n=0$ included). Without a measure on finite trees: the atom at the count vector of the code of a tree $t$ of size $n$ is the atom of $t$ in the size-conditioned law (`cond_pi_countExcursions_singleton_code`), and for every set $A$ of count vectors, $\nu(A)=\sum_{t}\mathrm{cond}\{t\}\,\mathbf 1_A(\texttt{countsOfWord}\ n\ (\text{code of }t))$ (`cond_pi_countExcursions_apply_eq_tsum`). The proof reindexes the excursion words by count vectors through `stepWord` and the trees of size $n$ by their codes. Unproved: admissible-size asymptotics |
-| Branching property and uniqueness of the BGW law on locally finite trees | P9 696–698; `freezing1` `PlaneTreeBranching`, `PlaneBienaymeBranching`, `PlaneBienaymeUniqueness`, `PlaneGeometricBienayme` | `BGW.LocallyFinite.IsBienayme`, `isBienayme_bienaymeLaw`, `bienaymeLaw_childrenEvent`, `IsBienayme.unique`, `IsBienayme.eq_bienaymeLaw`, `exists_unique_bienaymeLaw` | Proved for every `μ` with `IsProbabilityMeasure μ`: the root degree has law `μ` and, conditionally on root degree `k` of positive probability, the ordered children are `k` independent copies of the law; the constructed law is the only probability measure on `Tree` with this property |
-| Finite-tree atoms and transport of the law through the bridge | P9 696; `PoissonDeclumping/Bienayme/Basic.lean` | `BGW.PlaneTree.weight`, `weight_node`, `weight_eq_zero_iff`; `BGW.LocallyFinite.bienaymeLaw_toLocallyFinite`, `measurableEmbedding_toLocallyFinite`, `measurableSet_finiteVertices`, `bienaymeLaw_finiteVertices`, `tsum_weight_le_one`, `bienaymeLaw_restrict_finiteVertices` | Proved for every `μ`, with no criticality assumption: the law of the finite tree `t` is the product of `μ {d}` over its outdegrees; the finite trees form a measurable set whose probability is the total weight and is at most one; the law on that set is the weighted sum of Dirac masses at the images of finite trees. `PlaneTree` carries no `MeasurableSpace` instance (see below) |
-| Extinction by a finite depth, generating-function iteration and the least fixed point | P9 699 (normalization route); `PoissonDeclumping/Bienayme/Basic.lean` (`heightLE`), `Normalization.lean` (`offspringGF`) | `BGW.offspringGF`, `offspringGF_zero`, `offspringGF_one`, `offspringGF_mono`; `BGW.LocallyFinite.extinctBy`, `extinctBy_zero`, `extinctBy_one`, `extinctBy_succ_eq`, `iUnion_extinctBy`, `finiteVertices_iff_children`, `bienaymeLaw_extinctBy_succ`, `bienaymeLaw_extinctBy`, `bienaymeLaw_finiteVertices_eq_iSup`, `tendsto_iterate_offspringGF`, `offspringGF_bienaymeLaw_finiteVertices`, `bienaymeLaw_finiteVertices_le_of_fixedPoint`, `isLeast_bienaymeLaw_finiteVertices`, `isLeast_tsum_weight` | Proved for every `μ` with `IsProbabilityMeasure μ`, with no criticality or nondegeneracy hypothesis and in `ℝ≥0∞`. With $E_n$ the event that every present address has length less than $n$ (so $E_0=\varnothing$, $E_1=\{\mathrm{leaf}\}$): $P(E_{n+1})=f_\mu(P(E_n))$, $P(E_n)=f_\mu^{[n]}(0)$, $P(\text{finite})=\sup_n P(E_n)=\lim_n f_\mu^{[n]}(0)$, $f_\mu(q)=q$, and $q$ is the least element of $\{s\le1: f_\mu(s)=s\}$ (the bound $s\le1$ is not used in the minimality proof). The total weight of finite plane trees is the same number |
-| Normalization to one for mean at most one | P9 694–699, 1433–1444; `PoissonDeclumping/Bienayme/Normalization.lean` (`IsCritical.eq_one_of_offspringGF_eq`, `bienayme_univ`) | `BGW.eq_one_of_offspringGF_eq`, `BGW.tsum_measure_singleton`; `BGW.LocallyFinite.bienaymeLaw_finiteVertices_eq_one`, `tsum_weight_eq_one`, `ae_finiteVertices_bienaymeLaw` | Proved for every `μ` with `IsProbabilityMeasure μ`, mean $\int\!k\,d\mu\le1$ (in `ℝ≥0∞`) and $\mu(\{1\})\ne1$: $1$ is the only fixed point of $f_\mu$ in $[0,1]$, so the extinction probability is one, the tree is almost surely finite and the finite plane-tree weights sum to one. The source's critical case (mean exactly one) is a special case; mean below one is covered by the same proof. $\mu(\{1\})\ne1$ is necessary (`dirac 1`, probe only); laws of infinite mean and the supercritical case are in the next row |
-| Supercritical classification of the extinction probability | no `PoissonDeclumping` source (the paper needs only the critical case) | `BGW.exists_lt_one_offspringGF_le`; `BGW.LocallyFinite.bienaymeLaw_finiteVertices_le_of_offspringGF_le`, `bienaymeLaw_finiteVertices_lt_one`, `bienaymeLaw_finiteVertices_eq_zero_of_singleton_one`, `bienaymeLaw_finiteVertices_eq_one_iff` | Proved for every `μ` with `IsProbabilityMeasure μ`, in `ℝ≥0∞`. If the mean $\int\!k\,d\mu>1$ (infinite allowed) there is $s<1$ with $f_\mu(s)\le s$ (truncate the mean to $M=\sum_{k<N}k\mu(\{k\})>1$, take $x^N=1/M$, and use $k x^N(1-x)\le1-x^k$ for $k\le N$; no convexity or derivative), and any sub-fixed point bounds $q$ from above, so $q<1$. For $\mu(\{1\})=1$, $f_\mu(0)=0$ gives $q=0$. Hence $q=1$ iff the mean is at most one and $\mu(\{1\})\ne1$. The value of $q<1$ is not computed; it is the least fixed point (`isLeast_bienaymeLaw_finiteVertices`) |
-| Size conditioning on finite trees: size event, mass, admissible sizes, conditioned atoms | P9 699–700; `PoissonDeclumping/Bienayme/Conditioned.lean` | `BGW.LocallyFinite.sizeEvent`, `ncard_present_toLocallyFinite`, `toLocallyFinite_mem_sizeEvent_iff`, `sizeEvent_eq_image`, `measurableSet_sizeEvent`, `sizeEvent_zero`, `bienaymeLaw_sizeEvent`, `bienaymeLaw_sizeEvent_ne_zero_iff`, `isProbabilityMeasure_cond_sizeEvent`, `cond_sizeEvent_self`, `cond_sizeEvent_eq_zero`, `cond_sizeEvent_singleton` | Proved for every `μ` with `IsProbabilityMeasure μ`, with no criticality or aperiodicity hypothesis. The event is "the tree is finite and has exactly $n$ present addresses"; it is measurable, empty for $n=0$, and the image of the plane trees of size $n$. Its mass is $\sum_{|t|=n}\mathrm{weight}(t)$, the size is admissible (positive mass) iff some tree of that size has positive weight, and then the conditioned law is a probability measure whose atom at a tree $t$ of size $n$ is $\mathrm{weight}(t)/P(|T|=n)$ (zero for other trees). At an inadmissible size the conditioned measure is zero and not a probability law. The set of admissible sizes and limits along it are not treated |
-| Walk weights of Łukasiewicz words and the mass of a size class as a sum over tree excursions | P9 716–728; `PoissonDeclumping/Lukasiewicz/Excursion.lean` (`walkWeight`, `weight_eq_walkWeight`) | `BGW.walkWeight`, `BGW.PlaneTree.walkWeight_increments`, `BGW.PlaneTree.tsum_weight_size_eq_tsum_excursions`; `BGW.LocallyFinite.bienaymeLaw_sizeEvent_eq_tsum_excursions`, `bienaymeLaw_sizeEvent_ne_zero_iff_excursion` | Proved for every step-mass function `p : ℕ → ℝ≥0∞` and, for the two last statements, every offspring probability measure. The weight of a finite tree is the walk weight $\prod p(x_i+1)$ of its increments; $\sum_{|t|=n}\mathrm{weight}(t)=\sum_{x}\mathbf 1_{\{\text{tree excursion},\,|x|=n\}}\mathrm{walkWeight}(x)$; hence the mass of the size event is a total walk weight of tree excursions, and a size is admissible iff some tree excursion of that length has positive walk weight. No random-walk law, bridge law or cycle lemma is involved yet |
-| Finite generations, root-conditioned generation branching, marginal PGFs and extended means | deterministic generations adapted from `freezing1/Freezing1/PlaneTreeGeometry.lean`; probability identities derived from the proved root branching property | `BGW.LocallyFinite.generation`, `mem_generation`, `generationSize`, `generationSize_succ_eq_sum`, `generationSize_eq_zero_iff`; `BGW.PlaneTree.generationSize_toLocallyFinite`; `measurable_generationSize`, `cond_map_children_generationSize`, `lintegral_children_of_degree`, `lintegral_pow_generationSize`, `lintegral_generationSize` | Proved for every offspring probability measure, including infinite mean. $Z_0=1$, $Z_1$ is the root degree, $Z_{n+1}$ is the sum of the child generation sizes, and $Z_n=0$ iff extinction by generation $n$. Finite-tree generation sizes agree through the bridge. For every $s\in[0,\infty]$, $E[s^{Z_n}]=f_\mu^{\circ n}(s)$; $E[Z_n]=m^n$ as an extended nonnegative integral. Conditioning the child-size vector on root degree $k$ requires $\mu(\{k\})\ne0$. The full history-conditioned transition is in the next row |
-| Generation-size transitions conditional on the full history | Branching property of the BGW law | `BGW.LocallyFinite.generationHistory`, `bienaymeLaw_generationHistory_next`, `cond_generationHistory_next`, `generationSize_succ_eq_zero_of_eq_zero` | Proved for arbitrary offspring probability measures. The joint mass is the history mass times the law of a sum of `z` independent offspring counts. It covers null histories; the conditional version requires nonzero history mass. Zero is absorbing. Size-conditioned limits and stopped-walk distributions remain separate obligations. |
-| Regular variation, stable density/LLT and walk tightness | P9 toolbox 837–882 | `BGW.StableTrees.Scalar.localLimit`, `walkProb_eq_zero_of_not_dvd`, `stableDomain_of_finiteVariance`, `maximal_tight`; `BGW/StableTrees/RegularVariation/` | Scalar LLT, density identification, regular variation, Potter/Karamata and actual product-law maximal tightness proved under `StableDomain`. The LLT retains the lattice-span factor and compatible endpoints. Finite variance constructs an index-two domain. Uniform local, tail and density-weighted forest bounds and two-sided size estimates at admissible sizes are also proved (`Scalar.ForestBounds`). General domain characterization, functional convergence and total-variation transfers remain open here. |
-| Fixed-pattern fringe-count expectation as a specialization of the uniform-fringe identity | P9 `cor:cyclicshift`, 777–824 | `BGW.PlaneTree.tsum_weight_fringeSum`; `BGW.LocallyFinite.cond_uniformFringe_eq_tsum` with an indicator observable | Proved in atomic expectation form. Certified DFS enumeration visits each of the `n` vertices once, so averaging by `n` gives the uniform vertex. No separate random-vertex object or measurable structure on `PlaneTree` is introduced. |
-| Exact declumped root-event formula and elementary probability bounds | `eq:parent_formula`, 2217–2235 | — | Unproved |
-| Complete $r$-ary pattern probabilities and skeleton/leaf counts | 2464–2473, 2625–2642 | — | Unproved |
-| Root leaf-height recursion, exact-height tail differences, and conditioned-generation formulas used for structural microscopicity | 2953–3006, 3010–3025, 3066–3127 | — | Unproved |
-| Maximum threshold implications and first-order leaf-height limits | `eq:threshold_rary`, 2849–2868; `eq:threshold_lh`, 3337–3368; 574–581 | — | Unproved |
-| Leaf-height boundary case $1-\kappa\mu_\kappa=0$: offspring support $\{0,\kappa\}$ and equality with the complete $\kappa$-ary maximum on supported trees | 3276–3296 | — | Unproved |
+For the path clause of Theorem 3.2(ii),
+`BGW.Probability.BridgeConvergence.smallEndpointMovingBridge_tendsto`
+uses positive PMF atoms at zero and one, a diverging sublinear endpoint sequence,
+summability of every row tilt, an eventually mean-matched tilt and all-row admissibility.
+Its limit is the standard Brownian bridge after normalization by `√(x n)`.
+The small-endpoint path result is PMF-only. [SmallEndpointBridge.lean](BGW/ContinuumTrees/BridgeConvergence/SmallEndpointBridge.lean)
 
-The analytic-input row records dependency obligations. It makes no claim that these results are absent from the pinned Mathlib revision. Reuse or prove the precise inputs needed; a conditional local-limit assumption alone does not establish the manuscript's offspring-law theorem.
+The distinct square-sum clause of Theorem 3.2(ii) is proved in
+`BGW.Probability.BridgeConvergence.smallEndpointSquaredIncrementSum_tendsto` and
+`smallEndpointWeightedSquaredIncrementSum_tendsto`. With positive atoms or weights
+at zero and one and `x n → ∞`, `x n / n → 0`, the raw sum of squared increments divided
+by `x n` converges to one in probability. For weights, the generating series has
+positive radius. `exists_smallEndpoint_matchingTilt` supplies the eventual negative
+matching tilt and `eventually_smallEndpoint_normalizer_pos` supplies eventual PMF
+admissibility. [SmallEndpointSquares.lean](BGW/ContinuumTrees/BridgeConvergence/SmallEndpointSquares.lean)
+Import: `import BGW.ContinuumTrees.BridgeConvergence.SmallEndpointSquares` (not in `import BGW`).
+
+The weighted path and square limits in Theorem 3.2(iii) use
+`largeEndpointWeightedBridge_tendsto` and `largeEndpointWeightedSquaredIncrementSum_tendsto`
+under their stated large-endpoint hypotheses. Moderate condensation remains outside this scope.
+
+### Tree marks and branching random walks
+
+`BGW.Spine.iidVertexMarkKernel` gives the measurable iid address-field kernel for a fixed
+mark probability. `iidVertexMarkedLaw_map_fst` forgets the marks,
+`iidVertexMarkVectorLaw_eq` gives product marginals for distinct addresses,
+`iidVertexMarkLaw_map_depthZero` handles the root-only truncation, and
+`iidVertexMarkedLaw_map_markedTruncate` transfers to the finite decoration.
+[VertexMarks.lean](BGW/Spine/VertexMarks.lean)
+Import: `import BGW.Spine.VertexMarks` (not in `import BGW`).
+
+`BGW.BranchingRandomWalk.belowFiltration` records reproduction at depths strictly below
+generation `n`. Under a reproduction probability law `L` with
+`0 < m(r) = exponentialIntensity L r < ∞`, and with initial position zero,
+`additiveMartingale_nonneg`, `integrable_additiveMartingale` and
+`integral_additiveMartingale_eq_one` give nonnegativity, integrability and mean one for
+the generation sum of `exp(r V(u))` divided by `m(r)^n`.
+`martingale_additiveMartingale` and `ae_tendsto_additiveMartingale` give the
+martingale property and almost-sure convergence. Siblings may be dependent.
+`additiveMartingale_eq_unit` recovers the raw sum at unit intensity. Uniform
+integrability and nondegeneracy criteria remain deferred.
+[AdditiveMartingale.lean](BGW/BranchingRandomWalk/AdditiveMartingale.lean)
+Import: `import BGW.BranchingRandomWalk.AdditiveMartingale` (not in `import BGW`).
+
+For [Kortchemski 2017](https://arxiv.org/abs/1504.04358), Proposition 6 (`prop:Z`) is
+`BGW.Spine.exists_survivedGeneration_smallBall`. Under `StableDomain μ α a` and
+finite positive offspring mean, for each `0 < β < α` one constant `C > 0`
+bounds `P(pₙ Zₙ* ≤ x)` by `C x^β` for every `n ≥ 1` and `x ≥ 0` under the
+Kesten law, with `pₙ` the ordinary survival probability.
+[SurvivedGenerationTail.lean](BGW/Spine/SurvivedGenerationTail.lean)
+
+### Brownian cut-tree law (Bertoin–Miermont; Kortchemski–Thévenin 2023)
+
+Source: [Kortchemski–Thévenin 2023](https://arxiv.org/abs/2301.01153).
+
+`BGW.ContinuumTrees.StandardBrownianExcursion.law_eq_vervaatBridge` identifies the
+continuous-path law of the pointwise radius of three independent standard duration-one
+Brownian bridges from zero to zero. `treeLaw_eq_vervaatBridge` gives the equality of
+tree laws for coding path `2e`, root at time zero and Lebesgue pushforward mass.
+Under `IsBrownianCutRainSource`, `BGW.Fragmentation.brownianCutTree_hasLaw_standard`
+transports the cut-tree law to this independently specified tree law.
+[Excursion law](BGW/ContinuumTrees/StandardBrownianExcursion.lean) ·
+[Cut-tree transport](BGW/Fragmentation/BrownianCutTree.lean)
+Imports: `import BGW.ContinuumTrees.StandardBrownianExcursion` and `import BGW.Fragmentation.BrownianCutTree`
+(not in `import BGW`).
+
+These declarations cover the sampled cut-tree identity. Full coverage of §2 of Kortchemski–Thévenin 2023 remains
+outside the claimed scope.
+
+## Library foundations
+
+The [classical-theory coverage index](CLASSICAL_THEORY_COVERAGE.md) maps C1–C39 to the
+declarations for Skorokhod space, stable process and excursion theory, height and
+tree limits, bridge and Vervaat theory, and metric-measure coding. The library uses
+Lean 4.35.0 and Mathlib v4.35.0 pinned at `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+The [bibliography](docs/references.bib) lists the published sources.
 
 ## Implemented foundations
 
-All exports below are available through [BGW.lean](BGW.lean). Finite-tree operations belong to `BGW.PlaneTree`, the new carrier to `BGW.LocallyFinite`, forest operations to `BGW.PlaneForest`, and `IsTreeExcursion` to `BGW`.
+The following modules provide the discrete tree and BGW foundations.
 
 - [Tree.lean](BGW/Tree.lean) defines `PlaneTree` as `WType (fun n : ℕ => Fin n)` and gives an exact list-of-children interface (`children_node`, `node_children`). `induction_on` and `casesOn` are the default `induction` and `cases` principles, each with a single `node ts` case. `fold` is bottom-up recursion over children, with `fold_node`; `size`, `vertices` and `degrees` are defined through it and remain evaluable by `decide`. The `WType` encoding is not used outside this file. The module also gives positive vertex size, re-rooted `fringe?` lookup, and explicit vertex and leaf predicates. Encodability, hence countability, is transferred from Mathlib's `WType` instance. No offspring-law assumptions enter these definitions.
 - [Vertices.lean](BGW/Tree/Vertices.lean) enumerates the zero-based addresses in DFS order. `mem_vertices_iff`, `length_vertices` and `nodup_vertices` prove that it lists exactly the vertices, once each, including distinct occurrences of equal subtrees. Depth is address length, the root is `[]`, and `generationSize_zero` verifies the root generation. Prefix ancestry includes equality; the parent of a nonempty address is its `dropLast`.
@@ -95,7 +142,7 @@ All exports below are available through [BGW.lean](BGW.lean). Finite-tree operat
 - [LocallyFinite/ExcursionLaw.lean](BGW/LocallyFinite/ExcursionLaw.lean) defines `countExcursions n` (count vectors whose step word is a tree excursion, the event `{ζ(X) = n}`) and proves `pi_countExcursions` (`P(ζ(X) = n) = P(|T| = n)`, by reindexing `bienaymeLaw_sizeEvent_eq_tsum_excursions` through `stepWord`). The excursion law is `cond (Measure.pi (μ^n)) (countExcursions n)`, with atoms `cond_pi_countExcursions_singleton`. The code of the size-conditioned tree has this law, in atom form (`cond_pi_countExcursions_singleton_code`) and expectation form (`cond_pi_countExcursions_apply_eq_tsum`), without a measure on finite trees; the pairing of excursion vectors with trees of size `n` is by injectivity of `increments` and `countsOfWord`. Local limit theorems are not part of the module.
 - [LocallyFinite/SizeConditioning.lean](BGW/LocallyFinite/SizeConditioning.lean) defines `sizeEvent n = {T | FiniteVertices T ∧ {u | Present T u}.ncard = n}`, the event that the tree is finite with exactly $n$ vertices, leaves and root included. The finiteness conjunct is essential at $n=0$: an infinite set has `ncard` zero, so without it `sizeEvent 0` would be exactly the infinite trees (for $n\ge1$ it is implied). `ncard_present_toLocallyFinite` proves that the image of a plane tree has `t.size` present addresses (the positive addresses of its vertices, counted without repetition by `nodup_vertices`), hence `toLocallyFinite_mem_sizeEvent_iff` and `sizeEvent_eq_image`; the event is measurable as a countable image, and `sizeEvent_zero : sizeEvent 0 = ∅` follows from `size_pos`. `bienaymeLaw_sizeEvent` gives its mass as the sum of the weights of the plane trees of size $n$ through the restriction formula of `Atoms.lean`, and `bienaymeLaw_sizeEvent_ne_zero_iff` characterizes admissible sizes. For the conditioned law `(bienaymeLaw μ)[|sizeEvent n]` (Mathlib's `ProbabilityTheory.cond`), `natCast_mul_bienaymeLaw_sizeEvent` gives the weighted Kemperman–Dwass identity $n\,P(|T|=n)=\sum_{x\ \text{bridge}}\mathrm{walkWeight}(x)$ (`Tree/CycleLemma.lean`), `bienaymeLaw_sizeEvent_eq_tsum_excursions` and `bienaymeLaw_sizeEvent_ne_zero_iff_excursion` restate the mass and the admissibility through tree excursions (`Tree/WalkWeight.lean`), `isProbabilityMeasure_cond_sizeEvent` holds at an admissible size, `cond_sizeEvent_self` says it gives mass one to the size event, `cond_sizeEvent_eq_zero` records that it is the zero measure otherwise, and `cond_sizeEvent_singleton` gives the atom at `t.toLocallyFinite`. The source's statements that the set of admissible sizes is infinite for critical laws and the filter of large admissible sizes need critical hypotheses and are not part of this module.
 
-The source correspondence is P9's rooted ordered tree/fringe convention (189–190, 682–695), its walk coding (716–728), and its cut/graft convention (2497–2503). Zero-based child addresses are an implementation choice: the explicit one-based numbering in P9 is its DFS enumeration $u_1,\ldots,u_n$. The address membership, cardinality and vertex-degree bridges above establish this implementation's intended interpretation. The deterministic inverse coding is proved by a direct parser and a suffix-sum argument; this does not establish the paper's random-walk distribution identities. Fringe-block/cyclic decoding, the excursion law, generation-size transitions and the scalar LLT are now proved in their respective modules; the LLT requires `StableDomain`. The [coverage index](CLASSICAL_THEORY_COVERAGE.md) records the current scope.
+
 
 The generation milestone adds [Generation.lean](BGW/LocallyFinite/Generation.lean) and
 [GenerationLaw.lean](BGW/LocallyFinite/GenerationLaw.lean): exact finite generations, the bridge
@@ -106,136 +153,10 @@ or a moment assumption. The additional `GenerationField` and `GenerationProcess`
 given an entire finite history, by independence of the current offspring coordinates from
 the field strictly above their level.
 
-## Integrated directions and boundaries
+## Historical verification
 
-The following additions are kernel-compiled: degree-count marks and conditioning in
-`Tree/DegreeCount` and `LocallyFinite/DegreeConditioning`, LCA/vertex metrics in
-`Tree/Geometry`, forest estimates in `StableTrees/Scalar/ForestBounds`, and continuous
-coding in `ContinuumTrees/Coding`, `CodingQuotient`, `CodingRealTree`.
-For critical nondegenerate offspring, the forest weights sum to one. The normalized
-weighted tail divides only at positive bridge endpoint mass; its numerator version is
-available without that restriction. The lower size estimate is restricted to admissible
-sizes. Rooted GHP costs, triangle inequality, effective root-preserving separation and the rooted
-metric quotient are compiled, including Borel structure and 1-Lipschitz forgetting. Rooted
-completeness, separability, Polishness and jointly continuous positive scaling are proved.
-
-| Area | Current exports | Remaining scope |
-| --- | --- | --- |
-| B2/B3 | Tilting, geometric uniform laws, finite degree-count conditioning and marked cyclic identity. Exact fringe expectations/blocks, LCA and graph metric, contours/first visits/interpolation, and the Łukasiewicz-to-height identity. | Further observable consequences required by consumers. |
-| G1–G3 | [MetricMeasure](BGW/MetricMeasure.lean): unrooted Polish GHP quotient and compactness/tightness transfer; rooted metric/Borel quotient, completeness, separability, Polishness, forgetting, common-source bounds and jointly continuous positive scaling. Weak perturbation and GHP continuity of finite iid distance laws. | Further tools when required by tree limits. |
-| C1 | [ContinuumTrees](BGW/ContinuumTrees.lean): compact real-tree coding, actual midpoints, root, Lebesgue mass, Lipschitz stability (6 rooted, 4 unrooted) and deterministic rerooting by a genuine root- and measure-preserving isometry. | Brownian CRT and invariance principles belong to later stages. |
-| C2 | Exact isometric contour embedding, distance-one density of vertices, actual uniform DFS sampler, metric/mass comparison and rooted GHP transfer both deterministically and in distribution, with random sizes and explicit measurability/divisor/size hypotheses. | Conditioned contour invariance principles and their probabilistic inputs remain separate. |
-| C3 | Actual continuous Gaussian Brownian bridge with covariance $\min(s,t)-st$, first measurable global minimizer, deterministic Vervaat map, and genuine path/tree image laws with factor two. Gaussian residual/increment independence, cyclic grid invariance, strictly negative minimum a.s., and unequal minima on $[0,b]$ and $[c,d]$ a.s. when $b<c\le d<1$ | Uniqueness of the continuous minimizer, strict interior positivity and standard excursion/CRT identification. |
-| S1 | [StableTrees](BGW/StableTrees.lean): scalar stable density/LLT, normalizer regular variation, Potter/Karamata, scalar and maximal tightness, finite-variance supplier, product-walk and forest Kemperman bridges, local/tail/weighted forest estimates and admissible-size bounds. | General attraction characterization, path-space limits; Marchal growth and continuum stable trees remain unimplemented. |
-| S2 | [MarchalWeights](BGW/StableTrees/MarchalWeights.lean): edge/internal-vertex weights on a supplied finite graph tree, total weight $n\alpha-1$, nonnegativity and normalized selection PMF. | State carrier, growth transitions, exact finite law and Rémy identification. |
-
-`StableDomain` assumes scalar weak attraction to a probability law with the stated stable
-Laplace transform; the LLT and density properties are derived. The finite-variance theorem
-supplies this hypothesis at $\alpha=2$ with $a_n=\sigma\sqrt n/\sqrt2$ and limit variance two.
-No stable Lévy process or height excursion is supplied by these scalar results. Only
-$a_n>0$ for $n\ge1$ is assumed; proofs must not introduce positivity at zero.
-
-The GHP/real-tree source is `freezing2` commit
-`8bace72d36cdf7d250414f3d98acfaa415de23d9` (Apache-2.0). The 23 generic modules in the union of
-the completeness/compactness closures were extracted with namespaces/imports adapted; the
-tightness transfer is proved locally. Two further generic sampled-distance modules and the weak-perturbation proof are extracted from the same snapshot; their retained proof bodies were compared with that exact source. The stable scalar extraction uses `rare-subtree-patterns`
-commit `fc5ef722392b1af41e8b9d5fc45d5a521b7823dd` (Apache-2.0), a later snapshot than the
-initial source inspection. No sibling-project import or duplicate finite-tree carrier remains.
-
-The locally finite carrier, pruning, BGW law, branching, uniqueness and generation modules
-(`BGW/LocallyFinite/`) adapt the author's `freezing1` sources, from the repository
-[uniform-attachment-with-freezing](https://github.com/igor-kortchemski/uniform-attachment-with-freezing)
-(Apache-2.0): `Freezing1/PlaneTree*.lean`, `PlaneBienaymeLaw.lean`, `PlaneBienaymeBranching.lean`,
-`PlaneBienaymeUniqueness.lean`, `PlaneGeometricBienayme.lean` and `PlaneTreeGeometry.lean`. The
-extraction of 29-31 October 2026 did not record a source commit: these files first appear in
-that repository's commit `ab3d936` (30 October 2026), and its last commit dated 31 October is
-`48410b2`. The adaptations (positive child indices, namespaces, no global measurable instance on
-finite trees) are described in the rows above.
-
-The Brownian supplier is the minimal construction closure from
-`RemyDegenne/brownian-motion` commit `497e5e2a60450796f75ab920e6c33addae4d644d`
-and `RemyDegenne/kolmogorov_extension4` commit `c20f168ed693537c78111ffeabc2ab5f384e35d6`,
-under `vendor/` with source licences and provenance. The closure contains 26 Brownian and
-three Kolmogorov modules; one compatibility module ports eight generic lemmas from their
-Mathlib snapshot, plus one API adaptation and one import adjustment preserve our existing Mathlib pin. The unfinished
-reflection module is outside this closure. Both packages are local Lake path dependencies,
-so no sibling checkout is needed to reproduce the library.
-
-## Paper result correspondence
-
-Every labeled theorem, proposition, lemma and corollary in the local source has its own row. The target descriptions summarize the content; the source statement and standing assumptions determine the exact Lean type.
-
-| Source label | Lines | Target content | Lean export | Coverage |
-| --- | --- | --- | --- | --- |
-| `thm:PoissonApproximation` | 305–329 | `(M)+(C)`: bounded-mean total-variation Poisson approximation; divergent-mean normalized law of large numbers | — | Unproved |
-| `thm:PoissonApproximation2` | 396–442 | Raw `(S)`, declumped `(C)`, $c_B>0$: Poisson approximation with mean $c_Bn\pi_n$; divergent-mean declumped count tends to infinity | — | Unproved |
-| `thm:max_string` | 475–501 | Largest complete $r$-ary non-fringe subtree: unary lattice limit; $r\ge2$ two-point and interior one-point concentration | — | Unproved |
-| `thm:max_lh` | 533–558 | Maximum leaf-height: unary lattice limit and non-unary two-point/interior one-point concentration | — | Unproved |
-| `lem:RW` | 760–764 | Truncated marked-tree count has the cyclic-indicator sum law under the walk bridge | — | Unproved |
-| `cor:cyclicshift` | 777–824 | Exact uniform-vertex fringe probability using the remainder-walk density | `BGW.LocallyFinite.cond_uniformFringe_eq_tsum` (indicator specialization) | Proved (atomic form) |
-| `cor:Poisson_fringe` | 924–958 | Marks supported on size $k_n\to\infty$, $k_n=o(n)$: Poisson approximation and divergent-mean law of large numbers | — | Unproved |
-| `lem:M` | 1015–1026 | Strong unconditioned marked-size tail criterion implies `(M)` | — | Unproved |
-| `lem:critM` | 1055–1079 | Subpolynomial expected skeleton size gives `(S)` at a polynomial cutoff | — | Unproved |
-| `lem:forest_estimates` | 1119–1134 | Forest-size tail and density-weighted tail bounds | `BGW.StableTrees.Scalar.forest_tail_le`, `forest_weighted_tail_sup_div_le`, `tsum_forestWeight_eq_one` | Proved (atomic form); normalized bound retains positive endpoint mass |
-| `lem:consequenceM` | 1182–1194 | `(S)` gives marked-size tail and weighted remainder bounds | — | Unproved |
-| `cor:SM` | 1256–1276 | `(S)⇒(M)`, expected-count asymptotics and negligible conditioned root marking in the bounded-mean regime | — | Unproved |
-| `cor:Non-fringe Poisson` | 1387–1422 | Aperiodic raw-pattern corollary under skeleton/leaf size bounds and the stated uniform overlap bound | — | Unproved |
-| `prop:largeoutdegree` | 1458–1486 | Counts of prescribed growing outdegree: Poisson approximation, Poisson distributional limit and law of large numbers | — | Unproved |
-| `prop:AGG` | 1600–1614 | Chen–Stein bound with the precise test-function form of the third error term | — | Unproved |
-| `lem:error_est` | 1633–1638 | Uniform small-block bridge-removal bound near compatible central endpoints | — | Unproved |
-| `cor:pip` | 1651–1658 | Conditioned truncated marking probability is bounded by a constant times the unconditioned mark probability | — | Unproved |
-| `lem:truncate` | 1673–1688 | Bounded-mean truncation error and Poisson-parameter replacement vanish under `(M)` | — | Unproved |
-| `lem:pnqn` | 1732–1739 | Truncated marking probabilities are asymptotic; marked short-block endpoint tails are negligible | — | Unproved |
-| `prop:b1` | 1797–1798 | First Chen–Stein error vanishes in the bounded-mean regime | — | Unproved |
-| `lem:boundb2` | 1815–1818 | Pair-overlap Chen–Stein error vanishes using `(C)` | — | Unproved |
-| `prop:b3bis` | 1862–1864 | Remaining conditioned-dependence error vanishes; retain subsection assumptions, including `(M)` | — | Unproved |
-| `lem:1` | 1872–1876 | Endpoint-perturbation estimate for the bounded test function; retain subsection assumptions | — | Unproved |
-| `lem:extreme_means` | 2006–2014 | Truncated count vanishes when its mean vanishes; `(M)+(C)` give its divergent-mean normalized law of large numbers | — | Unproved |
-| `lem:root_declumping` | 2197–2215 | Declumped probability bounds and rate transfer; raw `(S)` implies declumped `(M)` | — | Unproved |
-| `lem:declump_to_raw` | 2343–2357 | Root propagation and negligible root marking transfer declumped Poisson zero-event probabilities to raw counts | — | Unproved |
-| `cor:declump_zero` | 2403–2414 | Raw zero-event asymptotic under the declumping theorem and propagation hypotheses | — | Unproved |
-| `lem:ineqs` | 2426–2437 | First-moment upper bound and divergent-witness lower bound for maxima | — | Unproved |
-| `lem:cut_graft` | 2512–2546 | Cut-and-graft bound on simultaneous nested events with positive-probability graft constraints | — | Unproved |
-| `lem:S_rary` | 2644–2653 | Complete $r$-ary marks satisfy `(S)` and mean asymptotics; divergent mean also gives raw `(C)` | — | Unproved |
-| `lem:C_rary` | 2762–2766 | Declumped complete $r$-ary marks satisfy `(C)` | — | Unproved |
-| `lem:ell_asymp` | 2937–2951 | Unconditioned root leaf-height tail asymptotics, including the positive constants $C_\mu$ and $D_\mu$ | — | Unproved |
-| `lem:S_lh` | 3053–3064 | Leaf-height marks satisfy `(S)` and expected-count asymptotics at the stated subpolynomial scales | — | Unproved |
-| `lem:lh_conditional_mark` | 3148–3156 | Joint declumped-mark/leaf-height probability bound | — | Unproved |
-| `lem:C_lh` | 3183–3188 | Declumped leaf-height marks satisfy `(C)` when $1-\kappa\mu_\kappa>0$ | — | Unproved |
-
-## Correspondence and outstanding checks
-
-The labeled results completed here are `cor:cyclicshift` and `lem:forest_estimates`, in atomic form. The remaining labeled results are still consumer obligations. In particular, the second Poisson theorem states divergence of the declumped count, not a law of large numbers normalized by $c_Bn\pi_n$. Non-fringe occurrence preserves exact internal outdegrees, and leaf-height means distance to the nearest descendant leaf.
-
-Two source points remain to address when their proofs are implemented:
-
-- **Periodic bridge endpoints:** the main results cover periodic laws through admissible sizes (855–882), whereas proofs use aperiodic notation. In `lem:1` (1873), the reference endpoint defining $h_n(0)$ may be incompatible with the lattice. Use and justify a compatible reference in the periodic argument; no formal repair has yet been checked.
-- **Complete $r$-ary lower bound:** line 2854 cites `cor:Non-fringe Poisson(ii)`, whose uniform-overlap and aperiodicity assumptions are stronger than the preceding results supply. The established `(M)+(C)` route points directly to `thm:PoissonApproximation(ii)`. Check and record that application when formalizing; the conclusion is not currently certified.
-
-## Statement corrections
-
-- **(a) Skorokhod representation.** The version on $[0,1]$ with Lebesgue measure is false for general separable metric spaces (refuted by a Bernstein set). The [0,1] version is delivered for Polish spaces only; the general separable version on some probability space (Dudley 1968) is now delivered (`exists_probabilitySpace_tendsto_ae_of_tendsto`).
-- **(b) Tightness criteria.** For $\delta\ge T$ the modulus $w'(\delta)$ is $0$ by convention, so the criteria were vacuous. They are stated with $\delta<T$.
-- **(c) Billingsley (12.17).** The bound $d\le e^{d^\circ}-1$ holds on $[0,1]$ only. On $[0,T]$ the delivered bound is $d\le \max(1,T)(e^{d^\circ}-1)$.
-- **(d) Vervaat endpoint.** Vervaat's fact 3 requires the first infimum time $g>0$.
-- **(e) Fixed jump times.** Countability of the fixed jump times of a law on $D$ needs $E$ separable.
-- **(f) Aldous criterion.** An `_initial` variant with tightness at the initial time only was false and was replaced by fixed-time tightness (`isTightMeasureSet_of_aldous_fixedTimes`); counterexample $X^n_t=n\,\mathbf 1_{\{U\le t\}}$ with $U$ uniform.
-- **(g) First-passage extraction.** The extraction result uses the hypothesis `passageZero`.
-- **(h) Forest coding.** `tailMass_eq_forestTail` assumes $\mu(1)\ne1$.
-- **(i) Gap-freeness of the height approximation.** `ae_support_gapfree_fixed` gives the
-  fixed-time form used in the height construction.
-- **(j) Height approximation.** The sequence `heightEps` is universal for the stable law,
-  excursion measure, and unit excursion law. `heightUniv` is the limsup along that sequence.
-- **(k) Excursion height.** The excursion height is reconstructed using agreement with
-  `heightUniv` at Lebesgue-almost every age of the excursion.
-- **(l) Forest contour.** The forest theorem uses the padded contour clock. The unpadded
-  comparison is available separately in `BGW.StableTrees.UnpaddedContour`.
-- **(m) Joint forest convergence.** C27 has both a product-of-paths and a vector-path form.
-  The `_of_attracted` exports admit arbitrary admissible normings.
-
-## Verification
-
-The [verification notes](docs/evidence/README.md) give the reproducible build and axiom
-audit, the consumer check, and the independent kernel replay results.
-
-[P9]: https://arxiv.org/abs/2607.22291v1
+These November 2026 numbers describe earlier development revisions. On 9 November
+the checker at `debea2f` audited 12,925 constants across 871 BGW modules and 30 vendor
+modules. On 11 November the index-one development state had 889 BGW modules and
+30 vendored modules, 13,301 audited constants, 4,449 Lake jobs and zero `docBlame` errors.
+That cached run took 175 seconds. The exact release tree has its own check results.

@@ -8,6 +8,7 @@ module
 public import BGW.StableTrees.DiscreteBridge
 public import BGW.StableTrees.ExactPrefix
 public import BGW.StableTrees.UnitExcursionLaw
+import BGW.StableTrees.StableLawAttraction
 import BGW.StableTrees.StableBridgeMinimum
 import BGW.StableTrees.StableLaw
 import BGW.Skorokhod.MeasurableLaws
@@ -34,19 +35,19 @@ namespace BGW.StableTrees.VervaatIto
 
 open BGW BGW.Skorokhod BGW.Probability.RealWalk
 
-/-! ## 1. Adapters to the sealed discrete bridge and prefix results -/
+/-! ## 1. Adapters to the discrete bridge and prefix results -/
 
 instance (μ : PMF ℕ) (n : ℕ) : IsProbabilityMeasure (offspringVec μ n) := by
   unfold offspringVec
   infer_instance
 
-/-- (K06 statement) **Walk bridge invariance principle**. -/
+/-- **Walk bridge invariance principle**. -/
 theorem tendsto_walkBridgeLaw {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ} (h : StableDomain μ θ B)
     {q : ℕ → ℕ} (hqtop : Tendsto q atTop atTop) (hq : ∀ k, Admissible μ (q k)) :
     Tendsto (fun k => walkBridgeLaw μ B (q k) (hq k)) atTop (𝓝 (stableBridgeLaw θ)) := by
   exact DiscreteBridge.tendsto_walkBridgeLaw h hqtop hq
 
-/-- (K06 statement) **Cyclic law**: the Vervaat image of the discrete walk bridge is the
+/-- **Cyclic law**: the Vervaat image of the discrete walk bridge is the
 exact-size Łukasiewicz path law. -/
 theorem map_vervaatD_walkBridgeLaw {μ : PMF ℕ} {B : ℕ → ℝ} {n : ℕ} (hn : Admissible μ n)
     (hB : 0 < B n) :
@@ -54,9 +55,10 @@ theorem map_vervaatD_walkBridgeLaw {μ : PMF ℕ} {B : ℕ → ℝ} {n : ℕ} (h
       ((exactWalkLaw μ B n hn : ProbabilityMeasure (D 1 ℝ)) : Measure (D 1 ℝ)) := by
   exact DiscreteBridge.map_vervaatD_walkBridgeLaw hn hB
 
--- Definitional ADAPTATION of contract CT8_K07_ExactSizePrefixes `tendsto_exactWalkLaw_prefix`
--- (not a literal copy): K07's `exactWalkPrefixLaw` is unfolded to `restrictLaw ... exactWalkLaw`.
-/-- (K07 statement) **Exact-size walk prefixes**: the restriction of the exact-size path law to
+-- Definitional adaptation of CT8_K07_ExactSizePrefixes `tendsto_exactWalkLaw_prefix`
+-- (not a literal copy): the source `exactWalkPrefixLaw` is unfolded to the corresponding
+-- `restrictLaw ... exactWalkLaw` restriction.
+/-- **Exact-size walk prefixes**: the restriction of the exact-size path law to
 `[0,a]` converges to the unit-excursion prefix. -/
 theorem tendsto_exactWalkLaw_prefix {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B)
@@ -114,7 +116,7 @@ noncomputable def vervaatImage (θ : ℝ) : ProbabilityMeasure (D 1 ℝ) :=
   (stableBridgeLaw θ).map vervaatD
 
 /-- **Full-path limit of the transformed walk bridge**: along the witness the exact-size walk
-laws converge to the Vervaat image of the stable bridge.  K06 convergence, the a.s.
+laws converge to the Vervaat image of the stable bridge.  Walk-bridge convergence, the a.s.
 continuity of `vervaatD` at the bridge (`stableBridgeLaw_ae_continuousAt_vervaatD`), the
 continuous mapping theorem, and the cyclic law `map_vervaatD_walkBridgeLaw`.  The terminal
 value of the paths is `-1/B n`; nothing is assumed about the limit at time `1`. -/
@@ -182,11 +184,11 @@ theorem exists_dense_noFixedDiscontinuity_times (θ : ℝ) :
     apply hyC
     exact ⟨timePoint ⟨y, hy0⟩ ha, hbad, rfl⟩
 
-/-- **Equality of prefixes** (K06 + K07 on the same witness `w`, which is exposed here and passed
-to `tendsto_exactWalkLaw_vervaatImage hθ w`): at every `a ∈ (0,1)` where the
+/-- **Equality of prefixes** on the same witness `w`, using both convergence theorems: at every
+`a ∈ (0,1)` where the
 Vervaat image has no fixed discontinuity, its restriction to `[0,a]` is the unit-excursion
 prefix.  The same sequence `E_k = exactWalkLaw` converges to both (CMT for `restrict`
-at continuity points and K07). -/
+at continuity points and exact-prefix convergence). -/
 theorem restrictLaw_vervaatImage_eq_unitPrefix {θ : ℝ}
     (hθ : 1 < θ ∧ θ ≤ 2) (w : DiscreteWitness θ) (a : ℝ≥0)
     (ha : a ∈ Ioo (0 : ℝ≥0) 1)
@@ -273,15 +275,15 @@ theorem eq_of_restrict_eq_of_terminal_zero (P Q : ProbabilityMeasure (D 1 ℝ))
       R.map (fun f : D 1 ℝ => fun t : s => f t) =
         (restrictLaw a (hA a ha).2.le R).map G := by
     apply ProbabilityMeasure.toMeasure_injective
-    unfold restrictLaw
+    unfold restrictLaw BGW.Probability.BridgeConvergence.prefixLaw
     simp only [ProbabilityMeasure.toMeasure_map]
     rw [Measure.map_map hG (measurable_restrict hat)]
     exact Measure.map_congr (hR.mono fun f hf => he f hf)
   rw [hm P hP, hm Q hQ, h a ha]
 
-/-! ## 5. C35 -/
+/-! ## 5. The Vervaat image -/
 
-/-- **C35, probability-measure form**: the Vervaat image of the stable bridge is the unit
+/-- **Probability-measure form**: the Vervaat image of the stable bridge is the unit
 excursion law. -/
 theorem vervaatImage_eq_levyExcLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     vervaatImage θ = levyExcLaw θ := by
@@ -302,8 +304,8 @@ theorem vervaatImage_eq_levyExcLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
   · exact ae_vervaatImage_terminal_zero hθ
   · exact (levyExcLaw_endpoints_pos hθ).mono fun _ hf => hf.2.2.1
 
-/-- **C35 (K08 main theorem)**: for `1 < θ ≤ 2`, the Vervaat transform of the stable bridge has
-the law of the normalized Itô excursion (`levyExcLaw θ`).  Statement as in the blueprint. -/
+/-- **Main theorem**: for `1 < θ ≤ 2`, the Vervaat transform of the stable bridge has
+the law of the normalized Itô excursion (`levyExcLaw θ`). -/
 theorem map_vervaatD_stableBridgeLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     ((stableBridgeLaw θ : ProbabilityMeasure (D 1 ℝ)) : Measure (D 1 ℝ)).map vervaatD =
       (levyExcLaw θ : Measure (D 1 ℝ)) := by

@@ -16,6 +16,7 @@ import BGW.StableTrees.PathTailLawCoding
 import BGW.MetricMeasure.WeakPerturbation
 
 import Mathlib.Data.List.GetD
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Tail-conditioned tree walk paths

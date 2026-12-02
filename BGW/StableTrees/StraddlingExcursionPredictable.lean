@@ -115,7 +115,7 @@ private theorem ae_not_jump_fixed {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (x : �
   have hl : lebNN {x} = 0 := by
     have he : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
       MeasurableEmbedding.subtype_coe measurableSet_Ici
-    rw [lebNN, he.comap_apply]
+    rw [lebNN, BGW.Probability.lebNN, he.comap_apply]
     simp
   have hm : ∫⁻ f, ξ f ({x} ×ˢ (univ : Set Excursion))
       ∂(stableLocalLaw θ : Measure DLoc) = 0 := by

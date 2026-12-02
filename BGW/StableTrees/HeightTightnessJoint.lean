@@ -15,14 +15,15 @@ import BGW.Skorokhod.CompleteMetricCompleteness
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Joint convergence of the forest walk and height
 
-The walk marginal has the sealed CT5 step-path laws and the height marginal has the
+The walk marginal has the step-path laws and the height marginal has the
 tight laws obtained by Arzelà-Ascoli, so the joint path laws are tight. Finite height
-observations retain the whole walk and are continuous. The interpolated K09 limits and
-the H03 graph identities identify every finite observation law, hence every
+observations retain the whole walk and are continuous. The interpolated height limits and
+the walk/height graph identities identify every finite observation law, hence every
 subsequential limit. Prokhorov and uniqueness of the limit give convergence of the
 whole sequence.
 -/
@@ -81,7 +82,7 @@ theorem map_forestPair_heightPairEval (μ : PMF ℕ) (B : ℕ → ℝ) (n : ℕ)
     Measure.map_map (continuous_heightPairEval T t).measurable (measurable_forestPairPath B n T)]
   rfl
 
-/-- The H03 graph has the finite height observations appearing in K09. -/
+/-- The walk/height graph gives the finite observations of the interpolated heights. -/
 theorem map_heightGraph_heightPairEval {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (T : ℝ≥0)
     {r : ℕ} (t : Fin r → Set.Icc (0 : ℝ) (T : ℝ)) :
     ((stableLocalLaw θ).map
@@ -97,7 +98,7 @@ theorem map_heightGraph_heightPairEval {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (T
     (DLoc.restrict T f, fun i => height θ f ⟨t i, (t i).property.1⟩)
   exact Prod.ext rfl (funext fun i => hf i)
 
-/-- Every subsequential joint limit is the H03 walk/height graph law. -/
+/-- Every subsequential joint limit is the walk/height graph law. -/
 theorem forestPair_subseq_limit_eq_graph {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) {T : ℝ≥0} (hT : 0 < T) {q : ℕ → ℕ}
     (hq : Tendsto q atTop atTop)
@@ -116,8 +117,8 @@ theorem forestPair_subseq_limit_eq_graph {μ : PMF ℕ} {θ : ℝ} {B : ℕ → 
   rw [← map_heightGraph_heightPairEval h.alpha_mem T t] at hlim
   exact tendsto_nhds_unique hmap hlim
 
-/-- **Joint walk/height limit** on every positive horizon: the forest pair converges to the H03
-graph of the stable process. -/
+/-- **Joint walk/height limit** on every positive horizon: the forest pair converges to the
+walk/height graph of the stable process. -/
 theorem tendsto_forestPairLaw {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ} (h : StableDomain μ θ B)
     {T : ℝ≥0} (hT : 0 < T) :
     Tendsto (fun n : ℕ => (offspringSeqLaw μ).map (forestPairPath B n T)) atTop

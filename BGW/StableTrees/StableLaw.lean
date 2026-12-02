@@ -4,11 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Igor Kortchemski
 -/
 module
-public import BGW.StableTrees.Scalar.DensityLaw
+public import BGW.StableTrees.Scalar.DensityLawAnalytic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.MeasureTheory.Measure.WithDensity
-import BGW.StableTrees.StableLawWitness
+import BGW.Probability.Stable.Power
 import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.LConvolution
@@ -31,31 +31,26 @@ open scoped NNReal Convolution MeasureTheory
 
 namespace BGW.StableTrees
 
-/-- For every index `1 < θ ≤ 2`, some critical offspring law lies in the normalized θ-stable
-domain of attraction (C15.1; witness by an explicit regularly varying tail). -/
-theorem exists_stableDomain {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
-    ∃ (μ : PMF ℕ) (a : ℕ → ℝ), StableDomain μ θ a :=
-  existsStableDomain_pareto hθ
-
-/-- The stable density is nonnegative, unconditionally on `1 < θ ≤ 2` (C15.1). -/
+/-- Compatibility wrapper for `Scalar.stableDensity_nonneg_of_index`, assuming only the stable
+index range. The same short name in `Scalar` instead assumes `StableDomain`; qualify ambiguous
+calls. (Sato, §14.) -/
 theorem stableDensity_nonneg {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (x : ℝ) :
     0 ≤ Scalar.stableDensity θ x := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
-  exact Scalar.stableDensity_nonneg h x
+  exact Scalar.stableDensity_nonneg_of_index hθ x
 
-/-- The stable density integrates to one (C15.1). -/
+/-- Compatibility wrapper for `Scalar.integral_stableDensity_of_index`, assuming only the stable
+index range. The same short name in `Scalar` instead assumes `StableDomain`; qualify ambiguous
+calls. (Sato, §14.) -/
 theorem integral_stableDensity {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     ∫ x, Scalar.stableDensity θ x = 1 := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
-  exact Scalar.integral_stableDensity h
+  exact Scalar.integral_stableDensity_of_index hθ
 
 /-- The spectrally positive θ-stable law, normalized by `E[exp(-λ X)] = exp(λ^θ)`, for
 `1 < θ ≤ 2`; the Dirac mass at `0` outside this range (a junk value). -/
 noncomputable def stableLaw (θ : ℝ) : ProbabilityMeasure ℝ :=
   if hθ : 1 < θ ∧ θ ≤ 2 then
     ⟨volume.withDensity (fun x => ENNReal.ofReal (Scalar.stableDensity θ x)), by
-      obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
-      have hi : Integrable (Scalar.stableDensity θ) := Scalar.integrable_stableDensity h
+      have hi : Integrable (Scalar.stableDensity θ) := Scalar.integrable_stableDensity_of_index hθ
       refine ⟨?_⟩
       rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
       rw [← ofReal_integral_eq_lintegral_ofReal hi
@@ -64,35 +59,33 @@ noncomputable def stableLaw (θ : ℝ) : ProbabilityMeasure ℝ :=
       norm_num⟩
   else ⟨Measure.dirac 0, inferInstance⟩
 
-/-- The stable law has density `Scalar.stableDensity θ` (C15.1). -/
+/-- The stable law has density `Scalar.stableDensity θ` (Sato, §14). -/
 theorem stableLaw_eq_withDensity {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
     (stableLaw θ : Measure ℝ) =
       volume.withDensity (fun x => ENNReal.ofReal (Scalar.stableDensity θ x)) := by
   simp [stableLaw, hθ]
 
-/-- Laplace transform of the stable law (C15.1). -/
+/-- Laplace transform of the stable law (Sato, §14). -/
 theorem integral_exp_neg_mul_stableLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {lam : ℝ} (hlam : 0 ≤ lam) :
     ∫ x, Real.exp (-lam * x) ∂(stableLaw θ : Measure ℝ) = Real.exp (lam ^ θ) := by
   rcases eq_or_lt_of_le hlam with hzero | hpos
   · subst lam
     have hθ0 : θ ≠ 0 := ne_of_gt (by linarith [hθ.1])
     simp [hθ0]
-  · obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
-    obtain ⟨ν, hν, hL, -⟩ := h.converges
-    have hEq : ν = (stableLaw θ : Measure ℝ) := by
+  · obtain ⟨Q, hQ⟩ := BGW.Probability.Stable.exists_laplace_eq_exp_rpow hθ
+    have hEq : (Q : Measure ℝ) = (stableLaw θ : Measure ℝ) := by
       rw [stableLaw_eq_withDensity hθ]
-      exact Scalar.limitLaw_eq_withDensity h hL
+      exact Scalar.limitLaw_eq_withDensity_of_index hθ (fun s hs => (hQ s hs).2)
     rw [← hEq]
-    exact hL lam hpos
+    exact (hQ lam hpos).2
 
-/-- Characteristic function of the stable law: `exp ((-i t)^θ)` (C15.1). -/
+/-- Characteristic function of the stable law: `exp ((-i t)^θ)` (Sato, §14). -/
 theorem charFun_stableLaw {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (t : ℝ) :
     charFun (stableLaw θ : Measure ℝ) t = Scalar.stableCF θ t := by
   rw [stableLaw_eq_withDensity hθ]
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
-  exact Scalar.charFun_withDensity_stableDensity h t
+  exact Scalar.charFun_withDensity_stableDensity_of_index hθ t
 
-/-- The stable law is the only probability measure with this Laplace transform (C15.1). -/
+/-- The stable law is the only probability measure with this Laplace transform (Sato, §14). -/
 theorem eq_stableLaw_of_laplace {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {ν : Measure ℝ}
     [IsProbabilityMeasure ν]
     (hL : ∀ lam : ℝ, 0 < lam → ∫ y, Real.exp (-lam * y) ∂ν = Real.exp (lam ^ θ)) :
@@ -100,7 +93,7 @@ theorem eq_stableLaw_of_laplace {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {ν : Mea
   exact Scalar.limitLaw_unique (by linarith [hθ.1]) hL
     (fun lam hlam => integral_exp_neg_mul_stableLaw hθ (le_of_lt hlam))
 
-/-- At `θ = 2` the stable law is the centered Gaussian of variance `2` (C15; §1.1). -/
+/-- At `θ = 2` the stable law is the centered Gaussian of variance `2` (Sato, §14). -/
 theorem stableLaw_two : (stableLaw 2 : Measure ℝ) = gaussianReal 0 2 := by
   symm
   apply eq_stableLaw_of_laplace (by norm_num) (ν := gaussianReal 0 2)
@@ -133,11 +126,15 @@ private theorem stableCF_scale {α c : ℝ} (hα : α ≠ 0) (hc : 0 < c) (t : �
   rw [show -((c * t : ℝ) * I) = (c : ℂ) * (-(t * I)) by push_cast; ring,
     cpow_pos_scale hα hc]
 
-/-- The density of the stable law at time `t > 0`: `t^{-1/θ} p₁(t^{-1/θ} x)` (C15.4). -/
+/-- The density of the stable law at time `t > 0`: `t^{-1/θ} p₁(t^{-1/θ} x)` (Sato, §14).
+The real-power formula has junk values for `t ≤ 0` or outside the stable index range
+`1 < θ ≤ 2`. -/
 noncomputable def stableDensityAt (θ t x : ℝ) : ℝ :=
   t ^ (-1 / θ) * Scalar.stableDensity θ (t ^ (-1 / θ) * x)
 
-/-- The stable law at time `t > 0`, image of `stableLaw θ` under `x ↦ t^{1/θ} x` (C15.4). -/
+/-- The stable law at time `t > 0`, image of `stableLaw θ` under `x ↦ t^{1/θ} x` (Sato, §14).
+The real-power formula has junk values for `t ≤ 0`; it also inherits the Dirac fallback of
+`stableLaw` outside `1 < θ ≤ 2`. -/
 noncomputable def stableLawAt (θ t : ℝ) : ProbabilityMeasure ℝ :=
   (stableLaw θ).map (fun x => t ^ (1 / θ) * x)
 
@@ -178,11 +175,10 @@ private theorem stableDensityAt_continuous {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤
 
 private theorem stableDensityAt_integrable {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (ht : 0 < t) :
     Integrable (stableDensityAt θ t) := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
   let c : ℝ := t ^ (-1 / θ)
   have hcpos : 0 < c := Real.rpow_pos_of_pos ht _
   have hcomp : Integrable (fun x => Scalar.stableDensity θ (c * x)) :=
-    (integrable_comp_mul_left_iff _ hcpos.ne').2 (Scalar.integrable_stableDensity h)
+    (integrable_comp_mul_left_iff _ hcpos.ne').2 (Scalar.integrable_stableDensity_of_index hθ)
   have hfun : stableDensityAt θ t = fun x =>
       c * Scalar.stableDensity θ (c * x) := by
     funext x
@@ -192,7 +188,6 @@ private theorem stableDensityAt_integrable {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤
 
 private theorem stableDensityAt_integral {θ t : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (ht : 0 < t) :
     ∫ x, stableDensityAt θ t x = 1 := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
   let c : ℝ := t ^ (-1 / θ)
   have hcpos : 0 < c := Real.rpow_pos_of_pos ht _
   have hc : c ≠ 0 := hcpos.ne'
@@ -221,14 +216,13 @@ private theorem charFun_withDensity_stableDensityAt {θ t : ℝ}
     (hθ : 1 < θ ∧ θ ≤ 2) (ht : 0 < t) (u : ℝ) :
     charFun (volume.withDensity (fun x => ENNReal.ofReal (stableDensityAt θ t x))) u =
       Scalar.stableCF θ ((t ^ (-1 / θ))⁻¹ * u) := by
-  obtain ⟨μ, a, h⟩ := exists_stableDomain hθ
   let c : ℝ := t ^ (-1 / θ)
   have hcpos : 0 < c := Real.rpow_pos_of_pos ht _
   have hnn : ∀ x, 0 ≤ Scalar.stableDensity θ x := stableDensity_nonneg hθ
   have hcont := Scalar.continuous_stableDensity hθ
   have hbase : ∫ y, Scalar.stableDensity θ y * Complex.exp (((c⁻¹ * u) * y) * I) =
       Scalar.stableCF θ (c⁻¹ * u) := by
-    have h := Scalar.charFun_withDensity_stableDensity h (c⁻¹ * u)
+    have h := Scalar.charFun_withDensity_stableDensity_of_index hθ (c⁻¹ * u)
     rw [charFun_apply_real] at h
     rw [integral_withDensity_eq_integral_toReal_smul
       (f := fun y => ENNReal.ofReal (Scalar.stableDensity θ y))
@@ -283,7 +277,7 @@ private theorem charFun_withDensity_stableDensityAt {θ t : ℝ}
         simp [stableDensityAt, c, mul_comm]
       simpa [hfun] using hchange.trans (by simpa [c] using hbase)
 
-/-- `stableLawAt θ t` has density `stableDensityAt θ t` (C15.4). -/
+/-- `stableLawAt θ t` has density `stableDensityAt θ t` (Sato, §14). -/
 theorem stableLawAt_eq_withDensity {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ} (ht : 0 < t) :
     (stableLawAt θ t : Measure ℝ) =
       volume.withDensity (fun x => ENNReal.ofReal (stableDensityAt θ t x)) := by
@@ -310,7 +304,7 @@ theorem stableLawAt_eq_withDensity {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : �
     rw [stableCF_scale hθ0 (Real.rpow_pos_of_pos ht _) u, rpow_scale hθ0 ht]
   exact hcf.symm
 
-/-- Laplace transform at time `t`: `E[exp(-λ X_t)] = exp(t λ^θ)` (C15.4). -/
+/-- Laplace transform at time `t`: `E[exp(-λ X_t)] = exp(t λ^θ)` (Sato, §14). -/
 theorem integral_exp_neg_mul_stableLawAt {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {t : ℝ} (ht : 0 < t)
     {lam : ℝ} (hlam : 0 ≤ lam) :
     ∫ x, Real.exp (-lam * x) ∂(stableLawAt θ t : Measure ℝ) = Real.exp (t * lam ^ θ) := by
@@ -337,7 +331,7 @@ theorem integral_exp_neg_mul_stableLawAt {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) 
         rw [Real.mul_rpow hpos.le ha.le, hpow]
         ring
 
-/-- Semigroup property of the stable laws (C15.4). -/
+/-- Semigroup property of the stable laws (Sato, §14). -/
 theorem stableLawAt_conv {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     (stableLawAt θ s : Measure ℝ) ∗ (stableLawAt θ t : Measure ℝ) =
       (stableLawAt θ (s + t) : Measure ℝ) := by
@@ -355,7 +349,7 @@ theorem stableLawAt_conv {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {s t : ℝ} (hs 
     _ = (-(u * I)) ^ (θ : ℂ) * ((s + t : ℝ) : ℂ) := by rw [Complex.ofReal_add]
     _ = ((s + t : ℝ) : ℂ) * (-(u * I)) ^ (θ : ℂ) := by rw [mul_comm]
 
-/-- Semigroup property of the stable densities: `p_s * p_t = p_{s+t}` (C15.4). -/
+/-- Semigroup property of the stable densities: `p_s * p_t = p_{s+t}` (Sato, §14). -/
 theorem integral_stableDensityAt_mul {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {s t : ℝ} (hs : 0 < s)
     (ht : 0 < t) (x : ℝ) :
     ∫ y, stableDensityAt θ s y * stableDensityAt θ t (x - y) = stableDensityAt θ (s + t) x := by

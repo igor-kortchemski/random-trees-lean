@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.StableKendall
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-! # Kendall adapter and Gamma analytic interface
 
@@ -25,6 +26,12 @@ dominator `qKernel_le_of_ge`, continuity and measurability lemmas, and `gammaA` 
 * D. G. Kendall, *Some problems in the theory of dams*, J. Roy. Statist. Soc. Ser. B 19 (1957),
   207–212.
 * J. Bertoin, *Lévy Processes*, Cambridge University Press, 1996, Chapter VII (Corollary VII.3).
+
+The unit-scale integral representation and Lipschitz bound are adapted from
+`invariance-principles-galton-watson-leaves`, path
+`BGWLeaves/LocalEstimates/SizeTailKernel.lean`, revision
+`0f3642f00d79fe45b87d6dae021868696f9c00f3`, SHA-256
+`54796e9645d3034cf4d464732b8377879c754c01da7e729f5552764d3d3148b9`.
 -/
 
 @[expose] public section
@@ -46,11 +53,13 @@ noncomputable def sizeTailKernelENN (θ r x : ℝ) : ℝ≥0∞ :=
   ∫⁻ s in Ioi r, ENNReal.ofReal (qKernel θ s x)
 
 /-- **Survival (size-tail) kernel** `G_r(x) = ∫_{s > r} q_s(x) ds` as a real integral
-(equal to `(sizeTailKernelENN θ r x).toReal` for `r ≥ 0`, `x ≥ 0`, see
+(equal to `(sizeTailKernelENN θ r x).toReal` for `r ≥ 0`, `x > 0`, see
 `ofReal_sizeTailKernel`). -/
 noncomputable def sizeTailKernel (θ r x : ℝ) : ℝ := ∫ s in Ioi r, qKernel θ s x
 
-/-- **The Gamma factor** `Γ_a(x) = θ q_{1-a}(x) / G_{1-a}(x)` of the path-only Γ identity. -/
+/-- **The Gamma factor** `Γ_a(x) = θ q_{1-a}(x) / G_{1-a}(x)` of the path-only Γ identity.
+The division gives a junk value when the denominator is zero; the theorems below assume `a < 1`
+and `x > 0`. -/
 noncomputable def gammaA (θ a x : ℝ) : ℝ :=
   θ * qKernel θ (1 - a) x / sizeTailKernel θ (1 - a) x
 
@@ -148,7 +157,8 @@ theorem sizeTailKernelENN_lt_top {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {r : ℝ
   rw [sizeTailKernelENN_eq_passageLaw hθ hr x' hx']
   exact measure_lt_top _ _
 
-/-- **Finiteness**, `x : ℝ≥0` form (same statement for the cast level). -/
+/-- **Finiteness**, `x : ℝ≥0` form: a documented `NNReal` convenience specialization of
+`sizeTailKernelENN_lt_top`. -/
 theorem sizeTailKernelENN_lt_top_nnreal {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {r : ℝ}
     (hr : 0 ≤ r)
     {x : ℝ≥0} (hx : 0 < x) : sizeTailKernelENN θ r (x : ℝ) < ⊤ :=
@@ -233,9 +243,11 @@ theorem sizeTailKernel_pos {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {r : ℝ} (hr 
 
 /-- **Local integrable dominator** (from `Scalar.exists_stableDensity_le`,
 `q_s(x) = (x/s) p_s(-x)` and
-`p_s ≤ M s^{-1/θ}`): for `r > 0` and `X ≥ 0` there is `C` (depending on `θ`, `r`, `X`) with
-`q_s(x) ≤ C x s^{-1-1/θ}` for all `s ≥ r`, `0 ≤ x ≤ X`.  The right side is integrable on
-`s ≥ r` (exponent `-1-1/θ < -1`), uniformly in `x ≤ X`. -/
+`p_s ≤ M s^{-1/θ}`): for `r > 0` and `X ≥ 0` there is `C` (depending only on `θ` and `r`) with
+`q_s(x) ≤ C x s^{-1-1/θ}` for all `s ≥ r`, `0 ≤ x ≤ X`. The right side is integrable on
+`s ≥ r` (exponent `-1-1/θ < -1`), uniformly in `x ≤ X`. The chosen bound does not use `hθ` or
+the upper bound `x ≤ X`; those assumptions delimit respectively the stable-law interpretation
+and the compact-domain interface. -/
 theorem qKernel_le_of_ge {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {r : ℝ} (hr : 0 < r) (X : ℝ) :
     ∃ C : ℝ, ∀ s, r ≤ s → ∀ x, 0 ≤ x → x ≤ X →
       qKernel θ s x ≤ C * x * s ^ (-1 - 1 / θ) := by
@@ -403,5 +415,162 @@ theorem gammaA_nonneg {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {a x : ℝ} (ha : a
   exact div_nonneg
     (mul_nonneg (by linarith [hθ.1]) (qKernel_nonneg hθ (sub_pos.2 ha) hx.le))
     (sizeTailKernel_pos hθ (sub_pos.2 ha) hx).le
+
+private theorem qKernel_mul_time {θ a s x : ℝ} (ha : 0 < a) (hs : 0 < s) :
+    qKernel θ (a * s) x = a⁻¹ * qKernel θ s (x * a ^ (-(1 / θ))) := by
+  simp only [qKernel, stableDensityAt, Real.mul_rpow ha.le hs.le, neg_mul,
+    div_eq_mul_inv, mul_inv_rev]
+  ring_nf
+
+private theorem qKernel_unit (θ x : ℝ) :
+    qKernel θ 1 x = x * Scalar.stableDensity θ (-x) := by
+  simp [qKernel, stableDensityAt]
+
+/-- The local-limit kernel has the expected scaling in its first argument. -/
+theorem qKernel_scaling {θ : ℝ} {a : ℝ} (ha : 0 < a) (x : ℝ) :
+    qKernel θ a x = a⁻¹ * qKernel θ 1 (x * a ^ (-(1 / θ))) := by
+  simpa using qKernel_mul_time (θ := θ) (s := 1) (x := x) ha zero_lt_one
+
+/-- At unit scale, the local-limit kernel is Lipschitz on every bounded nonnegative interval. -/
+theorem qKernel_one_lipschitzOn {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (A : ℝ) :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ x y : ℝ, 0 ≤ x → x ≤ A → 0 ≤ y → y ≤ A →
+      |qKernel θ 1 x - qKernel θ 1 y| ≤ L * |x - y| := by
+  obtain ⟨M, hM, hbound⟩ := Scalar.exists_stableDensity_le (α := θ)
+  obtain ⟨K, hLip⟩ : ∃ K : ℝ≥0, LipschitzWith K (Scalar.stableDensity θ) :=
+    ⟨_, Scalar.lipschitzWith_stableDensity hθ⟩
+  refine ⟨max A 0 * K + M, by positivity, ?_⟩
+  intro x y hx hxA hy hyA
+  have hd : |Scalar.stableDensity θ (-x) - Scalar.stableDensity θ (-y)| ≤
+      (K : ℝ) * |x - y| := by
+    simpa only [Real.dist_eq, neg_sub_neg, abs_sub_comm y x] using hLip.dist_le_mul (-x) (-y)
+  rw [qKernel_unit, qKernel_unit]
+  calc
+    |x * Scalar.stableDensity θ (-x) - y * Scalar.stableDensity θ (-y)| =
+        |x * (Scalar.stableDensity θ (-x) - Scalar.stableDensity θ (-y)) +
+          (x - y) * Scalar.stableDensity θ (-y)| := by congr 1; ring
+    _ ≤ |x * (Scalar.stableDensity θ (-x) - Scalar.stableDensity θ (-y))| +
+          |(x - y) * Scalar.stableDensity θ (-y)| := abs_add_le _ _
+    _ ≤ x * ((K : ℝ) * |x - y|) + |x - y| * M := by
+      rw [abs_mul, abs_mul, abs_of_nonneg hx]
+      exact add_le_add (mul_le_mul_of_nonneg_left hd hx)
+        (mul_le_mul_of_nonneg_left (hbound _) (abs_nonneg _))
+    _ ≤ max A 0 * ((K : ℝ) * |x - y|) + |x - y| * M := by
+      gcongr
+      exact hxA.trans (le_max_left _ _)
+    _ = (max A 0 * K + M) * |x - y| := by ring
+
+/-- The size-tail kernel has stable scaling in its first argument. The index bounds delimit the
+stable-law interpretation and `hx` delimits nonnegative passage levels; this scaling computation
+does not use `hθ` or `hx`. -/
+theorem sizeTailKernel_scaling {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {a : ℝ}
+    (ha : 0 < a) {x : ℝ} (hx : 0 ≤ x) :
+    sizeTailKernel θ a x = sizeTailKernel θ 1 (x * a ^ (-(1 / θ))) := by
+  have _ := hθ
+  have _ := hx
+  have ht := integral_comp_mul_left_Ioi' (qKernel θ · x) 1 ha
+  simp only [mul_one, smul_eq_mul] at ht
+  unfold sizeTailKernel
+  rw [← ht]
+  have heq : (∫ s in Set.Ioi (1 : ℝ), qKernel θ (a * s) x) =
+      a⁻¹ * ∫ s in Set.Ioi (1 : ℝ), qKernel θ s (x * a ^ (-(1 / θ))) := by
+    rw [← integral_const_mul]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro s hs
+    exact qKernel_mul_time ha (lt_trans zero_lt_one hs)
+  rw [heq, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
+
+/-- A power-expanded form of the Kendall density at positive time. -/
+theorem qKernel_power {θ s x : ℝ} (hs : 0 < s) :
+    qKernel θ s x = x * s ^ (-1 - 1 / θ) *
+      Scalar.stableDensity θ (-(x * s ^ (-(1 / θ)))) := by
+  rw [show -1 - 1 / θ = -1 + -(1 / θ) by ring, Real.rpow_add hs]
+  simp only [qKernel, stableDensityAt, neg_mul, Real.rpow_neg_one, div_eq_mul_inv]
+  ring_nf
+
+/-- The unit-scale tail of the Kendall density is integrable at every level. -/
+theorem qKernel_integrable {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (x : ℝ) :
+    IntegrableOn (qKernel θ · x) (Set.Ioi (1 : ℝ)) := by
+  obtain ⟨M, hM, hbound⟩ := Scalar.exists_stableDensity_le (α := θ)
+  have hρ : 0 < 1 / θ := by have := hθ.1; positivity
+  have hc : ContinuousOn (qKernel θ · x) (Set.Ioi (1 : ℝ)) := by
+    apply ContinuousOn.congr
+      (((continuousOn_const.mul (continuousOn_id.rpow_const (fun s hs =>
+        Or.inl (ne_of_gt (lt_trans zero_lt_one hs))))).mul
+        ((Scalar.continuous_stableDensity hθ).comp_continuousOn
+          ((continuousOn_const.mul (continuousOn_id.rpow_const (fun s hs =>
+            Or.inl (ne_of_gt (lt_trans zero_lt_one hs))))).neg))))
+    intro s hs
+    exact qKernel_power (lt_trans zero_lt_one hs)
+  refine ((integrableOn_Ioi_rpow_of_lt (by linarith : -1 - 1 / θ < -1)
+    zero_lt_one).const_mul (|x| * M)).mono' (hc.aestronglyMeasurable measurableSet_Ioi) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+  rw [qKernel_power (lt_trans zero_lt_one hs), Real.norm_eq_abs, abs_mul, abs_mul,
+    abs_of_pos (Real.rpow_pos_of_pos (lt_trans zero_lt_one hs) _)]
+  calc |x| * s ^ (-1 - 1 / θ) * |Scalar.stableDensity θ (-(x * s ^ (-(1 / θ))))| ≤
+      |x| * s ^ (-1 - 1 / θ) * M :=
+      mul_le_mul_of_nonneg_left (hbound _)
+        (mul_nonneg (abs_nonneg x)
+          (Real.rpow_nonneg (lt_trans zero_lt_one hs).le _))
+    _ = |x| * M * s ^ (-1 - 1 / θ) := by ring
+
+/-- At unit scale, the size-tail kernel is `θ` times the integral from `0` to `x` of the
+reflected stable density. The hypothesis `hx` delimits nonnegative passage levels; this integral
+computation does not use it. -/
+theorem sizeTailKernel_eq_integral {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) {x : ℝ} (hx : 0 ≤ x) :
+    sizeTailKernel θ 1 x = θ * ∫ u in (0 : ℝ)..x, Scalar.stableDensity θ (-u) := by
+  have _ := hx
+  let f : ℝ → ℝ := fun u => Scalar.stableDensity θ (-u)
+  let F : ℝ → ℝ := fun s => θ * ∫ u in (0 : ℝ)..(x * s ^ (-(1 / θ))), f u
+  have hf : Continuous f := (Scalar.continuous_stableDensity hθ).comp continuous_neg
+  have hF (s : ℝ) (hs : 1 ≤ s) : HasDerivAt F (-qKernel θ s x) s := by
+    have hs0 : 0 < s := lt_of_lt_of_le zero_lt_one hs
+    have hp := (Real.hasDerivAt_rpow_const (p := -(1 / θ)) (Or.inl hs0.ne')).const_mul x
+    have hprim := intervalIntegral.integral_hasDerivAt_right
+      (hf.intervalIntegrable 0 (x * s ^ (-(1 / θ))))
+      hf.aestronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
+    have hd := (hprim.comp s hp).const_mul θ
+    change HasDerivAt F _ s at hd
+    convert hd using 1
+    rw [qKernel_power hs0]
+    dsimp [f]
+    have hθ0 : θ ≠ 0 := by linarith [hθ.1]
+    rw [show -(1 / θ) - 1 = -1 - 1 / θ by ring]
+    field_simp
+  have hprim0 : ContinuousAt (fun v : ℝ => ∫ u in (0 : ℝ)..v, f u) 0 :=
+    (intervalIntegral.differentiable_integral_of_continuous hf 0).continuousAt
+  have hp0 : Tendsto (fun s : ℝ => x * s ^ (-(1 / θ))) atTop (𝓝 0) := by
+    simpa using (tendsto_const_nhds.mul (tendsto_rpow_neg_atTop
+      (by have := hθ.1; positivity : 0 < 1 / θ)))
+  have hlim : Tendsto F atTop (𝓝 0) := by
+    have ht := (hprim0.tendsto.comp hp0).const_mul θ
+    simpa [F] using ht
+  have ht := integral_Ioi_of_hasDerivAt_of_tendsto' hF (qKernel_integrable hθ x).neg hlim
+  change (∫ s in Set.Ioi (1 : ℝ), qKernel θ s x) = θ * ∫ u in (0 : ℝ)..x, f u
+  simpa only [F, Real.one_rpow, mul_one, integral_neg, zero_sub, neg_inj] using ht
+
+/-- At unit scale, the size-tail kernel is globally Lipschitz on the nonnegative line. The
+nonnegative hypotheses delimit passage levels. The proof only forwards them to
+`sizeTailKernel_eq_integral`; the chosen bound is independent of the signs of `x` and `y`, and no
+Lipschitz claim on all of `ℝ` is part of this interface. -/
+theorem sizeTailKernel_lipschitz {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) :
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ x y : ℝ, 0 ≤ x → 0 ≤ y →
+      |sizeTailKernel θ 1 x - sizeTailKernel θ 1 y| ≤ L * |x - y| := by
+  obtain ⟨M, hM, hbound⟩ := Scalar.exists_stableDensity_le (α := θ)
+  have hf : Continuous (fun u => Scalar.stableDensity θ (-u)) :=
+    (Scalar.continuous_stableDensity hθ).comp continuous_neg
+  refine ⟨θ * M, mul_nonneg (by linarith [hθ.1]) hM, ?_⟩
+  intro x y hx hy
+  rw [sizeTailKernel_eq_integral hθ hx, sizeTailKernel_eq_integral hθ hy,
+    ← mul_sub, abs_mul, abs_of_pos (by linarith [hθ.1] : 0 < θ),
+    intervalIntegral.integral_interval_sub_left
+      (hf.intervalIntegrable _ _) (hf.intervalIntegrable _ _)]
+  have hb : |∫ u in y..x, Scalar.stableDensity θ (-u)| ≤ M * |x - y| := by
+    simpa only [Real.norm_eq_abs] using
+      (intervalIntegral.norm_integral_le_of_norm_le_const
+        (a := y) (b := x) (C := M) (f := fun u => Scalar.stableDensity θ (-u))
+        (fun u _ => by simpa only [Real.norm_eq_abs] using hbound (-u)))
+  calc θ * |∫ u in y..x, Scalar.stableDensity θ (-u)| ≤ θ * (M * |x - y|) :=
+      mul_le_mul_of_nonneg_left hb (by linarith [hθ.1])
+    _ = θ * M * |x - y| := by ring
 
 end BGW.StableTrees

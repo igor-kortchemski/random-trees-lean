@@ -181,4 +181,56 @@ theorem cond_sizeEvent_singleton (μ : Measure ℕ) [IsProbabilityMeasure μ] (n
   · rw [ite_eq_right ht, Set.inter_singleton_eq_empty.mpr
       fun h => ht ((toLocallyFinite_mem_sizeEvent_iff t n).mp h), measure_empty, mul_zero]
 
+/-- The conditioned mass of a finite-tree image is the sum of its atoms over the
+trees of size `n` that belong to the event. -/
+theorem cond_sizeEvent_image_eq_tsum
+    (μ : Measure ℕ) [IsProbabilityMeasure μ] {n : ℕ} (A : Set PlaneTree) :
+    (bienaymeLaw μ)[|sizeEvent n] (PlaneTree.toLocallyFinite '' A) =
+      ∑' t : {t : PlaneTree // t.size = n},
+        (bienaymeLaw μ)[|sizeEvent n] {t.1.toLocallyFinite} *
+          Set.indicator A 1 t.1 := by
+  have hB : MeasurableSet (PlaneTree.toLocallyFinite '' A) :=
+    ((Set.to_countable A).image _).measurableSet
+  have hmeas : MeasurableSet (sizeEvent n ∩ PlaneTree.toLocallyFinite '' A) :=
+    (measurableSet_sizeEvent n).inter hB
+  have hsub : sizeEvent n ∩ PlaneTree.toLocallyFinite '' A ⊆
+      {T | FiniteVertices T} := fun _ h => h.1.1
+  have hrestrict : bienaymeLaw μ (sizeEvent n ∩ PlaneTree.toLocallyFinite '' A) =
+      (bienaymeLaw μ).restrict {T | FiniteVertices T}
+        (sizeEvent n ∩ PlaneTree.toLocallyFinite '' A) := by
+    rw [Measure.restrict_apply hmeas, Set.inter_eq_left.mpr hsub]
+  refine Eq.trans ?_ (tsum_subtype {t : PlaneTree | t.size = n}
+    (fun t => (bienaymeLaw μ)[|sizeEvent n] {t.toLocallyFinite} *
+      Set.indicator A 1 t)).symm
+  rw [cond_apply (measurableSet_sizeEvent n), hrestrict,
+    bienaymeLaw_restrict_finiteVertices, Measure.sum_apply _ hmeas, ← ENNReal.tsum_mul_left]
+  refine tsum_congr fun t => ?_
+  rw [Measure.smul_apply, Measure.dirac_apply' _ hmeas, smul_eq_mul]
+  by_cases ht : t.size = n
+  · have htn : t ∈ {t : PlaneTree | t.size = n} := ht
+    by_cases hA : t ∈ A
+    · have hmem : t.toLocallyFinite ∈ sizeEvent n ∩ PlaneTree.toLocallyFinite '' A :=
+        ⟨(toLocallyFinite_mem_sizeEvent_iff t n).mpr ht, ⟨t, hA, rfl⟩⟩
+      rw [Set.indicator_of_mem hmem, Set.indicator_of_mem htn,
+        Set.indicator_of_mem hA, cond_sizeEvent_singleton, ite_eq_left ht,
+        ENNReal.div_eq_inv_mul]
+      simp only [Pi.one_apply, mul_one]
+    · have hnB : t.toLocallyFinite ∉ PlaneTree.toLocallyFinite '' A := by
+        rintro ⟨s, hs, hst⟩
+        apply hA
+        have h : s = t := PlaneTree.toLocallyFinite_injective hst
+        exact h ▸ hs
+      have hnmem : t.toLocallyFinite ∉ sizeEvent n ∩ PlaneTree.toLocallyFinite '' A :=
+        fun h => hnB h.2
+      rw [Set.indicator_of_notMem hnmem, Set.indicator_of_mem htn,
+        Set.indicator_of_notMem hA]
+      simp only [mul_zero]
+  · have hns : t.toLocallyFinite ∉ sizeEvent n := fun h =>
+      ht ((toLocallyFinite_mem_sizeEvent_iff t n).mp h)
+    have hnmem : t.toLocallyFinite ∉ sizeEvent n ∩ PlaneTree.toLocallyFinite '' A :=
+      fun h => hns h.1
+    rw [Set.indicator_of_notMem hnmem,
+      Set.indicator_of_notMem (s := {t : PlaneTree | t.size = n}) ht]
+    simp only [mul_zero]
+
 end BGW.LocallyFinite

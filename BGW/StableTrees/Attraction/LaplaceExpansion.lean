@@ -5,7 +5,7 @@ Authors: Igor Kortchemski
 -/
 module
 
-public import BGW.StableTrees.Attraction.KaramataTransforms
+public import BGW.Analysis.RegularVariation.KaramataTransforms
 public import BGW.StableTrees.Attraction.MonotoneDensity
 public import BGW.StableTrees.Attraction.QuantileInversion
 public import BGW.StableTrees.Attraction.Defs
@@ -19,9 +19,9 @@ is `-Gamma (1 - θ)`, which is positive for `1 < θ < 2`.
 The proof applies Laplace--Karamata to the square-weighted absolute-step law,
 then integrates its transform twice using Taylor's formula and a dyadic power
 majorant. The negative atom and deterministic centering give negligible
-quadratic corrections. The final theorem supplies the one-step limit for D2.
-Ported from `BGWLeaves/StableAnalysis/LaplaceExpansion.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+quadratic corrections. The final theorem supplies the one-step limit for canonical attraction.
+Adapted from `BGWLeaves/StableAnalysis/LaplaceExpansion.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -30,6 +30,11 @@ open Filter MeasureTheory Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.LaplaceExpansion
+open BGW.Analysis.AsymptoticInverse
+open BGW.Analysis.RegularVariation
+open BGW.Analysis.RegularVariation.KaramataTransforms
+open BGW.Analysis.RegularVariation.MonotoneDensity
+open BGW.Probability.RandomWalk
 
 open MonotoneDensity QuantileInversion
 
@@ -37,7 +42,7 @@ open MonotoneDensity QuantileInversion
 noncomputable def centeredLaplace (ν : Measure ℤ) (s : ℝ) : ℝ :=
   ∫ z, Real.exp (-s * ((z : ℝ) - mean ν)) ∂ν
 
-/-- The corrected tail norming, before selecting the variance branch of `norming`. -/
+/-- The tail norming, before selecting the variance branch of `norming`. -/
 noncomputable def tailNorming (ν : Measure ℤ) (θ : ℝ) (n : ℕ) : ℝ :=
   (-Real.Gamma (1 - θ)) ^ (1 / θ) * tailQuantile ν n
 
@@ -100,7 +105,7 @@ theorem centeredLaplace_sub_one_eq_integral {ν : Measure ℤ} [IsProbabilityMea
 /-- Convert the ratio-only convention to the positive-function convention. -/
 theorem regularlyVarying_of_nonneg {T : ℝ → ℝ} {ρ : ℝ}
     (hnn : ∀ x, 0 ≤ T x) (hT : IsRegVaryAtTop T ρ) :
-    KaramataTransforms.RegularlyVarying T ρ := by
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying T ρ := by
   refine ⟨?_, hT⟩
   have h := (hT 1 one_pos).eventually
     (isOpen_ne.mem_nhds (show (1 : ℝ) ^ ρ ≠ 0 by simp))
@@ -113,7 +118,7 @@ theorem regularlyVarying_of_nonneg {T : ℝ → ℝ} {ρ : ℝ}
 /-- The slowly varying factor extracted from a regularly varying nonnegative function. -/
 theorem slowlyVarying_factor {T : ℝ → ℝ} {θ : ℝ}
     (hnn : ∀ x, 0 ≤ T x) (hT : IsRegVaryAtTop T (-θ)) :
-    BGW.StableTrees.SlowlyVarying (fun x : ℝ => x ^ θ * T x) := by
+    BGW.Analysis.RegularVariation.SlowlyVarying (fun x : ℝ => x ^ θ * T x) := by
   intro c hc
   have h := (hT c hc).const_mul (c ^ θ)
   have hcθ : c ^ θ * c ^ (-θ) = 1 := by rw [← Real.rpow_add hc]; simp
@@ -130,7 +135,7 @@ theorem rpow_mul_tail_tendsto_atTop {T : ℝ → ℝ} {θ p : ℝ}
     (hnn : ∀ x, 0 ≤ T x) (hmeas : Measurable T)
     (hT : IsRegVaryAtTop T (-θ)) (hp : θ < p) :
     Tendsto (fun x : ℝ => x ^ p * T x) atTop atTop := by
-  have h := SlowVariation.slow_rpow_mul_tendsto_atTop
+  have h := BGW.Analysis.RegularVariation.SlowVariation.slow_rpow_mul_tendsto_atTop
     ((measurable_id.pow_const θ).mul hmeas)
     (fun x hx => mul_nonneg (Real.rpow_nonneg hx.le _) (hnn x))
     (slowlyVarying_factor hnn hT) (sub_pos.2 hp)
@@ -217,8 +222,8 @@ instance secondMomentMeasure_locallyFinite (ν : Measure ℤ) [IsProbabilityMeas
   IsLocallyFiniteMeasure.withDensity_ofReal (by fun_prop)
 
 theorem secondMomentMeasure_cumulative (ν : Measure ℤ) (x : ℝ) :
-    KaramataTransforms.cumulative (secondMomentMeasure ν) x = truncSecondMoment ν x := by
-  rw [KaramataTransforms.cumulative, secondMomentMeasure,
+    BGW.Analysis.RegularVariation.KaramataTransforms.cumulative (secondMomentMeasure ν) x = truncSecondMoment ν x := by
+  rw [BGW.Analysis.RegularVariation.KaramataTransforms.cumulative, secondMomentMeasure,
     withDensity_real_apply _ measurableSet_Icc,
     ← integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun y : ℝ => sq_nonneg y)
       (by fun_prop), setIntegral_map measurableSet_Icc (by fun_prop) (by fun_prop)]
@@ -234,10 +239,10 @@ positive-function convention required by Laplace--Karamata. -/
 theorem truncatedMoment_regularlyVarying {ν : Measure ℤ} [IsProbabilityMeasure ν]
     (hstep : ν {z : ℤ | z < -1} = 0) {θ : ℝ} (hθ1 : 1 < θ) (hθ2 : θ < 2)
     (hT : IsRegVaryAtTop (fun x : ℝ => ν.real {z : ℤ | x < (z : ℝ)}) (-θ)) :
-    KaramataTransforms.RegularlyVarying (truncSecondMoment ν) (2 - θ) := by
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying (truncSecondMoment ν) (2 - θ) := by
   let T : ℝ → ℝ := fun x => ν.real {z : ℤ | x < (z : ℝ)}
   have hTp := (regularlyVarying_of_nonneg (fun _ => measureReal_nonneg) hT).1
-  have hbase : KaramataTransforms.RegularlyVarying (fun x : ℝ => x ^ 2 * T x) (2 - θ) := by
+  have hbase : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying (fun x : ℝ => x ^ 2 * T x) (2 - θ) := by
     refine ⟨?_, fun c hc => ?_⟩
     · filter_upwards [eventually_gt_atTop (0 : ℝ), hTp] with x hx ht
       exact mul_pos (sq_pos_of_pos hx) ht
@@ -284,9 +289,9 @@ theorem secondMomentMeasure_laplace_integrable (ν : Measure ℤ) [IsProbability
 /-- The transform of the square-weighted law is the exponentially damped second
 moment of the absolute step. -/
 theorem secondMomentMeasure_laplace (ν : Measure ℤ) (s : ℝ) :
-    KaramataTransforms.laplace (secondMomentMeasure ν) s =
+    BGW.Analysis.RegularVariation.KaramataTransforms.laplace (secondMomentMeasure ν) s =
       ∫ z, (z : ℝ) ^ 2 * Real.exp (-s * |(z : ℝ)|) ∂ν := by
-  rw [KaramataTransforms.laplace, secondMomentMeasure,
+  rw [BGW.Analysis.RegularVariation.KaramataTransforms.laplace, secondMomentMeasure,
     setIntegral_withDensity_eq_setIntegral_toReal_smul (by fun_prop) (by simp)
       _ measurableSet_Ici]
   simp only [ENNReal.toReal_ofReal (sq_nonneg _), smul_eq_mul]
@@ -307,13 +312,13 @@ theorem dampedSecondMoment_div_tail_tendsto (ν : Measure ℤ) [IsProbabilityMea
       (∫ z, (z : ℝ) ^ 2 * Real.exp (-(1 / x) * |(z : ℝ)|) ∂ν) /
         (x ^ 2 * ν.real {z : ℤ | x < (z : ℝ)})) atTop
       (𝓝 (θ * Real.Gamma (2 - θ))) := by
-  have hU : KaramataTransforms.RegularlyVarying
-      (KaramataTransforms.cumulative (secondMomentMeasure ν)) (2 - θ) := by
-    have heq : KaramataTransforms.cumulative (secondMomentMeasure ν) =
+  have hU : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying
+      (BGW.Analysis.RegularVariation.KaramataTransforms.cumulative (secondMomentMeasure ν)) (2 - θ) := by
+    have heq : BGW.Analysis.RegularVariation.KaramataTransforms.cumulative (secondMomentMeasure ν) =
         truncSecondMoment ν := funext (secondMomentMeasure_cumulative ν)
     rw [heq]
     exact truncatedMoment_regularlyVarying hstep hθ1 hθ2 hT
-  have h := KaramataTransforms.laplace_abelian_ratio (secondMomentMeasure ν)
+  have h := BGW.Analysis.RegularVariation.KaramataTransforms.laplace_abelian_ratio (secondMomentMeasure ν)
     (by linarith : 0 ≤ 2 - θ) (by linarith : 2 - θ < 1)
     (fun _ hs => secondMomentMeasure_laplace_integrable ν hs) hU
   simp only [secondMomentMeasure_cumulative, secondMomentMeasure_laplace] at h
@@ -374,7 +379,7 @@ private theorem monotone_dyadic_upper {G : ℝ → ℝ} (hmono : Monotone G)
 The index restriction below one supplies an integrable power majorant at zero. -/
 theorem reciprocal_integral_ratio_tendsto {G : ℝ → ℝ} {ρ : ℝ}
     (hnn : ∀ x, 0 ≤ G x) (hmono : Monotone G)
-    (hG : KaramataTransforms.RegularlyVarying G ρ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
+    (hG : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying G ρ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     Tendsto (fun x : ℝ => ∫ t in Ioo (0 : ℝ) 1,
       (1 - t) * (G (x / t) / G x)) atTop
       (𝓝 (∫ t in Ioo (0 : ℝ) 1, (1 - t) * t ^ (-ρ))) := by
@@ -450,7 +455,7 @@ private theorem power_kernel_integral {ρ : ℝ} (hρ : ρ < 1) :
 /-- The explicit constant in the twice-integrated reciprocal rescaling. -/
 theorem reciprocal_integral_ratio_limit {G : ℝ → ℝ} {ρ : ℝ}
     (hnn : ∀ x, 0 ≤ G x) (hmono : Monotone G)
-    (hG : KaramataTransforms.RegularlyVarying G ρ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
+    (hG : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying G ρ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
     Tendsto (fun x : ℝ => ∫ t in Ioo (0 : ℝ) 1,
       (1 - t) * (G (x / t) / G x)) atTop
       (𝓝 (1 / ((1 - ρ) * (2 - ρ)))) := by
@@ -482,7 +487,7 @@ theorem absolute_remainder_eq_integrated_laplace {ν : Measure ℤ} [IsProbabili
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν) {s : ℝ} (hs : 0 < s) :
     (∫ z, (Real.exp (-s * |(z : ℝ)|) - 1 + s * |(z : ℝ)|) ∂ν) / s ^ 2 =
       ∫ t in Ioo (0 : ℝ) 1,
-        (1 - t) * KaramataTransforms.laplace (secondMomentMeasure ν) (s * t) := by
+        (1 - t) * BGW.Analysis.RegularVariation.KaramataTransforms.laplace (secondMomentMeasure ν) (s * t) := by
   let μ : Measure ℝ := volume.restrict (Ioo 0 1)
   let k : ℤ × ℝ → ℝ := fun p =>
     (1 - p.2) * (|(p.1 : ℝ)| ^ 2 * Real.exp (-s * p.2 * |(p.1 : ℝ)|))
@@ -528,12 +533,12 @@ theorem absolute_remainder_eq_integrated_laplace {ν : Measure ℤ} [IsProbabili
 theorem integrated_laplace_ratio_limit (M : Measure ℝ) [IsLocallyFiniteMeasure M]
     {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     (hfinite : ∀ s : ℝ, 0 < s → IntegrableOn (fun y => Real.exp (-s * y)) (Ici 0) M)
-    (hU : KaramataTransforms.RegularlyVarying (KaramataTransforms.cumulative M) ρ) :
+    (hU : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying (BGW.Analysis.RegularVariation.KaramataTransforms.cumulative M) ρ) :
     Tendsto (fun x : ℝ => ∫ t in Ioo (0 : ℝ) 1,
-      (1 - t) * (KaramataTransforms.laplace M (t / x) /
-        KaramataTransforms.laplace M (1 / x))) atTop
+      (1 - t) * (BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (t / x) /
+        BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / x))) atTop
       (𝓝 (1 / ((1 - ρ) * (2 - ρ)))) := by
-  let G : ℝ → ℝ := fun x => KaramataTransforms.laplace M (1 / max x 1)
+  let G : ℝ → ℝ := fun x => BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / max x 1)
   have hmax : ∀ x : ℝ, 0 < max x 1 := fun x => lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   have hnn : ∀ x, 0 ≤ G x := fun x => integral_nonneg (fun _ => Real.exp_nonneg _)
   have hmono : Monotone G := by
@@ -545,8 +550,8 @@ theorem integrated_laplace_ratio_limit (M : Measure ℝ) [IsLocallyFiniteMeasure
     have hinv := one_div_le_one_div_of_le (hmax a) (max_le_max hab le_rfl)
     have hy0 : 0 ≤ y := hy
     nlinarith
-  have hratio := KaramataTransforms.laplace_abelian_ratio M hρ0 hρ1 hfinite hU
-  have hG : KaramataTransforms.RegularlyVarying G ρ := by
+  have hratio := BGW.Analysis.RegularVariation.KaramataTransforms.laplace_abelian_ratio M hρ0 hρ1 hfinite hU
+  have hG : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying G ρ := by
     apply hU.of_ratio (show 0 < Real.Gamma (1 + ρ) from
       Real.Gamma_pos_of_pos (by linarith))
     apply hratio.congr'
@@ -571,15 +576,15 @@ theorem absolute_remainder_div_tail_tendsto (ν : Measure ℤ) [IsProbabilityMea
       (∫ z, Real.exp (-(1 / x) * |(z : ℝ)|) - 1 + (1 / x) * |(z : ℝ)| ∂ν) /
         ν.real {z : ℤ | x < (z : ℝ)}) atTop (𝓝 (-Real.Gamma (1 - θ))) := by
   let M := secondMomentMeasure ν
-  have hU : KaramataTransforms.RegularlyVarying (KaramataTransforms.cumulative M) (2 - θ) := by
-    have heq : KaramataTransforms.cumulative M = truncSecondMoment ν :=
+  have hU : BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying (BGW.Analysis.RegularVariation.KaramataTransforms.cumulative M) (2 - θ) := by
+    have heq : BGW.Analysis.RegularVariation.KaramataTransforms.cumulative M = truncSecondMoment ν :=
       funext (secondMomentMeasure_cumulative ν)
     rw [heq]
     exact truncatedMoment_regularlyVarying hstep hθ1 hθ2 hT
   have hfinite := fun s hs => secondMomentMeasure_laplace_integrable ν (s := s) hs
   have hi := integrated_laplace_ratio_limit M (by linarith : 0 ≤ 2 - θ)
     (by linarith : 2 - θ < 1) hfinite hU
-  have hd : Tendsto (fun x : ℝ => KaramataTransforms.laplace M (1 / x) /
+  have hd : Tendsto (fun x : ℝ => BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / x) /
       (x ^ 2 * ν.real {z : ℤ | x < (z : ℝ)})) atTop
       (𝓝 (θ * Real.Gamma (2 - θ))) := by
     simpa only [M, secondMomentMeasure_laplace] using
@@ -593,14 +598,14 @@ theorem absolute_remainder_div_tail_tendsto (ν : Measure ℤ) [IsProbabilityMea
     rw [show 1 - (2 - θ) = θ - 1 by ring, show 2 - (2 - θ) = θ by ring]
     field_simp
   rw [hc] at hprod
-  have hF := (KaramataTransforms.laplace_abelian M (by linarith : 0 ≤ 2 - θ)
+  have hF := (BGW.Analysis.RegularVariation.KaramataTransforms.laplace_abelian M (by linarith : 0 ≤ 2 - θ)
     (by linarith : 2 - θ < 1) hfinite hU).1
   apply hprod.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ), hF] with x hx hFx
   have hI : (∫ t in Ioo (0 : ℝ) 1, (1 - t) *
-      (KaramataTransforms.laplace M (t / x) / KaramataTransforms.laplace M (1 / x))) =
-      (∫ t in Ioo (0 : ℝ) 1, (1 - t) * KaramataTransforms.laplace M (t / x)) /
-        KaramataTransforms.laplace M (1 / x) := by
+      (BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (t / x) / BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / x))) =
+      (∫ t in Ioo (0 : ℝ) 1, (1 - t) * BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (t / x)) /
+        BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / x) := by
     rw [← integral_div]
     apply integral_congr_ae
     exact Eventually.of_forall fun t => by dsimp only; ring
@@ -684,7 +689,7 @@ theorem uncentered_remainder_div_tail_tendsto (ν : Measure ℤ) [IsProbabilityM
   simp only [one_div, neg_div]
   ring
 
-/-- D1: the centered Laplace expansion, in reciprocal tail-ratio form. -/
+/-- The centered Laplace expansion, in reciprocal tail-ratio form. -/
 theorem centeredLaplace_tail_ratio (ν : Measure ℤ) [IsProbabilityMeasure ν]
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -695,7 +700,7 @@ theorem centeredLaplace_tail_ratio (ν : Measure ℤ) [IsProbabilityMeasure ν]
   centered_ratio_of_uncentered hθ2 hT
     (uncentered_remainder_div_tail_tendsto ν hstep hint hθ1 hθ2 hT)
 
-/-- D1 expressed at the positive side of zero. -/
+/-- The centered Laplace expansion at zero from the right. -/
 theorem centeredLaplace_expansion (ν : Measure ℤ) [IsProbabilityMeasure ν]
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -770,7 +775,7 @@ theorem tailNorming_tendsto_atTop (hθ1 : 1 < θ) (hθ2 : θ < 2)
   exact (tailQuantile_tendsto_atTop (by linarith) hT).const_mul_atTop
     (Real.rpow_pos_of_pos (negGamma_eq hθ1 hθ2).2.2 _)
 
-/-- The corrected Gamma constant cancels the limiting tail intensity. -/
+/-- The Gamma constant cancels the limiting tail intensity. -/
 theorem canonical_mul_tail_tendsto (hθ1 : 1 < θ) (hθ2 : θ < 2)
     (hT : IsRegVaryAtTop (fun x : ℝ => ν.real {z : ℤ | x < (z : ℝ)}) (-θ))
     {lam : ℝ} (hlam : 0 < lam) :
@@ -829,7 +834,7 @@ theorem canonical_limit_of_tail_ratio {F : ℝ → ℝ}
   have hG : Real.Gamma (1 - θ) ≠ 0 := neg_ne_zero.mp hC.ne'
   field_simp [ht, hG]
 
-/-- The one-step limit needed by D2, with the corrected canonical tail norming. -/
+/-- The one-step limit with the canonical tail norming. -/
 theorem canonical_centeredLaplace_limit
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -841,7 +846,7 @@ theorem canonical_centeredLaplace_limit
   canonical_limit_of_tail_ratio hθ1 hθ2 hT
     (centeredLaplace_tail_ratio ν hstep hint hθ1 hθ2 hT) hlam
 
-/-- The same D2 input using the public canonical norming from `Defs`. -/
+/-- The same one-step limit using the public canonical norming from `Defs`. -/
 theorem norming_centeredLaplace_limit
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)

@@ -7,6 +7,8 @@ module
 
 public import BGW.Tree
 
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Algebra.Order.Group.Nat
 import Mathlib.Data.List.Indexes
 import Mathlib.Data.List.Nodup
 
@@ -106,5 +108,19 @@ def generationSize (t : PlaneTree) (h : ℕ) : ℕ :=
   | node ts =>
     simp [generationSize, List.mapIdx_eq_ofFn, List.countP_flatten, List.map_ofFn,
       Function.comp_def]
+
+/-- Generation `h+1` of a node is the sum of generation `h` over its ordered children. -/
+theorem generationSize_node_succ (ts : List PlaneTree) (h : ℕ) :
+    (node ts).generationSize (h + 1) = (ts.map (fun t => t.generationSize h)).sum := by
+  simp [generationSize, List.mapIdx_eq_ofFn, List.countP_flatten, List.map_ofFn,
+    Function.comp_def]
+  exact congrArg List.sum (List.ofFn_getElem_eq_map ts (fun t => t.generationSize h))
+
+
+/-- Every generation has at most as many vertices as the whole tree. -/
+theorem generationSize_le_size (t : PlaneTree) (h : ℕ) :
+    t.generationSize h ≤ t.size := by
+  rw [PlaneTree.generationSize]
+  exact (List.countP_le_length).trans_eq (PlaneTree.length_vertices t)
 
 end BGW.PlaneTree

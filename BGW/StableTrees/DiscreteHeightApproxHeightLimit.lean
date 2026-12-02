@@ -20,7 +20,7 @@ The exact finite-path occupation map converges by continuous mapping, and its di
 from the discrete occupation vector is bounded by the final cell length. A joint vector
 error is covered by finitely many coordinate errors, and upper limits preserve the
 finite-sum bound. Choose positive bands tending to zero outside the exceptional countable set.
-The discrete two-limit estimate and the sealed continuum approximation identify
+The discrete two-limit estimate and the continuum approximation identify
 both sides of the fixed-band joint convergence.
 -/
 
@@ -201,8 +201,9 @@ private theorem continuumJoint_tendsto {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2)
         change δ ≤ dist (continuumJoint T (e u) t f) (heightLimitJoint θ T t f)
         exact le_of_lt hf)
 
-/-- **Joint walk/height finite-dimensional convergence** (the K09 deliverable, fixed times,
-no `H03`): `(forestWalkPath, (B_n/n) H_{⌊n t_i⌋}) ⇒ (X, height θ X (t_i))`. -/
+/-- **Joint walk/height finite-dimensional convergence** at fixed times:
+`(forestWalkPath, (B_n/n) H_{⌊n t_i⌋}) ⇒ (X, height θ X (t_i))`.
+The proof uses the fixed-time heights, not a continuous modification. -/
 theorem tendsto_walk_height_fdd {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) {T : ℝ≥0} (hT : 0 < T) {r : ℕ} (t : Fin r → ℝ≥0)
     (ht : ∀ i, t i ≤ T) :

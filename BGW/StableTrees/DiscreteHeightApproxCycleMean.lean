@@ -82,7 +82,7 @@ theorem clusterVisits_mean (μ : PMF ℕ) (hc : IsCritical μ) (hne : μ 1 ≠ 1
     (i : ℕ) :
     ∫ ω, (clusterVisits ω a i : ℝ)
       ∂((offspringSeqLaw μ : ProbabilityMeasure (ℕ → ℕ)) : Measure (ℕ → ℕ)) = (⌈a⌉₊ : ℝ) := by
-  -- The same identity holds for nonpositive bands; retain the frozen positivity premise.
+  -- The same identity holds for nonpositive bands.
   have _ha := ha
   have he := congrArg (fun ν : Measure ℕ => ∫ k : ℕ, (k : ℝ) ∂ν)
     (map_clusterVisits_eq_zero μ hc hne a i)

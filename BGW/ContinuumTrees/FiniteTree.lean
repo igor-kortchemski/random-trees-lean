@@ -6,6 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.Tree.Geometry
+public import BGW.Tree.VertexFinite
 public import BGW.MetricMeasure.RootedCompactMeasuredSpace
 public import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Data.Fintype.Card
@@ -19,7 +20,8 @@ to every vertex, including the root and all leaves. No measurable structure on
 the type of plane trees or on all addresses is introduced.
 
 This module only bundles the finite tree. Metric scaling and comparison with a
-continuously coded tree are separate constructions.
+continuously coded tree are separate constructions. The vertex finiteness declarations are
+provided by `BGW.Tree.VertexFinite`.
 -/
 
 @[expose] public section
@@ -29,32 +31,6 @@ open BGW.PlaneTree
 open scoped ENNReal
 
 namespace BGW.ContinuumTrees.FiniteTree
-
-/-- Enumerate the existing vertex subtype using the DFS address list. -/
-noncomputable instance vertexFintype (t : PlaneTree) : Fintype (Vertex t) :=
-  Fintype.ofFinset t.vertices.toFinset (fun u => by
-    change u ∈ t.vertices.toFinset ↔ t.IsVertex u
-    simpa only [List.mem_toFinset] using mem_vertices_iff t u)
-
-/-- Cardinality counts all vertex occurrences, including the root. -/
-@[simp] theorem card_vertex (t : PlaneTree) : Fintype.card (Vertex t) = t.size := by
-  let e : Vertex t ≃ t.vertices.toFinset :=
-    { toFun := fun u => ⟨u.val, by
-        simpa only [List.mem_toFinset] using (mem_vertices_iff t u.val).mpr u.property⟩
-      invFun := fun u => ⟨u.val, (mem_vertices_iff t u.val).mp (by
-        simpa only [List.mem_toFinset] using u.property)⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  calc
-    Fintype.card (Vertex t) = Fintype.card t.vertices.toFinset := Fintype.card_congr e
-    _ = t.vertices.toFinset.card := Fintype.card_coe _
-    _ = t.vertices.length := List.toFinset_card_of_nodup (nodup_vertices t)
-    _ = t.size := length_vertices t
-
-/-- The distinguished root address. -/
-def root (t : PlaneTree) : Vertex t := ⟨[], isVertex_nil t⟩
-
-instance vertexNonempty (t : PlaneTree) : Nonempty (Vertex t) := ⟨root t⟩
 
 /-- Use the Borel structure of the existing graph metric. -/
 noncomputable instance vertexMeasurableSpace (t : PlaneTree) : MeasurableSpace (Vertex t) :=

@@ -28,8 +28,8 @@ law `Q` with `E_Q exp(-λ x) = exp(λ ^ θ)`.
 
 `isStableAttracted_of_laplace_limit` specializes to the centered scaled integer walk, using the
 Laplace identity of `centeredScaledWalk`.
-Ported from `BGWLeaves/StableAnalysis/LaplaceContinuity.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/LaplaceContinuity.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -38,6 +38,7 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.LaplaceContinuity
+open BGW.Probability.RandomWalk
 
 open BGW.StableTrees.Attraction
 open BGW.StableTrees.Attraction.TransformConvergence

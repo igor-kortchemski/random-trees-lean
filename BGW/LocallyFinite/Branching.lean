@@ -6,6 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.LocallyFinite.Groups
+public import BGW.Tree.LocallyFinite
 public import BGW.LocallyFinite.Law
 import Lean.Elab.Tactic.Omega
 
@@ -43,6 +44,52 @@ theorem measurableSet_childrenEvent (k : ℕ) (E : Fin k → Set Tree)
     change MeasurableSet {T : Tree | ∀ i : Fin k, child T (i.val + 1) ∈ E i}
     rw [he]
     exact MeasurableSet.iInter fun i => (hE i).preimage (continuous_child (i.val + 1)).measurable
+
+/-- A successor-depth truncation fibre over a node is the rectangle of truncation fibres over
+its ordered children. -/
+theorem truncate_succ_eq_childrenEvent (k : ℕ) (ts : List PlaneTree) :
+    {T : LocallyFinite.Tree | truncate (k + 1) T = PlaneTree.node ts} =
+      childrenEvent ts.length (fun i => {T | truncate k T = ts.get i}) := by
+  ext T
+  constructor
+  · intro h
+    have hd : degree T = ts.length := by
+      have hh := congrArg PlaneTree.rootDegree h
+      simpa [truncate, PlaneTree.rootDegree] using hh
+    refine ⟨hd, fun i => ?_⟩
+    have hc := congrArg (fun u : PlaneTree => u.children[i.val]?) h
+    simpa [truncate, hd] using hc
+  · rintro ⟨hd, hc⟩
+    apply PlaneTree.ext
+    simp only [truncate, PlaneTree.children_node]
+    apply List.ext_getElem
+    · simp [hd]
+    · intro i hi hjlen
+      have hi' : i < ts.length := by simpa [hd] using hi
+      simpa [hd, hi'] using hc ⟨i, hi'⟩
+
+/-- Every finite-height truncation fibre is measurable, without a measurable-space structure on
+`PlaneTree`. -/
+protected theorem measurableSet_truncate_eq (n : ℕ) (t : PlaneTree) :
+    MeasurableSet {T : Tree | truncate n T = t} := by
+  induction n generalizing t with
+  | zero =>
+    cases t with
+    | node ts =>
+      cases ts with
+      | nil =>
+        have he : {T : Tree | truncate 0 T = PlaneTree.node []} = Set.univ := by
+          ext T
+          simp [truncate, PlaneTree.leaf]
+        rw [he]
+        exact MeasurableSet.univ
+      | cons s ss => simp [truncate, PlaneTree.ext_iff, PlaneTree.leaf]
+  | succ n ih =>
+    cases t with
+    | node ts =>
+      rw [truncate_succ_eq_childrenEvent]
+      exact measurableSet_childrenEvent ts.length _ (fun i => ih (ts.get i))
+
 
 /-- The branching characterization of a Bienaymé–Galton–Watson law with offspring law
 `offspringLaw`: the root has the offspring law and, conditionally on its count `k`, the children

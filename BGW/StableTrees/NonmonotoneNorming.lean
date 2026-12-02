@@ -14,13 +14,14 @@ import BGW.Probability.WeakConvergence
 import BGW.Skorokhod.MeasurableCylinders
 import BGW.Skorokhod.ScalingMultiplication
 import BGW.StableTrees.Attraction.Norming
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # C27--C29 for arbitrary admissible normings
 
 A real attracted norming is first converted to the integer attraction predicate. The canonical
 monotone norming and convergence of types provide a stable-domain norming whose ratio to the
-given one tends to one. Deterministic spatial scaling then transfers the sealed forest, tail,
+given one tends to one. Deterministic spatial scaling then transfers the forest, tail,
 and exact-size convergence theorems.
 -/
 
@@ -31,6 +32,7 @@ open scoped NNReal ENNReal Classical
 open BGW.Skorokhod
 
 namespace BGW.StableTrees
+open BGW.Probability.RandomWalk
 
 open BGW.Probability.RealWalk
 
@@ -48,7 +50,7 @@ private theorem isStableAttracted_of_isRealStableAttracted
     refine h.congr' ?_
     filter_upwards [] with n
     have hmap : (scaledSumLaw (realOffspringStepLaw μ) B n : Measure ℝ) =
-        (Attraction.intWalk (stepLaw μ) n).map (fun z : ℤ => (z : ℝ) / B n) := by
+        (BGW.Probability.RandomWalk.intWalk (stepLaw μ) n).map (fun z : ℤ => (z : ℝ) / B n) := by
       change Measure.map (fun x : ℝ => x / B n)
         (sumLaw (castLaw (stepLaw μ)) n : Measure ℝ) = _
       rw [sumLaw_castLaw, Measure.map_map (by fun_prop) (by fun_prop)]
@@ -62,9 +64,9 @@ private theorem exists_stableDomain_norming_ratio {μ : PMF ℕ} {θ : ℝ} {B :
     ∃ B' : ℕ → ℝ, StableDomain μ θ B' ∧
       Tendsto (fun n => B n / B' n) atTop (𝓝 1) := by
   have hatt := isStableAttracted_of_isRealStableAttracted hB
-  have hmean : Attraction.mean (stepLaw μ) = 0 := Attraction.mean_stepLaw hc
+  have hmean : BGW.Probability.RandomWalk.mean (stepLaw μ) = 0 := Attraction.mean_stepLaw hc
   have hattm : Attraction.IsStableAttracted (stepLaw μ) θ
-      (Attraction.mean (stepLaw μ)) B := by
+      (BGW.Probability.RandomWalk.mean (stepLaw μ)) B := by
     rwa [hmean]
   have hcanm := Attraction.Norming.locallimit_i (stepLaw μ)
     (Attraction.stepLaw_lt_neg_one μ) (Attraction.integrable_stepLaw hc) ⟨B, hattm⟩

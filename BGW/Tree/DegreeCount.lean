@@ -44,9 +44,6 @@ private theorem wordDegreeCount_map (ds : List ℕ) (k : ℕ) :
 
 namespace PlaneTree
 
-/-- Number of vertices whose outdegree is `k`, counting every DFS occurrence. -/
-def degreeCount (t : PlaneTree) (k : ℕ) : ℕ := t.degrees.count k
-
 @[simp] theorem wordDegreeCount_increments (t : PlaneTree) (k : ℕ) :
     wordDegreeCount t.increments k = t.degreeCount k :=
   wordDegreeCount_map _ _

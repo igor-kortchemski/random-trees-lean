@@ -13,8 +13,8 @@ public import BGW.StableTrees.Attraction.Defs
 # Gaussian branch (index `θ = 2`) of stable analysis
 
 The truncated second moment and Gaussian crossing sequence results cover the index-two branch.
-Ported from `BGWLeaves/StableAnalysis/GaussianBranch.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/GaussianBranch.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -23,6 +23,9 @@ open MeasureTheory ProbabilityTheory Filter Set intervalIntegral
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.GaussianBranch
+open BGW.Analysis.RegularVariation
+open BGW.Analysis.RegularVariation.MonotoneDensity
+open BGW.Analysis.AsymptoticInverse
 
 open BGW.StableTrees.Attraction BGW.StableTrees.Attraction.MonotoneDensity BGW.StableTrees
 
@@ -305,11 +308,11 @@ theorem truncSecondMoment_tendsto_atTop
 
 end Truncated
 
-/-! ## 3. (B3-a) Tail regularly varying of index `-2` -/
+/-! ## 3. Tail regularly varying of index `-2` -/
 
 section B3a
 
-/-- **(B3-a)** Let `ν` be a probability law on `ℤ` with `ν {z < -1} = 0` and infinite second
+/-- Let `ν` be a probability law on `ℤ` with `ν {z < -1} = 0` and infinite second
 moment.  If the right tail `T(x) = ν {z > x}` is regularly varying of index `-2`, then the truncated
 second moment `K = truncSecondMoment ν` is slowly varying (ratio form `K(c x)/K(x) → 1`) and
 unbounded.  (The proof does not use `T` beyond monotonicity and regular variation at the dyadic
@@ -368,7 +371,7 @@ theorem truncSecondMoment_slowlyVarying_of_regVary (ν : Measure ℤ) [IsProbabi
 end B3a
 
 
-/-! ## 4. (C3) The Gaussian crossing sequence -/
+/-! ## 4. The Gaussian crossing sequence -/
 
 section C3
 
@@ -395,7 +398,7 @@ theorem not_integrable_of_tendsto_atTop
 
 private theorem K_div_sq_tendsto (hK : SlowlyVarying (truncSecondMoment ν)) :
     Tendsto (fun x : ℝ => truncSecondMoment ν x / x ^ 2) atTop (𝓝 0) := by
-  have h := SlowVariation.slow_rpow_neg_mul_tendsto_zero (L := truncSecondMoment ν)
+  have h := BGW.Analysis.RegularVariation.SlowVariation.slow_rpow_neg_mul_tendsto_zero (L := truncSecondMoment ν)
     (truncSecondMoment_mono (ν := ν)).measurable (fun x _ => truncSecondMoment_nonneg' x) hK
     (ε := 2) two_pos
   refine h.congr' ?_
@@ -516,7 +519,7 @@ private theorem potter_real (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∃ X : ℝ, 1 ≤ X ∧ ∀ x : ℝ, X ≤ x → ∀ y : ℝ, 1 ≤ y →
       truncSecondMoment ν (y * x) ≤ C * y ^ ε * truncSecondMoment ν x := by
-  obtain ⟨C, hC1, N, hN⟩ := SlowVariation.slow_potter_nat (L := truncSecondMoment ν)
+  obtain ⟨C, hC1, N, hN⟩ := BGW.Analysis.RegularVariation.SlowVariation.slow_potter_nat (L := truncSecondMoment ν)
     (truncSecondMoment_mono (ν := ν)).measurable (fun x _ => truncSecondMoment_nonneg' x) hK hε
   obtain ⟨N', hN'⟩ := eventually_atTop.1
     ((hKinf.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0)
@@ -628,7 +631,7 @@ private theorem gauss_ratio (hK : SlowlyVarying (truncSecondMoment ν))
   have hq : Tendsto (fun n : ℕ => truncSecondMoment ν (gaussQuantile ν ⌊l * n⌋₊) /
       truncSecondMoment ν (gaussQuantile ν n)) atTop (𝓝 1) := by
     refine Metric.tendsto_nhds.2 fun ε hε => ?_
-    obtain ⟨X', hX'⟩ := SlowVariation.slow_uniform_convergence (L := truncSecondMoment ν)
+    obtain ⟨X', hX'⟩ := BGW.Analysis.RegularVariation.SlowVariation.slow_uniform_convergence (L := truncSecondMoment ν)
       (truncSecondMoment_mono (ν := ν)).measurable (fun x _ => truncSecondMoment_nonneg' x) hK
       hδ0 hδΔ hε
     filter_upwards [hbounds, hat.eventually_ge_atTop X', hae] with n hb hgn hn
@@ -659,7 +662,7 @@ private theorem gauss_ratio (hK : SlowlyVarying (truncSecondMoment ν))
   rw [← hsq', Real.sqrt_sq (div_nonneg hgm.le hgn.le)]
 
 
-/-- **(C3-a)** If `K = truncSecondMoment ν` is slowly varying and unbounded, then eventually
+/-- If `K = truncSecondMoment ν` is slowly varying and unbounded, then eventually
 `g_n = gaussQuantile ν n` is positive and the crossing is an equality:
 `g_n² = n K(g_n)` (`K` is right continuous, being constant on `[k, k+1)`). -/
 theorem gaussQuantile_sq_eventually (hK : SlowlyVarying (truncSecondMoment ν))
@@ -668,7 +671,7 @@ theorem gaussQuantile_sq_eventually (hK : SlowlyVarying (truncSecondMoment ν))
       gaussQuantile ν n ^ 2 = n * truncSecondMoment ν (gaussQuantile ν n) :=
   gauss_eventually hK hKinf
 
-/-- **(C3-b)** `g_n → ∞`, and hence `K(g_n) → ∞`. -/
+/-- `g_n → ∞`, and hence `K(g_n) → ∞`. -/
 theorem gaussQuantile_tendsto_atTop (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) :
     Tendsto (fun n : ℕ => gaussQuantile ν n) atTop atTop :=
@@ -680,7 +683,7 @@ theorem truncSecondMoment_gaussQuantile_tendsto_atTop
     Tendsto (fun n : ℕ => truncSecondMoment ν (gaussQuantile ν n)) atTop atTop :=
   hKinf.comp (gauss_tendsto_atTop' hK hKinf)
 
-/-- **(C3-c)** The Gaussian crossing sequence is regularly varying of index `1/2`:
+/-- The Gaussian crossing sequence is regularly varying of index `1/2`:
 `g_{⌊l n⌋} / g_n → l^{1/2}`. -/
 theorem gaussQuantile_floor_div (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) {l : ℝ} (hl : 0 < l) :
@@ -693,7 +696,7 @@ private theorem norming_eq_aux (hinf : ¬ Integrable (fun z : ℤ => (z : ℝ) ^
     norming ν 2 n = Real.sqrt (n * truncSecondMoment ν (gaussQuantile ν n) / 2) := by
   simp only [norming, hinf, ite_false, lt_irrefl]
 
-/-- **(C3-d)** Eventually `a_n = norming ν 2 n = g_n / √2` (since `g_n² = n K(g_n)`). -/
+/-- Eventually `a_n = norming ν 2 n = g_n / √2` (since `g_n² = n K(g_n)`). -/
 theorem norming_two_eventually_eq (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) :
     ∀ᶠ n : ℕ in atTop, norming ν 2 n = gaussQuantile ν n / Real.sqrt 2 := by
@@ -701,7 +704,7 @@ theorem norming_two_eventually_eq (hK : SlowlyVarying (truncSecondMoment ν))
   rw [norming_eq_aux (not_integrable_of_tendsto_atTop hKinf), ← hn.2,
     Real.sqrt_div (sq_nonneg _), Real.sqrt_sq hn.1.le]
 
-/-- **(C3-e)** The norming of the Gaussian branch is regularly varying of index `1/2`:
+/-- The norming of the Gaussian branch is regularly varying of index `1/2`:
 `a_{⌊l n⌋} / a_n → l^{1/2}`, for `a_n = norming ν 2 n = √(n K(g_n) / 2)`. -/
 theorem norming_two_floor_div (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) {l : ℝ} (hl : 0 < l) :

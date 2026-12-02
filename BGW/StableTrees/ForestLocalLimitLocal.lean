@@ -24,6 +24,7 @@ open MeasureTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees
+open BGW.Analysis.RegularVariation
 
 private theorem ratio_seq {ρ : ℝ} {a : ℕ → ℝ}
     (hrv : RegularlyVaryingSeq ρ a) (hmono : Monotone a)

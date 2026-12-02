@@ -22,8 +22,8 @@ supply the factor `1/2`; unboundedness makes the atom and centering corrections
 negligible. The one-step expansions then imply attraction through Laplace continuity.
 For finite positive variance, a general characteristic-function CLT supplies the
 Gaussian limit directly, without a lower support assumption.
-Ported from `BGWLeaves/StableAnalysis/CanonicalAttraction.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/CanonicalAttraction.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -32,6 +32,8 @@ open Filter MeasureTheory Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.CanonicalAttraction
+open BGW.Probability.RandomWalk
+open BGW.Analysis.RegularVariation
 
 open BGW.StableTrees
 open LaplaceExpansion GaussianBranch
@@ -42,20 +44,20 @@ omit [IsProbabilityMeasure ν] in
 private theorem moment_regularlyVarying_zero
     (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) :
-    KaramataTransforms.RegularlyVarying
-      (KaramataTransforms.cumulative (secondMomentMeasure ν)) 0 := by
-  have heq : KaramataTransforms.cumulative (secondMomentMeasure ν) =
+    BGW.Analysis.RegularVariation.KaramataTransforms.RegularlyVarying
+      (BGW.Analysis.RegularVariation.KaramataTransforms.cumulative (secondMomentMeasure ν)) 0 := by
+  have heq : BGW.Analysis.RegularVariation.KaramataTransforms.cumulative (secondMomentMeasure ν) =
       truncSecondMoment ν := funext (secondMomentMeasure_cumulative ν)
-  rw [heq, KaramataTransforms.regularlyVarying_zero_iff]
+  rw [heq, BGW.Analysis.RegularVariation.KaramataTransforms.regularlyVarying_zero_iff]
   exact ⟨hKinf.eventually_gt_atTop 0, hK⟩
 
 /-- At the Gaussian boundary the damped second moment is asymptotic to `K`. -/
 theorem gaussian_dampedSecondMoment_ratio
     (hK : SlowlyVarying (truncSecondMoment ν))
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) :
-    Tendsto (fun x : ℝ => KaramataTransforms.laplace (secondMomentMeasure ν) (1 / x) /
+    Tendsto (fun x : ℝ => BGW.Analysis.RegularVariation.KaramataTransforms.laplace (secondMomentMeasure ν) (1 / x) /
       truncSecondMoment ν x) atTop (𝓝 1) := by
-  have h := KaramataTransforms.laplace_abelian_ratio (secondMomentMeasure ν)
+  have h := BGW.Analysis.RegularVariation.KaramataTransforms.laplace_abelian_ratio (secondMomentMeasure ν)
     (by norm_num : (0 : ℝ) ≤ 0) (by norm_num : (0 : ℝ) < 1)
     (fun _ hs => secondMomentMeasure_laplace_integrable ν hs)
     (moment_regularlyVarying_zero hK hKinf)
@@ -76,15 +78,15 @@ theorem gaussian_absolute_remainder_ratio
     (by norm_num : (0 : ℝ) < 1) hfinite hU
   have hprod := hi.mul (gaussian_dampedSecondMoment_ratio hK hKinf)
   norm_num only [sub_zero, one_mul, mul_one] at hprod
-  have hF := (KaramataTransforms.laplace_abelian M (by norm_num : (0 : ℝ) ≤ 0)
+  have hF := (BGW.Analysis.RegularVariation.KaramataTransforms.laplace_abelian M (by norm_num : (0 : ℝ) ≤ 0)
     (by norm_num : (0 : ℝ) < 1) hfinite hU).1
   apply hprod.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ), hF, hKinf.eventually_gt_atTop 0]
     with x hx hFx hKx
   have hI : (∫ t in Ioo (0 : ℝ) 1, (1 - t) *
-      (KaramataTransforms.laplace M (t / x) / KaramataTransforms.laplace M (1 / x))) =
-      (∫ t in Ioo (0 : ℝ) 1, (1 - t) * KaramataTransforms.laplace M (t / x)) /
-        KaramataTransforms.laplace M (1 / x) := by
+      (BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (t / x) / BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / x))) =
+      (∫ t in Ioo (0 : ℝ) 1, (1 - t) * BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (t / x)) /
+        BGW.Analysis.RegularVariation.KaramataTransforms.laplace M (1 / x) := by
     rw [← integral_div]
     apply integral_congr_ae
     exact Eventually.of_forall fun t => by dsimp only; ring
@@ -138,7 +140,7 @@ theorem gaussian_uncentered_remainder_ratio
   simp only [one_div, neg_div]
   ring
 
-/-- Gaussian D1: the centered remainder is asymptotic to `K(x)/(2 x²)`. -/
+/-- Gaussian Laplace expansion: the centered remainder is asymptotic to `K(x)/(2 x²)`. -/
 theorem gaussian_centeredLaplace_ratio
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -166,7 +168,7 @@ theorem gaussian_centeredLaplace_ratio
   rw [neg_div] at hex
   nlinarith
 
-/-- Gaussian D1 in asymptotic-equivalence form at zero from the right. -/
+/-- The Gaussian Laplace expansion in asymptotic-equivalence form at zero from the right. -/
 theorem gaussian_centeredLaplace_isEquivalent
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -227,7 +229,7 @@ theorem gaussian_norming_moment_limit
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn0.ne'
   field_simp
 
-/-- Gaussian D1: the one-step limit on the canonical norming. -/
+/-- Gaussian Laplace expansion: the one-step limit on the canonical norming. -/
 theorem gaussian_norming_centeredLaplace_limit
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -273,12 +275,12 @@ theorem isStableAttracted_of_centered_one_step_limit
   congr 1
   ring
 
-/-- D2(i): regularly varying right tail, with index strictly between one and two. -/
+/-- Attraction from a regularly varying right tail, with index strictly between one and two. -/
 theorem isStableAttracted_of_regVary_tail
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
     {θ : ℝ} (hθ1 : 1 < θ) (hθ2 : θ < 2)
-    (hT : MonotoneDensity.IsRegVaryAtTop
+    (hT : BGW.Analysis.RegularVariation.IsRegVaryAtTop
       (fun x : ℝ => ν.real {z : ℤ | x < (z : ℝ)}) (-θ)) :
     IsStableAttracted ν θ (mean ν) (norming ν θ) := by
   have ha : Tendsto (norming ν θ) atTop atTop := by
@@ -288,7 +290,7 @@ theorem isStableAttracted_of_regVary_tail
     (ha.eventually_gt_atTop 0) fun _ hlam =>
       norming_centeredLaplace_limit hstep hint hθ1 hθ2 hT hlam
 
-/-- D2(ii): the infinite-variance Gaussian criterion. -/
+/-- Gaussian attraction in the infinite-variance case. -/
 theorem isStableAttracted_of_slowlyVarying_moment
     (hstep : ν {z : ℤ | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν)
@@ -299,7 +301,7 @@ theorem isStableAttracted_of_slowlyVarying_moment
     ((gaussian_norming_tendsto_atTop hK hKinf).eventually_gt_atTop 0) fun _ hlam =>
       gaussian_norming_centeredLaplace_limit hstep hint hK hKinf hlam
 
-/-- D2(iii) in the critical offspring-law setting already covered by BGW. -/
+/-- Finite-variance Gaussian attraction for critical offspring laws. -/
 theorem isStableAttracted_finiteVariance_stepLaw
     {μ : PMF ℕ} (hc : IsCritical μ) (hne : μ 1 ≠ 1)
     (hfin : MemLp (fun j : ℕ => (j : ℝ)) 2 μ.toMeasure) :
@@ -323,7 +325,7 @@ private theorem standardized_charFun (m σ u : ℝ) :
     push_cast
     ring
 
-/-- D2(iii) for a general integer law of finite, strictly positive variance.
+/-- Gaussian attraction for a general integer law of finite, strictly positive variance.
 No lower support bound is needed for this CLT proof. Positive variance excludes
 the degenerate case, whose canonical norming is identically zero. -/
 theorem isStableAttracted_of_finiteVariance

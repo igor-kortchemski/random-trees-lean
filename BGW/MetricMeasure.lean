@@ -15,9 +15,11 @@ public import BGW.MetricMeasure.RootedScalingContinuity
 public import BGW.MetricMeasure.MeasuredScaling
 public import BGW.MetricMeasure.RootedUnderlyingGH
 public import BGW.MetricMeasure.WeakPerturbation
+public import BGW.MetricMeasure.ScaledGHDist
 public import BGW.MetricMeasure.RootedGHPSeparability
 public import BGW.MetricMeasure.RootedGHPCompleteness
 public import BGW.MetricMeasure.SampledDistanceContinuity
+public import BGW.MetricMeasure.Decoration
 
 /-!
 # Compact metric probability spaces and the Gromov–Hausdorff–Prokhorov metric

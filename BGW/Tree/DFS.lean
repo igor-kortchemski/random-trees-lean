@@ -6,6 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.Tree.Vertices
+import Mathlib.Data.List.Count
 
 /-!
 # Depth-first degree sequences
@@ -30,6 +31,9 @@ def degrees : PlaneTree → List ℕ := fold fun ds => ds.length :: ds.flatten
     (node ts).degrees = ts.length :: (ts.map degrees).flatten := by
   simp only [degrees, fold_node, List.length_map]
 
+/-- Number of vertices whose outdegree is `k`, counting every DFS occurrence. -/
+def degreeCount (t : PlaneTree) (k : ℕ) : ℕ := t.degrees.count k
+
 @[simp] theorem length_degrees (t : PlaneTree) : t.degrees.length = t.size := by
   induction t with
   | node ts ih =>
@@ -53,6 +57,43 @@ theorem sum_degrees_add_one (t : PlaneTree) : t.degrees.sum + 1 = t.size := by
       1 + (ts.map size).sum
     omega
 
+private theorem two_mul_length_sub_count_zero_le_sum (ds : List ℕ) (h : 1 ∉ ds) :
+    2 * (ds.length - ds.count 0) ≤ ds.sum := by
+  induction ds with
+  | nil => simp
+  | cons d ds ih =>
+    have hd : d ≠ 1 := by
+      intro hd
+      exact h (by simp [hd])
+    have hds : 1 ∉ ds := by
+      intro hmem
+      exact h (by simp [hmem])
+    have hi := ih hds
+    have hc : ds.count 0 ≤ ds.length := List.count_le_length
+    by_cases h0 : d = 0
+    · subst d
+      rw [List.sum_cons, List.length_cons,
+        show (0 :: ds).count 0 = ds.count 0 + 1 by simp]
+      omega
+    · have hd2 : 2 ≤ d := by omega
+      rw [List.sum_cons, List.length_cons,
+        show (d :: ds).count 0 = ds.count 0 by simp [h0]]
+      omega
+
+/-- A tree without unary vertices has fewer than twice as many vertices as leaves. -/
+theorem size_add_one_le_two_mul_degreeCount_zero (t : PlaneTree)
+    (hunary : t.degreeCount 1 = 0) : t.size + 1 ≤ 2 * t.degreeCount 0 := by
+  have hmem : 1 ∉ t.degrees := by
+    simpa only [degreeCount, List.count_eq_zero] using hunary
+  have hcount := two_mul_length_sub_count_zero_le_sum t.degrees hmem
+  have hsum := sum_degrees_add_one t
+  rw [length_degrees] at hcount
+  change t.size + 1 ≤ 2 * t.degrees.count 0
+  change 2 * (t.size - t.degrees.count 0) ≤ t.degrees.sum at hcount
+  have hle : t.degrees.count 0 ≤ t.size := by
+    simpa only [length_degrees] using List.count_le_length (l := t.degrees) (a := 0)
+  omega
+
 /-- Integer Łukasiewicz increments; subtraction is not truncated at zero. -/
 def increments (t : PlaneTree) : List ℤ :=
   t.degrees.map (fun (d : ℕ) => (d : ℤ) - 1)
@@ -66,6 +107,7 @@ def increments (t : PlaneTree) : List ℤ :=
 @[simp] theorem length_increments (t : PlaneTree) : t.increments.length = t.size := by
   simp [increments]
 
+-- Keep this helper local so light BFS code does not depend on `WordStatistics.DeleteMaximum`.
 private theorem sum_degree_increments (ds : List ℕ) :
     (ds.map (fun (d : ℕ) => (d : ℤ) - 1)).sum = (ds.sum : ℤ) - (ds.length : ℤ) := by
   induction ds with

@@ -11,8 +11,8 @@ public import BGW.StableTrees.Attraction.Defs
 /-!
 # Quantile analysis
 
-Ported from `BGWLeaves/StableAnalysis/QuantileAnalysis.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+Adapted from `BGWLeaves/StableAnalysis/QuantileAnalysis.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 @[expose] public section
 
@@ -20,6 +20,7 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.QuantileAnalysis
+open BGW.Probability.RandomWalk
 
 open BGW.StableTrees.Attraction
 
@@ -453,7 +454,7 @@ private theorem norming_gauss_ratio_eq {ν : Measure ℤ}
   rw [mul_div_cancel_left₀ _ hsqrt]
 
 /-- Remark after the strong local limit theorem: for infinite variance and `θ = 2`,
-`h(n) = a_n/√n` tends to `∞` and is nondecreasing, for the corrected norming
+`h(n) = a_n/√n` tends to `∞` and is nondecreasing, for the norming
 `a_n = √(n K(z_n)/2)`. -/
 theorem locallimit_remark (ν : Measure ℤ) [IsProbabilityMeasure ν] (hstep : ν {z | z < -1} = 0)
     (hint : Integrable (fun z : ℤ => (z : ℝ)) ν) (hDA : ∃ b, IsStableAttracted ν 2 (mean ν) b)

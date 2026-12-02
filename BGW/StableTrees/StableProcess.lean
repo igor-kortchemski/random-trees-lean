@@ -6,6 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.StableProcessLaw
+public import BGW.StableTrees.StableProcessAttraction
 public import BGW.StableTrees.StableProcessNoNegativeJumps
 
 /-!

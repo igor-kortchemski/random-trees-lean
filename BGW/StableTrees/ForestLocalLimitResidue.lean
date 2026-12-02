@@ -6,7 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.StableTrees.ForestLocalLimitKaramata
-import BGW.StableTrees.RegularVariation.Consequences
+import BGW.Analysis.RegularVariation.Consequences
 
 /-!
 # Residue-class form of the exact Karamata tail
@@ -24,6 +24,7 @@ open Filter Set
 open scoped Topology
 
 namespace BGW.StableTrees
+open BGW.Analysis.RegularVariation
 
 private def nextResidue (d n : ℕ) : ℕ := d * ((n - 1) / d + 1) + 1
 

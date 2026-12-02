@@ -6,6 +6,7 @@ Authors: Igor Kortchemski
 module
 
 public import BGW.Tree.DFS
+public import BGW.Tree.Mirror
 public import Mathlib.Basic.ENNReal.Operations
 public import Mathlib.Algebra.BigOperators.Ring.List
 public import Mathlib.Algebra.BigOperators.Fin
@@ -57,5 +58,15 @@ theorem weight_ne_zero_iff (p : ℕ → ℝ≥0∞) (t : PlaneTree) :
     weight p t ≠ 0 ↔ ∀ d ∈ t.degrees, p d ≠ 0 := by
   rw [Ne, weight_eq_zero_iff]
   simp
+
+/-- The mirror preserves the offspring-product weight (same multiset of outdegrees). -/
+theorem weight_mirror (p : ℕ → ℝ≥0∞) (t : PlaneTree) : weight p t.mirror = weight p t := by
+  induction t with
+  | node ts ih =>
+    rw [mirror_node, weight_node, weight_node]
+    simp only [List.length_reverse, List.length_map, List.map_reverse, List.prod_reverse,
+      List.map_map]
+    congr 2
+    exact List.map_congr_left fun s hs => ih s hs
 
 end BGW.PlaneTree

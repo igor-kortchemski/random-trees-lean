@@ -7,7 +7,7 @@ module
 
 public import BGW.StableTrees.Scalar.ForestWalkBridge
 public import BGW.StableTrees.Scalar.Bounds
-public import BGW.StableTrees.RegularVariation.Karamata
+public import BGW.Analysis.RegularVariation.Karamata
 public import BGW.LocallyFinite.Atoms
 public import BGW.LocallyFinite.Normalization
 
@@ -38,6 +38,7 @@ open MeasureTheory Filter
 open scoped ENNReal Topology
 
 namespace BGW.StableTrees.Scalar
+open BGW.Analysis.RegularVariation
 
 variable {μ : PMF ℕ} {α : ℝ} {a : ℕ → ℝ}
 
@@ -82,13 +83,8 @@ theorem tsum_forestWeight (p : ℕ → ℝ≥0∞) (ℓ : ℕ) :
 
 /-- The empty forest has zero vertices and weight one. -/
 theorem forestWeight_zero_left (p : ℕ → ℝ≥0∞) (n : ℕ) :
-    BGW.forestWeight p 0 n = if n = 0 then 1 else 0 := by
-  unfold BGW.forestWeight
-  rw [tsum_eq_single ([] : BGW.PlaneForest)]
-  · simp [BGW.PlaneForest.size, eq_comm]
-  · intro ts hts
-    have hlen : ts.length ≠ 0 := fun h => hts (List.length_eq_zero_iff.mp h)
-    simp [hlen]
+    BGW.forestWeight p 0 n = if n = 0 then 1 else 0 :=
+  BGW.forestWeight_zero p n
 
 /-- For every offspring law, the finite forests have total weight at most one. -/
 theorem tsum_forestWeight_le_one (μ : PMF ℕ) (ℓ : ℕ) :

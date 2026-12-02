@@ -24,6 +24,7 @@ open MeasureTheory Filter Set
 open scoped Topology ENNReal NNReal
 
 namespace BGW.StableTrees
+open BGW.Probability.RandomWalk
 
 open BGW.LocallyFinite (bienaymeLaw sizeEvent)
 

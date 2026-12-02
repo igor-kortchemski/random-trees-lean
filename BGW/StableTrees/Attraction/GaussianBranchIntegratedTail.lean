@@ -11,9 +11,9 @@ import Mathlib.MeasureTheory.Integral.Layercake
 /-!
 # Integrated tail of the Gaussian branch
 
-The integrated-tail asymptotic is the B3-b result for the index-two branch.
-Ported from `BGWLeaves/StableAnalysis/GaussianBranch.lean` of the author's arXiv:1110.2163v4
-formalization (local snapshot of 6 November 2026).
+This module proves the integrated-tail asymptotic for the index-two branch.
+Adapted from `BGWLeaves/StableAnalysis/GaussianBranch.lean` in the formalization
+accompanying [Kortchemski2012] (arXiv:1110.2163v4).
 -/
 
 @[expose] public section
@@ -22,10 +22,11 @@ open MeasureTheory ProbabilityTheory Filter Set intervalIntegral
 open scoped Topology ENNReal
 
 namespace BGW.StableTrees.Attraction.GaussianBranch
+open BGW.Analysis.RegularVariation
 
 open BGW.StableTrees.Attraction BGW.StableTrees.Attraction.MonotoneDensity BGW.StableTrees
 
-/-! ## 5. (B3-b) The integrated tail -/
+/-! ## 5. The integrated tail -/
 
 section B3b
 
@@ -57,7 +58,7 @@ private theorem potter_real_local {ν : Measure ℤ} [IsProbabilityMeasure ν]
     (hKinf : Tendsto (truncSecondMoment ν) atTop atTop) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∃ X : ℝ, 1 ≤ X ∧ ∀ x : ℝ, X ≤ x → ∀ y : ℝ, 1 ≤ y →
       truncSecondMoment ν (y * x) ≤ C * y ^ ε * truncSecondMoment ν x := by
-  obtain ⟨C, hC1, N, hN⟩ := SlowVariation.slow_potter_nat (L := truncSecondMoment ν)
+  obtain ⟨C, hC1, N, hN⟩ := BGW.Analysis.RegularVariation.SlowVariation.slow_potter_nat (L := truncSecondMoment ν)
     (truncSecondMoment_mono (ν := ν)).measurable (fun x _ => truncSecondMoment_nonneg' x) hK hε
   obtain ⟨N', hN'⟩ := eventually_atTop.1
     ((hKinf.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 0)
@@ -481,7 +482,7 @@ private theorem meanAbove_isLittleO (hint : Integrable (fun z : ℤ => (z : ℝ)
   nlinarith
 
 
-/-- **(B3-b)** Let `ν` be a probability law on `ℤ` with `ν {z < -1} = 0` and finite mean, such that
+/-- Let `ν` be a probability law on `ℤ` with `ν {z < -1} = 0` and finite mean, such that
 `K = truncSecondMoment ν` is slowly varying and unbounded.  Then the integrated tail
 `J(x) = ∫₀ˣ E[(Z - u)⁺] du` (`E[(Z-u)⁺] = ∫_u^∞ ν{z > v} dv`, see
 `integral_max_sub_eq_integral_tail`) satisfies `J(x) / (K(x)/2) → 1`.

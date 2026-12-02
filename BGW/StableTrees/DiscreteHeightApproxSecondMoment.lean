@@ -253,7 +253,7 @@ private theorem integrable_clusterVisits_zero_sq (μ : PMF ℕ) (hc : IsCritical
     hsum.ae_eq he
   exact (memLp_two_iff_integrable_sq hmem.aestronglyMeasurable).mp hmem
 
-/-- **Square-integrability supplier** (Sol audit finding 1).  Lean's Bochner integral is
+/-- **Square integrability.**  Lean's Bochner integral is
 totalized to `0` off integrable functions, so finite second moments are supplied explicitly.
 Proof: finite killed-walk Green entries and ordered pairs of level visits. -/
 theorem integrable_clusterVisits_sq (μ : PMF ℕ)

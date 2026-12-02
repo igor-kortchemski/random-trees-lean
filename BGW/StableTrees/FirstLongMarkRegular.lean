@@ -14,7 +14,7 @@ import BGW.Probability.NNReal
 /-!
 # Regular geometry at all stable excursion levels
 
-Compact interior bounds come from the sealed rational-window minimum theorem. Rational
+Compact interior bounds come from the rational-window minimum theorem. Rational
 non-jump levels supply record brackets on both sides; right brackets use right continuity
 of the strict passage process.
 
@@ -140,7 +140,7 @@ private theorem right_brackets {f : DLoc} {x : ℝ≥0}
   refine ⟨q₁, q₂, hxq₁, hq₁q₂, hno q₁, hno q₂, hmono hxq₁, ?_⟩
   exact_mod_cast hu ⟨hxq₂, hq₂u⟩
 
-/-- **A.s. supplier of the geometric facts (iii)**: every jump level is a regular excursion
+/-- **Almost-sure excursion geometry (iii)**: every jump level is a regular excursion
 level (interior bounds for values AND left limits, strict record brackets, zero endpoints). -/
 theorem ae_isRegularExcursionLevel (hθ : 1 < θ ∧ θ ≤ 2) :
     ∀ᵐ f ∂(stableLocalLaw θ : Measure DLoc),

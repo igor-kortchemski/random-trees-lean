@@ -9,11 +9,12 @@ public import BGW.StableTrees.PathTailCoding
 public import BGW.StableTrees.PathTailLimitMeasurable
 import BGW.StableTrees.PathTailMeasurable
 import Mathlib.MeasureTheory.Measure.AEMeasurable
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Identifying discrete and limiting cut-path laws
 
-K02 identifies the selected closed block with the tail-conditioned tree law. The limiting cut
+The selected closed block has the tail-conditioned tree law. The limiting cut
 is the first long mark, whose law is the independent tail excursion law.
 -/
 
@@ -27,7 +28,7 @@ open BGW.StableTrees.DiscreteForest (tailTreeLaw)
 namespace BGW.StableTrees.PathTail
 
 /-- The path coordinate of the selected-block triple is the closed path of a tail-conditioned
-BGW tree, by the exact K02/K04 coding adapter. -/
+BGW tree, by the equality of the closed tree increments and selected block increments. -/
 theorem map_selectedBlockCut_eq_closedTail {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) (n : ℕ) (T : ℝ≥0) :
     (iidLaw (realOffspringStepLaw μ)).map (fun ω => (extractionTriple (B n) n T ω).2.2) =
@@ -55,7 +56,7 @@ theorem map_selectedBlockCut_eq_closedTail {μ : PMF ℕ} {θ : ℝ} {B : ℕ �
     realStepPath (T : ℝ) n (B n) (closedTreeIncrementSeq (DiscreteForest.firstLongTree n ω))
   rw [closedTreeIncrementSeq_firstLongTree hω]
 
-/-- Projecting the limiting endpoint/cut triple gives the sealed tail excursion path law. -/
+/-- Projecting the limiting endpoint/cut triple gives the tail excursion path law. -/
 theorem map_longCutTriple_path {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2) (T : ℝ≥0) :
     ((stableLocalLaw θ).map (longCutTriple T)).map
         (fun p : ℝ × ℝ × D (T : ℝ) ℝ => p.2.2) = tailLevyExcLaw θ T := by

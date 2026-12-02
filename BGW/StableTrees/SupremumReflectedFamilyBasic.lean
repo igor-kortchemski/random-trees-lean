@@ -15,7 +15,7 @@ public import BGW.StableTrees.StableLocalLaw
 
 The measurable reflected family, occupation continuity, contact geometry, and transfer of the
 stable Markov property. Deterministic restart formulas hold for every path; probabilistic
-statements use spectral positivity or the sealed shift laws only where needed.
+statements use spectral positivity or the shift laws only where needed.
 
 ## References
 

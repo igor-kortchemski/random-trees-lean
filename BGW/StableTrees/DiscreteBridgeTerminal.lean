@@ -9,6 +9,7 @@ public import BGW.StableTrees.DiscreteBridgeRN
 public import BGW.StableTrees.DiscreteBridgeShortDensity
 public import BGW.StableTrees.DiscreteBridgeReversal
 import BGW.Skorokhod.MeasurableExtrema
+import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Terminal-window control for walk bridges
@@ -26,32 +27,16 @@ namespace BGW.StableTrees.DiscreteBridge
 
 open BGW BGW.Skorokhod BGW.Probability.RealWalk
 
-/-- The open exceedance event after a specified time on a càdlàg path. -/
+/-- The open exceedance event after a specified time on a càdlàg path. Forwards to
+`BGW.Probability.BridgeConvergence.windowExceed`. -/
 def windowExceed {T : ℝ} (c r : ℝ) : Set (D T ℝ) :=
-  {x | ∃ t : Set.Icc (0 : ℝ) T, c ≤ (t : ℝ) ∧ r < |x t|}
+  BGW.Probability.BridgeConvergence.windowExceed (T := T) c r
 
-/-- Open window exceedances are measurable by a countable detecting family of times. -/
+/-- Open window exceedances are measurable by a countable detecting family of times. Proof alias
+of `BGW.Probability.BridgeConvergence.measurableSet_windowExceed`. -/
 theorem measurableSet_windowExceed {T c r : ℝ} (hc0 : 0 ≤ c) (hcT : c ≤ T) :
-    MeasurableSet (windowExceed (T := T) c r) := by
-  let J : Set (Set.Icc (0 : ℝ) T) := Ici ⟨c, hc0, hcT⟩
-  have hJ : J.OrdConnected := ordConnected_Ici
-  obtain ⟨K, hKc, hK⟩ := exists_countable_detecting_times hJ
-  let KT := {q : J // q ∈ K}
-  let _ : Countable KT := hKc.to_subtype
-  have heq : windowExceed (T := T) c r = ⋃ q : KT, {x | r < |x q.val.val|} := by
-    ext x
-    constructor
-    · rintro ⟨t, ht, hx⟩
-      have htJ : t ∈ J := ht
-      obtain ⟨q, hq, hxq⟩ := hK ℝ x {z | r < |z|}
-        (isOpen_lt continuous_const continuous_abs) ⟨t, htJ⟩ hx
-      exact mem_iUnion.mpr ⟨⟨q, hq⟩, hxq⟩
-    · intro hx
-      obtain ⟨q, hq⟩ := mem_iUnion.mp hx
-      exact ⟨q.val.val, q.val.property, hq⟩
-  rw [heq]
-  exact MeasurableSet.iUnion fun q => measurableSet_lt measurable_const
-    (continuous_abs.measurable.comp (measurable_eval (E := ℝ) q.val.val))
+    MeasurableSet (windowExceed (T := T) c r) :=
+  BGW.Probability.BridgeConvergence.measurableSet_windowExceed hc0 hcT
 
 private theorem vecPath_apply {B : ℕ → ℝ} {n : ℕ} (ω : Fin n → ℕ)
     (t : Set.Icc (0 : ℝ) 1) :

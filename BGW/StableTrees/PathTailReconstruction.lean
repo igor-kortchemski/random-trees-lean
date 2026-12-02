@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.PathTailMeasurable
 public import BGW.Skorokhod.MeasurableMaps
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Reconstruction of mesh increments from a compact step path

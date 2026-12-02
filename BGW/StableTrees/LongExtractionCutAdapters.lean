@@ -11,7 +11,7 @@ public import BGW.StableTrees.LongExtractionBlocks
 /-!
 # Adapters between finite stopped cuts and excursion blocks
 
-The continuum cut agrees with the sealed local cut. Removing the last discrete step changes
+The continuum cut agrees with the local cut. Removing the last discrete step changes
 its stopped cut by at most one spatial mesh.
 -/
 
@@ -23,14 +23,14 @@ open BGW.Skorokhod BGW.Probability.RealWalk
 
 namespace BGW.StableTrees
 
-/-- The sealed local cut evaluates by clipping the translated time at its right endpoint.
+/-- The local cut evaluates by clipping the translated time at its right endpoint.
 Reference: Billingsley (1999), Chapter 3. -/
 theorem cutPath_min_apply {g d : ℝ≥0} (hgd : g ≤ d) (f : DLoc) (t : ℝ≥0) :
     (cutPath g d f).1 t = f.1 (min (g + t) d) - f.1 g := by
   change f.1 (g + min t (d - g)) - f.1 g = _
   rw [add_min, add_tsub_cancel_of_le hgd]
 
-/-- Finite stopped cuts of a local restriction agree with the sealed local cut.
+/-- Finite stopped cuts of a local restriction agree with the local cut.
 Reference: Billingsley (1999), Chapter 3. -/
 theorem translatedStoppedCut_restrict {M T g d : ℝ≥0} (f : DLoc)
     (hgd : g ≤ d) (hdM : d ≤ M) :

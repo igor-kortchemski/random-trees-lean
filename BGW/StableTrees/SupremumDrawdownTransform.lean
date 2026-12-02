@@ -8,6 +8,7 @@ module
 public import BGW.StableTrees.SupremumDrawdownClock
 public import BGW.StableTrees.SupremumDrawdownEvaluation
 public import BGW.StableTrees.SupremumDrawdownAnalytic
+import BGW.Probability.ExponentialSums
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -62,7 +63,7 @@ theorem supremumLaplace_identity_below {θ : ℝ} (hθ : 1 < θ ∧ θ ≤ 2)
     have hm : Measurable (fun r : ℝ => Real.exp (lam * r)) := by fun_prop
     rw [← integral_map measurable_supReflected_expTime.aemeasurable hm.aestronglyMeasurable,
       law_supReflected_expTime hθ hq]
-    exact (integral_exp_mul_expMeasure hPhi hlt).2
+    exact (BGW.Probability.integral_exp_mul_expMeasure hPhi hlt).2
   simp only [Function.comp_apply] at he
   rw [hEval, (integral_exp_neg_eval_expTime hθ hq hlam hlt).2, hRI] at he
   change q / (q - lam ^ θ) = supremumLaplace θ q lam *

@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.SupremumDrawdownTransform
 import BGW.StableTrees.StablePassageSubordinatorLaplace
+import BGW.Probability.ExponentialSums
 
 /-! # The Brownian specialization and the non-exponentiality guard
 
@@ -43,7 +44,7 @@ theorem law_supRunning_expTime_two {q : ℝ} (hq : 0 < q) :
   intro lam hlam
   have hm : Measurable (fun s : ℝ => Real.exp (-lam * s)) := by fun_prop
   rw [integral_map measurable_supRunning_expTime.aemeasurable hm.aestronglyMeasurable,
-    (integral_exp_mul_expMeasure hPhi (c := -lam) (by linarith)).2]
+    (BGW.Probability.integral_exp_mul_expMeasure hPhi (c := -lam) (by linarith)).2]
   by_cases heq : lam = q ^ (1 / (2 : ℝ))
   · rw [heq, integral_exp_neg_supRunning_expTime_diag hθ hq]
     field_simp
@@ -72,7 +73,7 @@ theorem law_supRunning_expTime_ne_exp {θ : ℝ} (hθ : 1 < θ ∧ θ < 2) {q : 
     ∫ s, Real.exp (-(q ^ (1 / θ)) * s) ∂μ) hlaw
   rw [integral_map measurable_supRunning_expTime.aemeasurable hm.aestronglyMeasurable,
     integral_exp_neg_supRunning_expTime_diag ⟨hθ.1, hθ.2.le⟩ hq,
-    (integral_exp_mul_expMeasure hPhi (c := -(q ^ (1 / θ))) (by linarith)).2] at he
+    (BGW.Probability.integral_exp_mul_expMeasure hPhi (c := -(q ^ (1 / θ))) (by linarith)).2] at he
   field_simp [hθ0.ne', hPhi.ne'] at he
   nlinarith [hθ.2]
 

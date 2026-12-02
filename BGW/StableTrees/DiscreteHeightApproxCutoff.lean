@@ -7,6 +7,7 @@ module
 
 public import BGW.StableTrees.DiscreteHeightApproxLadderScale
 public import BGW.StableTrees.RealWalkTightness
+public import BGW.StableTrees.RealAttractionInteger
 
 /-!
 # Weak-epoch cutoff removal
@@ -137,7 +138,7 @@ theorem weakLadderCount_tight_ascending {μ : PMF ℕ} {θ : ℝ} {B : ℕ → �
   exact (ENNReal.ofReal_le_ofReal hle).trans_eq (ENNReal.ofReal_toReal he)
 
 /-- **Cutoff removal**: the normalized ladder count `(B_n/n) H_{⌊nt⌋}` is tight (ladder-height
-subordinator of index `θ-1` and sealed walk-supremum tightness: `{H_k ≥ N} = {τ_N ≤ k}`). -/
+subordinator of index `θ-1` and walk-supremum tightness: `{H_k ≥ N} = {τ_N ≤ k}`). -/
 theorem weakLadderCount_tight {μ : PMF ℕ} {θ : ℝ} {B : ℕ → ℝ}
     (h : StableDomain μ θ B) (t : ℝ≥0) :
     Tendsto (fun x : ℝ =>

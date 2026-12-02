@@ -11,7 +11,7 @@ public import BGW.StableTrees.PathTailLimitMeasurable
 # Large measurable events for source-horizon localization
 
 A measurable version of the selected end gives measurable good events. Their bad probabilities
-vanish as the source horizon increases, by the sealed first-long-end supplier.
+vanish as the source horizon increases, by the bound on the end time of the first long excursion.
 -/
 
 @[expose] public section

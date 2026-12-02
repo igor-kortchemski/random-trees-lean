@@ -12,6 +12,8 @@ public import BGW.StableTrees.Scalar.FiniteVariance
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Tactic.Ring
+public import BGW.StableTrees.RealAttractionInteger
+import BGW.StableTrees.StableProcessAttraction
 
 /-!
 # Index-two stable processes and Donsker's theorem

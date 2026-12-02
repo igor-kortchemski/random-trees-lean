@@ -8,6 +8,7 @@ module
 public import BGW.StableTrees.Scalar.Lattice
 public import BGW.StableTrees.Scalar.Density
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
+public import BGW.Probability.WeakConvergence
 
 /-!
 # Characteristic-function convergence of the normalized walk
@@ -47,65 +48,6 @@ instance (m : ℕ) : IsProbabilityMeasure (scaledLaw μ a m) := by
   constructor
   rw [Measure.map_apply (measurable_of_countable _) MeasurableSet.univ]
   simp
-
-lemma norm_cexp_mul_I_sub_le (s t x : ℝ) :
-    ‖cexp (s * x * I) - cexp (t * x * I)‖ ≤ min 2 (|s - t| * |x|) := by
-  apply le_min
-  · calc ‖cexp (s * x * I) - cexp (t * x * I)‖ ≤ ‖cexp (s * x * I)‖ + ‖cexp (t * x * I)‖ :=
-          norm_sub_le _ _
-      _ = 2 := by
-        rw [show (s : ℂ) * x * I = ((s * x : ℝ) : ℂ) * I by push_cast; ring,
-          show (t : ℂ) * x * I = ((t * x : ℝ) : ℂ) * I by push_cast; ring,
-          Complex.norm_exp_ofReal_mul_I, Complex.norm_exp_ofReal_mul_I]; norm_num
-  · have h : cexp (s * x * I) - cexp (t * x * I) =
-        cexp (t * x * I) * (cexp (I * (((s - t) * x : ℝ) : ℂ)) - 1) := by
-      rw [mul_sub, ← Complex.exp_add, mul_one]
-      congr 2
-      push_cast; ring
-    rw [h, norm_mul, show (t : ℂ) * x * I = ((t * x : ℝ) : ℂ) * I by push_cast; ring,
-      Complex.norm_exp_ofReal_mul_I, one_mul]
-    refine Real.norm_exp_I_mul_ofReal_sub_one_le.trans ?_
-    rw [Real.norm_eq_abs, abs_mul]
-
-/-- The bounded continuous function `x ↦ min 2 (|δ| |x|)`. -/
-noncomputable def bumpFn (δ : ℝ) : BoundedContinuousFunction ℝ ℝ :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun x => min 2 (|δ| * |x|))
-    (by fun_prop) 2 (fun x => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (le_min (by norm_num) (by positivity))]
-      exact min_le_left _ _)
-
-lemma bumpFn_apply (δ x : ℝ) : bumpFn δ x = min 2 (|δ| * |x|) := rfl
-
-lemma norm_charFun_sub_le (P : Measure ℝ) [IsProbabilityMeasure P] {s t δ : ℝ}
-    (hst : |s - t| ≤ δ) : ‖charFun P s - charFun P t‖ ≤ ∫ x, bumpFn δ x ∂P := by
-  have hi : ∀ u : ℝ, Integrable (fun x : ℝ => cexp (u * x * I)) P := fun u =>
-    Integrable.of_bound (C := 1) (by fun_prop) (Eventually.of_forall fun x => by
-      rw [show (u : ℂ) * x * I = ((u * x : ℝ) : ℂ) * I by push_cast; ring,
-        Complex.norm_exp_ofReal_mul_I])
-  rw [charFun_apply_real, charFun_apply_real, ← integral_sub (hi s) (hi t)]
-  refine (norm_integral_le_integral_norm _).trans ?_
-  apply integral_mono_of_nonneg (Eventually.of_forall fun x => norm_nonneg _)
-    (BoundedContinuousFunction.integrable P (bumpFn δ))
-  refine Eventually.of_forall fun x => ?_
-  refine (norm_cexp_mul_I_sub_le s t x).trans ?_
-  rw [bumpFn_apply]
-  apply min_le_min le_rfl
-  apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
-  exact hst.trans (le_abs_self δ)
-
-lemma tendsto_integral_bumpFn (ν : Measure ℝ) [IsProbabilityMeasure ν] :
-    Tendsto (fun δ : ℝ => ∫ x, bumpFn δ x ∂ν) (𝓝 0) (𝓝 0) := by
-  have h0 : (0 : ℝ) = ∫ x, (fun _ => (0 : ℝ)) x ∂ν := by simp
-  rw [h0]
-  apply tendsto_integral_filter_of_dominated_convergence (fun _ => (2 : ℝ))
-  · exact Eventually.of_forall fun δ => (bumpFn δ).continuous.aestronglyMeasurable
-  · refine Eventually.of_forall fun δ => Eventually.of_forall fun x => ?_
-    rw [bumpFn_apply, Real.norm_eq_abs, abs_of_nonneg (le_min (by norm_num) (by positivity))]
-    exact min_le_left _ _
-  · exact integrable_const 2
-  · refine Eventually.of_forall fun x => ?_
-    have : Continuous fun δ : ℝ => min 2 (|δ| * |x|) := by fun_prop
-    simpa [bumpFn_apply] using this.tendsto 0
 
 /-- **Characteristic-function convergence along moving arguments.** Under `(H_α)`, for every
 sequence of times `ψ j → ∞` and arguments `s j → t`, `φ(s_j / a_{ψ j})^{ψ j} → exp((-it)^α)`. -/
