@@ -29,12 +29,12 @@ a family of trivializations (constituting the data) which are all mutually-compa
 The PRs <a href="https://github.com/leanprover-community/mathlib/pull/13052">https://github.com/leanprover-community/mathlib/pull/13052</a> and
 <a href="https://github.com/leanprover-community/mathlib/pull/13175">https://github.com/leanprover-community/mathlib/pull/13175</a> implemented this change.</p><p>There is still the choice about whether to hold this data at the level of fiber bundles or of vector
 bundles. As of PR <a href="https://github.com/leanprover-community/mathlib/pull/17505">https://github.com/leanprover-community/mathlib/pull/17505</a>, the data is all held
-in <code><a href="../../.././Mathlib/Topology/FiberBundle/Basic.html#FiberBundle">FiberBundle</a></code>, with <code>VectorBundle</code> a (propositional) mixin stating fiberwise-linearity.</p><p>This allows bundles to carry instances of typeclasses in which the scalar field, <code>R</code>, does not
+in <code><a href="../../.././Mathlib/Topology/FiberBundle/Basic.html#FiberBundle">FiberBundle</a></code>, with <code><a href="../../.././Mathlib/Topology/VectorBundle/Basic.html#VectorBundle">VectorBundle</a></code> a (propositional) mixin stating fiberwise-linearity.</p><p>This allows bundles to carry instances of typeclasses in which the scalar field, <code>R</code>, does not
 appear as a parameter. Notably, we would like a vector bundle over <code>R</code> with fiber <code>F</code> over base <code>B</code>
-to be a <code>ChartedSpace (B × F)</code>, with the trivializations providing the charts. This would be a
+to be a <code><a href="../../.././Mathlib/Geometry/Manifold/ChartedSpace.html#ChartedSpace">ChartedSpace</a> (B × F)</code>, with the trivializations providing the charts. This would be a
 dangerous instance for typeclass inference, because <code>R</code> does not appear as a parameter in
-<code>ChartedSpace (B × F)</code>. But if the data of the trivializations is held in <code><a href="../../.././Mathlib/Topology/FiberBundle/Basic.html#FiberBundle">FiberBundle</a></code>, then a
-fiber bundle with fiber <code>F</code> over base <code>B</code> can be a <code>ChartedSpace (B × F)</code>, and this is safe for
+<code><a href="../../.././Mathlib/Geometry/Manifold/ChartedSpace.html#ChartedSpace">ChartedSpace</a> (B × F)</code>. But if the data of the trivializations is held in <code><a href="../../.././Mathlib/Topology/FiberBundle/Basic.html#FiberBundle">FiberBundle</a></code>, then a
+fiber bundle with fiber <code>F</code> over base <code>B</code> can be a <code><a href="../../.././Mathlib/Geometry/Manifold/ChartedSpace.html#ChartedSpace">ChartedSpace</a> (B × F)</code>, and this is safe for
 typeclass inference.</p><p>We expect that this choice of definition will also streamline constructions of fiber bundles with
 similar underlying structure (e.g., the same bundle being both a real and complex vector bundle).</p><h3 id="Core-construction" class="markdown-heading">Core construction <a class="hover-link" href="#Core-construction">#</a></h3><p>A fiber bundle with fiber <code>F</code> over a base <code>B</code> is a family of spaces isomorphic to <code>F</code>,
 indexed by <code>B</code>, which is locally trivial in the following sense: there is a covering of <code>B</code> by open
@@ -56,7 +56,7 @@ gluing and quotienting construction above, and to declare above each <code>x</co
 but thinking that it corresponds to the <code>F</code> coming from the choice of one trivialization around <code>x</code>.
 This has several practical advantages:</p><ul><li>without any work, one gets a topological space structure on the fiber. And if <code>F</code> has more
 structure it is inherited for free by the fiber.</li><li>In the case of the tangent bundle of manifolds, this implies that on vector spaces the derivative
-(from <code>F</code> to <code>F</code>) and the manifold derivative (from <code>TangentSpace I x</code> to <code>TangentSpace I' (f x)</code>)
+(from <code>F</code> to <code>F</code>) and the manifold derivative (from <code><a href="../../.././Mathlib/Geometry/Manifold/IsManifold/Basic.html#TangentSpace">TangentSpace</a> I x</code> to <code><a href="../../.././Mathlib/Geometry/Manifold/IsManifold/Basic.html#TangentSpace">TangentSpace</a> I' (f x)</code>)
 are equal.</li></ul><p>A drawback is that some silly constructions will typecheck: in the case of the tangent bundle, one
 can add two vectors in different tangent spaces (as they both are elements of <code>F</code> from the point of
 view of Lean). To solve this, one could mark the tangent space as irreducible, but then one would
@@ -64,8 +64,8 @@ lose the identification of the tangent space to <code>F</code> with <code>F</cod
 this situation: even if Lean cannot check that two basepoints are defeq, it will accept the fact
 that the tangent spaces are the same. For instance, if two maps <code>f</code> and <code>g</code> are locally inverse to
 each other, one can express that the composition of their derivatives is the identity of
-<code>TangentSpace I x</code>. One could fear issues as this composition goes from <code>TangentSpace I x</code> to
-<code>TangentSpace I (g (f x))</code> (which should be the same, but should not be obvious to Lean
+<code><a href="../../.././Mathlib/Geometry/Manifold/IsManifold/Basic.html#TangentSpace">TangentSpace</a> I x</code>. One could fear issues as this composition goes from <code><a href="../../.././Mathlib/Geometry/Manifold/IsManifold/Basic.html#TangentSpace">TangentSpace</a> I x</code> to
+<code><a href="../../.././Mathlib/Geometry/Manifold/IsManifold/Basic.html#TangentSpace">TangentSpace</a> I (g (f x))</code> (which should be the same, but should not be obvious to Lean
 as it does not know that <code>g (f x) = x</code>). As these types are the same to Lean (equal to <code>F</code>), there
 are in fact no dependent type difficulties here!</p><p>For this construction of a fiber bundle from a <code><a href="../../.././Mathlib/Topology/FiberBundle/Basic.html#FiberBundleCore">FiberBundleCore</a></code>, we should thus
 choose for each <code>x</code> one specific trivialization around it. We include this choice in the definition

@@ -1,0 +1,159 @@
+<html lang="en"><head><meta charset="UTF-8"></meta><meta name="viewport" content="width=device-width, initial-scale=1"></meta><link rel="stylesheet" href="../../../.././style.css"></link><link rel="icon" href="../../../.././favicon.svg"></link><link rel="mask-icon" href="../../../.././favicon.svg" color="#000000"></link><link rel="prefetch" href="../../../.././/declarations/declaration-data.bmp" as="image"></link><title>Mathlib.Tactic.Inclusion.Core.Elab</title><script defer="true" src="../../../.././mathjax-config.js"></script><script defer="true" src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="true" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script><script>const SITE_ROOT="../../../.././";</script><script>const MODULE_NAME="Mathlib.Tactic.Inclusion.Core.Elab";</script><script type="module" src="../../../.././jump-src.js"></script><script type="module" src="../../../.././search.js"></script><script type="module" src="../../../.././expand-nav.js"></script><script type="module" src="../../../.././how-about.js"></script><script type="module" src="../../../.././instances.js"></script><script type="module" src="../../../.././importedBy.js"></script></head><body><input id="nav_toggle" type="checkbox"></input><header><h1><label for="nav_toggle"></label><span>Documentation</span></h1><h2 class="header_filename break_within"><span class="name">Mathlib</span>.<span class="name">Tactic</span>.<span class="name">Inclusion</span>.<span class="name">Core</span>.<span class="name">Elab</span></h2><form id="search_form"><input type="text" name="q" autocomplete="off"></input>&#32;<button id="search_button" onclick="javascript: form.action='../../../.././search.html';">Search</button></form></header><nav class="internal_nav"><p><a href="#top">return to top</a></p><p class="gh_nav_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Tactic/Inclusion/Core/Elab.lean">source</a></p><div class="imports"><details><summary>Imports</summary><ul><li><a href="../../../.././Init.html">Init</a></li><li><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Core.html">Mathlib.Tactic.Inclusion.Core.Core</a></li></ul></details><details><summary>Imported by</summary><ul id="imported-by-Mathlib.Tactic.Inclusion.Core.Elab" class="imported-by-list"></ul></details></div><div class="nav_link"><a class="break_within" href="#Inclusion.elabInclusionConfig"><span class="name">Inclusion</span>.<span class="name">elabInclusionConfig</span></a></div><div class="nav_link"><a class="break_within" href="#Inclusion.inclusionArg"><span class="name">Inclusion</span>.<span class="name">inclusionArg</span></a></div><div class="nav_link"><a class="break_within" href="#Inclusion.collectInclusionArgs"><span class="name">Inclusion</span>.<span class="name">collectInclusionArgs</span></a></div><div class="nav_link"><a class="break_within" href="#Inclusion.inclusion"><span class="name">Inclusion</span>.<span class="name">inclusion</span></a></div><div class="nav_link"><a class="break_within" href="#Inclusion.inclusion?"><span class="name">Inclusion</span>.<span class="name">inclusion?</span></a></div></nav><main>
+<div class="mod_doc"><h1 id="The-inclusion-tactic" class="markdown-heading">The <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> tactic <a class="hover-link" href="#The-inclusion-tactic">#</a></h1><p>The primary function of the inclusion tactic is as follows: given an expression <code>e</code> (for example
+the type of a goal), compute an inclusion expression for <code>e</code>:</p><p>(In <code>Inclusion/Core/Types</code>)</p><pre><code class="language-lean">structure ExprInclusion where
+  <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> : Expr
+  proof : Expr
+</code></pre><p>where <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> is some expression that is built up of some kernel-computation-friendly
+expressions in some kernel-computation-friendly type, and <code>proof</code> is a proof of <code>e ∈ <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code>.</p><p>Since <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> itself is meant to live in some kernel-computation-friendly type, we need a way
+to interpret <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> as a set in the type of <code>e</code>. That is the idea behind the following class:</p><p>(In <code>Inclusion/Core/ToSet</code>)</p><pre><code class="language-lean">class ToSet (Iα : Type*) (α : <a href="../../../.././Init/Prelude.html#outParam">outParam</a> Type*) where
+  toSet : Iα → <a href="../../../.././Mathlib/Data/Set/Defs.html#Set">Set</a> α
+</code></pre><p>Examples can be things like &quot;intervals with dyadic endpoints&quot; to sets of <code>ℝ</code>, &quot;vectors of
+intervals of dyadic endpoints&quot; to sets of <code>ℝⁿ</code>, &quot;balls with a dyadic complex center and dyadic
+radius&quot; to sets of <code>ℂ</code>, etc.</p><p>The most important example, however, is <code>IntervalBool</code> to <code>Prop</code>:</p><pre><code class="language-lean">def IntervalBool.toPropSet : IntervalBool → <a href="../../../.././Mathlib/Data/Set/Defs.html#Set">Set</a> Prop
+  | true =&gt; {True}
+  | false =&gt; {False}
+  | undetermined =&gt; {True, False}
+
+instance : ToSet IntervalBool Prop := ⟨IntervalBool.toPropSet⟩
+</code></pre><p>Using this, the tactic can generate an inclusion expression for a goal like <code>x ^ 2 + 1 &lt; 5</code>, and
+then the proof of the goal is <code>proof</code> that <code>(x ^ 2 + 1 &lt; 5) ∈ <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> along with a proof by
+reflection that <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> = IntervalBool.true</code>.</p><h2 id="Constructing-ExprInclusions" class="markdown-heading">Constructing <code>ExprInclusion</code>s <a class="hover-link" href="#Constructing-ExprInclusions">#</a></h2><p><code>ExprInclusion</code>s are constructed in two phases which take place inside two different monads. The
+first phase takes place in the <code>InclusionM</code> monad and is to construct an inclusion body:</p><p>(In <code>Inclusion/Core/Types</code>)</p><pre><code class="language-lean">structure ExprInclusionBody where
+  inclusionBody : Expr
+  proofBody : Expr
+</code></pre><p>which is the same as <code>ExprInclusion</code> except that <code>inclusionBody</code> is allowed to have &quot;free <code>IVar</code>s
+(inclusion variables)&quot; (see the structure <code>IVar</code> in <code>Inclusion/Core/Types</code>) which represent &quot;atomic&quot;
+variables whose initial value will be determined by hypotheses in the local context (in the next
+phase). As an example, if we are applying the <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> tactic to the goal
+<code>(x : ℝ) + 1 ≤ 5</code> then (depending on which extensions we have enabled) we might have that <code>x</code> is
+made into an <code>IVar</code>, which contains the expression of a placeholder variable <code>I</code> (which could be of
+type <code>Interval <a href="../../../.././Init/Data/Dyadic/Basic.html#Dyadic">Dyadic</a></code> for example) and a placeholder hypothesis <code>x ∈ I</code>. For technical reasons
+these variables are synthetic opaque metavariables rather than free variables.</p><p>Remark: The technical reason that <code>IVar</code>s use synthetic opaque metavariables is that metavariables
+are stored in the state of <code>MetaM</code> and are mutable. Free variables are stored in the local context
+and are not mutable. Since the tactic constructs <code>IVar</code>s during the <code>InclusionM</code> phase and doesn't
+know how many <code>IVars</code> there are or what they will be, it makes it difficult to use free variables.</p><p>The <code>InclusionM</code> phase uses inclusion extensions:</p><p>(In <code>Inclusion/Core/Extensions</code>)</p><pre><code class="language-lean">structure InclusionExt where
+  declName : Name := by exact decl_name%
+  family : Name
+  userName : Name := declName
+  derive (e : Expr) : InclusionM ExprInclusionBody
+  priority : <a href="../../../.././Init/Prelude.html#Nat">Nat</a> := eval_prio default
+</code></pre><p>which belong to families (for example <code>interval_dyadic_real</code> containing extensions involving
+computations as intervals of dyadics as inclusions for operations on the reals) and are registered
+under discrimination tree keys which determine which expressions they match on (and thus can
+possibly apply to).</p><p>The main driver of this phase is the function <code>mkExprInclusionBody</code>
+(in <code>Inclusion/Core/Inclusion</code>) which collects all the extensions (from enabled families) that match
+the current expression <code>e</code>, sorts them in order of priority, and then tries applying their <code>derive</code>
+to <code>e</code> until one succeeds in producing an <code>ExprInclusionBody</code>. The expectation is that if
+<code>derive e</code> succeeds it should produce a valid <code>ExprInclusionBody</code> for <code>e</code> and the metadata in the
+<code>InclusionM</code> monad should be up to date. Many <code>derive</code>s will recursively call
+<code>mkExprInclusionBody</code>; for example, you would expect that the extension which matches
+<code>e := e1 ≤ e2</code> will call <code>mkExprInclusionBody</code> on <code>e1</code> and <code>e2</code> and then combine the results to
+produce the <code>ExprInclusionBody</code> for <code>e</code>.</p><p>The second phase takes place in the <code>HypothesisM</code> monad. In this phase, initial inclusion
+expressions for each <code>IVar</code> appearing in the <code>ExprInclusionBody</code> (constructed in the previous phase)
+are derived from hypotheses in the local context. Then these hypotheses are used to &quot;close&quot; the
+body and construct the final <code>ExprInclusion</code>. If an <code>IVar</code> has an enabled <code>cover</code> it is used to
+&quot;divide&quot; the inclusion computation into checks on each of the smaller pieces, effectively creating
+a refined inclusion function.</p><p>This phase uses hypothesis extensions:</p><p>(In <code>Inclusion/Core/Extensions</code>)</p><pre><code class="language-lean">structure HypothesisExt where
+  declName : Name := by exact decl_name%
+  family : Name
+  userName : Name := declName
+  derive (h : Expr) : HypothesisM <a href="../../../.././Init/Prelude.html#Unit">Unit</a>
+  priority : <a href="../../../.././Init/Prelude.html#Nat">Nat</a> := eval_prio default
+</code></pre><p>which also belong to families and are registered under discrimination tree keys just like
+<code>InclusionExt</code>s. Here, though, <code>derive h</code> generates inclusion hypotheses from a local hypothesis <code>h</code>
+and puts them into the state of <code>HypothesisM</code>. The main driver for this phase is <code>collectHyps</code>
+(in <code>Inclusion/Core/Inclusion</code>) which loops over all local declarations <code>h</code>, finds all hypothesis
+extensions matching the type of <code>h</code>, and then tries each of their <code>derive</code> functions. The changes
+made by a failed extension are rolled back, while every successful extension is allowed to add one
+or more inclusion hypotheses.</p><h2 id="Params" class="markdown-heading">Params <a class="hover-link" href="#Params">#</a></h2><p>It is convenient to allow <code>InclusionExt</code>s and <code>HypothesisExt</code>s to depend on shared parameters
+which can be set by the user:</p><p>(In <code>Inclusion/Core/Extensions</code>)</p><pre><code class="language-lean">structure InclusionParamDecl where
+  name : Name
+  type : Expr
+  defaultValue? : <a href="../../../.././Init/Prelude.html#Option">Option</a> Expr := none
+</code></pre><p>The two examples in the current PR are:</p><ul><li><code>prec</code>: which sets the dyadic precision (in bits) that each extension should use.</li><li><code>binSplit</code>: which sets the depth of binary interval splitting for each <code>IVar</code>.</li></ul><p>These can be set by the user when calling the tactic like:</p><p><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> [core, interval_dyadic_real, prec := 20, binSplit := 3]</code></p><p>Two additional features which are not present in the current PR (and will require a bit of
+refactoring) which will be added later are:</p><ol><li><p>The ability to set &quot;local&quot; params. An important example being you may only want to set
+binary splitting on one specific variable (since doing it on each grows the number of cases
+exponentially).</p></li><li><p>The ability for <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion?">inclusion?</a></code> to &quot;search&quot; for optimal parameters using a compiled <code>ExprInclusion</code>
+function. To be maximally efficient these will have to be restricted to specific types (maybe
+just Nats) so that the function can be compiled once and used repeatedly.</p></li></ol><h2 id="Writing-Extensions" class="markdown-heading">Writing Extensions <a class="hover-link" href="#Writing-Extensions">#</a></h2><p>One can directly write inclusion and hypothesis extensions like:</p><pre><code class="language-lean">@[inclusion_ext (_ : ℝ)]
+meta def mkRealIVar : InclusionExt :=
+  mkNDIVarExt `interval_dyadic_real
+    ⟨q(ℝ), q(Interval Dyadic), q(instToSetIntervalDyadicReal)⟩ mkBinarySplitCover
+</code></pre><pre><code class="language-lean">@[hypothesis_ext _ ∧ _]
+meta def andHyp : HypothesisExt where
+  family := `core
+  derive h := do
+    let (``And, #[_, _]) := (← instantiateMVars (← inferType h)).getAppFnArgs | failure
+    runHypothesisExts (← mkAppM ``And.left #[h])
+    runHypothesisExts (← mkAppM ``And.right #[h])
+</code></pre><p>where each expression supplied to <code>inclusion_ext</code> or <code>hypothesis_ext</code> is elaborated and then
+converted into a <code>DiscrTree</code> key that the extension matches on.</p><p>However it is up to the extender to make sure both that the extension is deriving the right
+inclusion body or hypotheses and is correctly maintaining the state of the current monad. This
+approach to writing extensions gives significant flexibility but also could be highly error-prone.
+Just like <code>MetaM</code> has both lots of low-level functions that are capable of breaking things and
+should usually be avoided, as well as higher-level functions that are meant to be safer for tactic
+writers to use, <code>Inclusion/ExtensionAPI</code> is meant to provide functions that extenders can use which
+maintain the invariants expected by the <code>InclusionM</code> or <code>HypothesisM</code> monad. Most of these are
+currently in <code>Inclusion/ExtensionAPI/Basic</code>. I expect many more to be added as the tactic develops.</p><p>The rules for <code>InclusionM</code> are:</p><ul><li>When an <code>InclusionExt</code> succeeds on an expression <code>e</code>, it must return an <code>ExprInclusionBody</code> whose
+<code>proofBody</code> proves <code>e ∈ inclusionBody</code> using a <code>ToSet</code> instance.</li><li>Every inclusion-variable placeholder in the returned body must belong to an <code>IVar</code> registered in
+<code>InclusionM.State</code>. Its <code>setVar</code> must have the registered set type, and its <code>hypVar</code> must prove
+that its associated expression belongs to <code>setVar</code> using the registered <code>ToSet</code> instance.</li><li>Every registered <code>IVar</code> must be well-formed in the initial local context. If it has a cover, the
+cover expression must have the corresponding <code>Cover</code> type.</li><li>The returned body must not depend on untracked metavariables or temporary free variables
+introduced while running the extension.</li></ul><p>The rules for <code>HypothesisM</code> are:</p><ul><li>Every inclusion hypothesis added by a <code>HypothesisExt</code> must be associated with an existing <code>IVar</code>.</li><li>Each added <code>ExprInclusionBody</code> must have the same element type, set type, and <code>ToSet</code> instance as
+that <code>IVar</code>. Its <code>proofBody</code> must prove that the associated expression belongs to its
+<code>inclusionBody</code>.</li><li>An added <code>inclusionBody</code> must not contain unresolved inclusion-variable placeholders.</li></ul><p>But for certain <code>InclusionExt</code>s or <code>HypothesisExt</code>s that fit a (very specific) mold, there is an
+API for defining extensions that doesn't even require metaprogramming. Instead you add an attribute
+to a theorem which must be formatted in a specific way. We give these a special name
+<code>InclusionOp</code>s and <code>HypothesisOp</code>s. Here are some examples:</p><pre><code class="language-lean">@[inclusion_op interval_dyadic_real]
+theorem add_mem {x y : ℝ} {I J : Interval Dyadic} (hx : x ∈ I) (hy : y ∈ J) :
+    x + y ∈ I.add J :=
+  Interval.add_mem <a href="../../../.././Mathlib/Data/Dyadic.html#Dyadic.toRealAddMonoidHom">Dyadic.toRealAddMonoidHom</a> hx hy
+</code></pre><pre><code class="language-lean">@[hypothesis_op interval_dyadic_real]
+theorem Iic_mem_of_le {x y : ℝ} {I : Interval Dyadic} (hxy : x ≤ y) (hy : y ∈ I) :
+    x ∈ Interval.Iic I.ub :=
+  Interval.mem_Iic_of_le hxy hy
+</code></pre><p>The rules for <code>InclusionOp</code>s are:</p><ul><li>The theorem must conclude with an inclusion <code>e ∈ I</code> using a <code>ToSet</code> instance. The expression
+<code>e</code> becomes the discrimination-tree pattern, while <code>I</code> becomes the resulting inclusion body.</li><li>Every hypothesis of the form <code>x ∈ X</code> using a <code>ToSet</code> instance is treated as a recursive input.
+Both <code>x</code> and <code>X</code> must be theorem variables, and <code>x</code> must occur in <code>e</code>. The generated extension
+recursively constructs an inclusion body for <code>x</code>, then substitutes its inclusion and proof for
+<code>X</code> and the hypothesis.</li><li>To use a registered inclusion parameter, the theorem must have an argument with the same name and
+type as that parameter. The generated extension supplies its current value. The parameter may
+occur in <code>I</code>, but it may not occur in <code>e</code>.</li><li>All remaining theorem arguments must be determined by matching the theorem or by typeclass
+synthesis.</li></ul><p>The rules for <code>HypothesisOp</code>s are:</p><ul><li>The theorem must conclude with an inclusion <code>e ∈ I</code> using a <code>ToSet</code> instance.</li><li>The theorem must have exactly one explicit proposition hypothesis which is not itself an
+inclusion. This hypothesis is the source hypothesis, and its type becomes the discrimination-tree
+pattern. Its proof may not occur in <code>e</code> or <code>I</code>.</li><li>Every hypothesis of the form <code>x ∈ X</code> using a <code>ToSet</code> instance is treated as a recursive input.
+Both <code>x</code> and <code>X</code> must be theorem variables, and <code>x</code> must occur in the source hypothesis. The
+generated extension recursively constructs a closed inclusion body for <code>x</code>, then substitutes its
+inclusion and proof for <code>X</code> and the hypothesis.</li><li>When the generated extension runs, <code>e</code> must be the expression associated with an existing <code>IVar</code>.
+The extension adds <code>I</code> as an inclusion hypothesis for that <code>IVar</code>.</li><li>To use a registered inclusion parameter, the theorem must have an argument with the same name and
+type as that parameter. The generated extension supplies its current value. The parameter may
+occur in <code>I</code>, but it may not occur in the source hypothesis or <code>e</code>.</li><li>All remaining theorem arguments must be determined by matching the theorem or by typeclass
+synthesis.</li></ul></div><div class="decl" id="Inclusion.elabInclusionConfig"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Tactic/Inclusion/Core/Elab.lean#L287-L287">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.elabInclusionConfig"><span class="name">Inclusion</span>.<span class="name">elabInclusionConfig</span></a></span><span class="decl_args">
+<span class="fn">(<span class="fn">cfg</span> : <a href="../../../.././Init/Prelude.html#Lean.Syntax">Lean.Syntax</a>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">init</span> : <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Core.html#Inclusion.InclusionConfig">InclusionConfig</a> := <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Core.html#Inclusion.InclusionConfig.mk">{</a> <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Core.html#Inclusion.InclusionConfig.mk">}</a>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">logExceptions</span> : <a href="../../../.././Init/Prelude.html#Bool">Bool</a> := <a href="../../../.././Init/Prelude.html#Bool.true">true</a>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><a href="../../../.././Lean/Elab/Tactic/Basic.html#Lean.Elab.Tactic.TacticM">Lean.Elab.Tactic.TacticM</a> <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Core.html#Inclusion.InclusionConfig">InclusionConfig</a></span></div></div><p>Configuration elaborator for the <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> tactic.</p><details><summary>Equations</summary><ul class="equations"><li class="equation">One or more equations did not get rendered due to their size.</li></ul></details><details id="instances-for-list-Inclusion.elabInclusionConfig" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Inclusion.inclusionArg"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Tactic/Inclusion/Core/Elab.lean#L290-L291">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusionArg"><span class="name">Inclusion</span>.<span class="name">inclusionArg</span></a></span><span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././Init/Prelude.html#Lean.ParserDescr">Lean.ParserDescr</a></div></div><p>Families and parameters for the <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> tactic</p><details><summary>Equations</summary><ul class="equations"><li class="equation">One or more equations did not get rendered due to their size.</li></ul></details><details id="instances-for-list-Inclusion.inclusionArg" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Inclusion.collectInclusionArgs"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Tactic/Inclusion/Core/Elab.lean#L293-L319">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.collectInclusionArgs"><span class="name">Inclusion</span>.<span class="name">collectInclusionArgs</span></a></span><span class="decl_args">
+<span class="fn">(<span class="fn">argStxs</span> : <span class="fn"><a href="../../../.././Init/Prelude.html#Array">Array</a> <a href="../../../.././Init/Prelude.html#Lean.Syntax">Lean.Syntax</a></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><a href="../../../.././Lean/Elab/Tactic/Basic.html#Lean.Elab.Tactic.TacticM">Lean.Elab.Tactic.TacticM</a> <a href="../../../.././Mathlib/Tactic/Inclusion/Core/Core.html#Inclusion.InclusionConfig">InclusionConfig</a></span></div></div><p>Collect the enabled inclusion families and user-set parameter values.</p><details><summary>Equations</summary><ul class="equations"><li class="equation">One or more equations did not get rendered due to their size.</li></ul></details><details id="instances-for-list-Inclusion.collectInclusionArgs" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Inclusion.inclusion"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Tactic/Inclusion/Core/Elab.lean#L321-L349">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion"><span class="name">Inclusion</span>.<span class="name">inclusion</span></a></span><span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././Init/Prelude.html#Lean.ParserDescr">Lean.ParserDescr</a></div></div><p><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> [fam₁, fam₂, ...]</code> is a low-level tactic for proving the main goal by reasoning
+about the set inclusion operator <code>∈</code> using the <em>inclusion families</em> <code>fam₁</code>, <code>fam₂</code>, ...
+The goal <code>⊢ P</code> is first transformed into <code>⊢ P ∈ {True}</code> and then each family defines forward-
+and backward reasoning rules to replace the goal with a form suitable for checking by computation
+in the kernel, in other words, something that can be solved <code>by decide</code>.</p><p><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> is very flexible and intended as a building block for other tactics with a more
+specific ambition, for example <code>dyadic_interval</code>.</p><p>An inclusion family is declared using <code>registerInclusionFamily</code> and can be extended using the
+<code>inclusion_op</code> and <code>hypothesis_op</code> attributes.
+The <code>core</code> family provides reasoning about logical operators <code>∧</code>, <code>∨</code>, <code>¬</code> and <code>=</code>. This family
+is recommented to be included by default.</p><ul><li><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> [fam₁, x := e]</code> sets the parameter named <code>x</code> to the value of the term <code>e</code>.
+All the families in an <code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a></code> call can access this parameter.</li><li><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> (config := cfg) [fam₁, ...]</code> uses <code>cfg : InclusionConfig</code> as configuration options.
+In particular:<ul><li><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> +native [fam₁, ...]</code> only uses evaluation, rather than kernel computation, to perform
+the final proof check. Warning: this adds the Lean compiler to the trusted codebase.</li><li><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> +kernel [fam₁, ...]</code> only uses the kernel to perform the final proof check and skips
+the (usually faster) evaluation-based check beforehand.</li></ul></li></ul><details><summary>Equations</summary><ul class="equations"><li class="equation">One or more equations did not get rendered due to their size.</li></ul></details><details id="instances-for-list-Inclusion.inclusion" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Inclusion.inclusion?"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Tactic/Inclusion/Core/Elab.lean#L351-L361">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion?"><span class="name">Inclusion</span>.<span class="name">inclusion?</span></a></span><span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././Init/Prelude.html#Lean.ParserDescr">Lean.ParserDescr</a></div></div><p><code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion?">inclusion?</a> [fam₁, ...]</code> is a proof writing aid that quickly checks if
+<code><a href="../../../.././Mathlib/Tactic/Inclusion/Core/Elab.html#Inclusion.inclusion">inclusion</a> [fam₁, ...]</code> would close the goal, without doing the expensive kernel computation that
+actually closes the goal.</p><details><summary>Equations</summary><ul class="equations"><li class="equation">One or more equations did not get rendered due to their size.</li></ul></details><details id="instances-for-list-Inclusion.inclusion?" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div></main>
+<nav class="nav"><iframe src="../../../.././navbar.html" class="navframe" frameBorder="0"></iframe></nav></body></html>

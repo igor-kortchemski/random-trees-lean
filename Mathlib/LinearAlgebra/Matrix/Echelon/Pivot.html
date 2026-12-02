@@ -1,0 +1,241 @@
+<html lang="en"><head><meta charset="UTF-8"></meta><meta name="viewport" content="width=device-width, initial-scale=1"></meta><link rel="stylesheet" href="../../../.././style.css"></link><link rel="icon" href="../../../.././favicon.svg"></link><link rel="mask-icon" href="../../../.././favicon.svg" color="#000000"></link><link rel="prefetch" href="../../../.././/declarations/declaration-data.bmp" as="image"></link><title>Mathlib.LinearAlgebra.Matrix.Echelon.Pivot</title><script defer="true" src="../../../.././mathjax-config.js"></script><script defer="true" src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="true" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script><script>const SITE_ROOT="../../../.././";</script><script>const MODULE_NAME="Mathlib.LinearAlgebra.Matrix.Echelon.Pivot";</script><script type="module" src="../../../.././jump-src.js"></script><script type="module" src="../../../.././search.js"></script><script type="module" src="../../../.././expand-nav.js"></script><script type="module" src="../../../.././how-about.js"></script><script type="module" src="../../../.././instances.js"></script><script type="module" src="../../../.././importedBy.js"></script></head><body><input id="nav_toggle" type="checkbox"></input><header><h1><label for="nav_toggle"></label><span>Documentation</span></h1><h2 class="header_filename break_within"><span class="name">Mathlib</span>.<span class="name">LinearAlgebra</span>.<span class="name">Matrix</span>.<span class="name">Echelon</span>.<span class="name">Pivot</span></h2><form id="search_form"><input type="text" name="q" autocomplete="off"></input>&#32;<button id="search_button" onclick="javascript: form.action='../../../.././search.html';">Search</button></form></header><nav class="internal_nav"><p><a href="#top">return to top</a></p><p class="gh_nav_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean">source</a></p><div class="imports"><details><summary>Imports</summary><ul><li><a href="../../../.././Init.html">Init</a></li><li><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Rank.html">Mathlib.LinearAlgebra.Matrix.Rank</a></li><li><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html">Mathlib.LinearAlgebra.Matrix.Echelon.Basic</a></li></ul></details><details><summary>Imported by</summary><ul id="imported-by-Mathlib.LinearAlgebra.Matrix.Echelon.Pivot" class="imported-by-list"></ul></details></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.isLeadingEntry"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">isLeadingEntry</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.eq_top_iff"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">eq_top_iff</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.lt_of_lt_of_ne_top"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">lt_of_lt_of_ne_top</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.unique"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">unique</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.strictMonoOn"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">strictMonoOn</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.monotone"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">monotone</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.isPivotedBy_iff"><span class="name">Matrix</span>.<span class="name">isPivotedBy_iff</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.isPivotedBy_iff'"><span class="name">Matrix</span>.<span class="name">isPivotedBy_iff'</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsPivotedBy.rank_eq"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">rank_eq</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.instDecidableIsPivotedByOfFintype"><span class="name">Matrix</span>.<span class="name">instDecidableIsPivotedByOfFintype</span></a></div></nav><main>
+<div class="mod_doc"><h1 id="Pivots-of-a-matrix" class="markdown-heading">Pivots of a matrix <a class="hover-link" href="#Pivots-of-a-matrix">#</a></h1><p><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">Matrix.IsPivotedBy</a> A l</code> defines a map-based representation <code>l</code> for the pivot, stating that
+<code>l i</code> is the pivot column of each row <code>i</code> of <code>A</code>, with <code>⊤</code> for a zero row.</p><h2 id="Main-definitions" class="markdown-heading">Main definitions <a class="hover-link" href="#Main-definitions">#</a></h2><ul><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">Matrix.IsPivotedBy</a></code>: <code>l i : <a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> n</code> is the pivot column of each row <code>i</code> of <code>A</code>.</li></ul><h2 id="Main-results" class="markdown-heading">Main results <a class="hover-link" href="#Main-results">#</a></h2><ul><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.rank_eq">Matrix.IsPivotedBy.rank_eq</a></code>: the rank of a matrix is its number of pivots.</li><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.unique">Matrix.IsPivotedBy.unique</a></code>: the pivot of a matrix is unique if the column indices have a
+linear order.</li><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.isPivotedBy_iff">Matrix.isPivotedBy_iff</a></code>: the map-structural characterisation of pivots.</li></ul><h2 id="Tags" class="markdown-heading">Tags <a class="hover-link" href="#Tags">#</a></h2><p>matrix, echelon form, pivot</p></div><div class="decl" id="Matrix.IsPivotedBy"><div class="structure"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L45-L50">source</a></div><div class="decl_header"><span class="decl_kind">structure</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././foundational_types.html">Prop</a></div></div><p><code>A</code> is in row echelon form and <code>l i</code> is the leading position of each row <code>i</code>,
+with <code>⊤</code> for a zero row.</p><ul class="structure_fields" id="Matrix.IsPivotedBy.mk"><li id="Matrix.IsPivotedBy.isRowEchelon" class="structure_field"><div class="structure_field_info">isRowEchelon : <span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon">IsRowEchelon</a></span></div></li><li id="Matrix.IsPivotedBy.isPivotEntry" class="structure_field"><div class="structure_field_info">isPivotEntry<span class="decl_args">
+<span class="fn">(<span class="fn">i</span> : <span class="fn">m</span>)</span></span>
+ : <span class="fn">(∀ (<span class="fn">j</span> : <span class="fn">n</span>), <span class="fn"><span class="fn">↑<span class="fn">j</span></span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> → <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">j</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></span>)</span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn">∀ (<span class="fn">c</span> : <span class="fn">n</span>), <span class="fn"><span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">↑<span class="fn">c</span></span> → <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">0</span></span></span></div></li></ul><details id="instances-for-list-Matrix.IsPivotedBy" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Matrix.IsPivotedBy.isLeadingEntry"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L54-L58">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.isLeadingEntry"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">isLeadingEntry</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i</span> : <span class="fn">m</span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">c</span> : <span class="fn">n</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hc</span> : <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">↑<span class="fn">c</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span></span></div></div></div></div><div class="decl" id="Matrix.IsPivotedBy.eq_top_iff"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L60-L67">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.eq_top_iff"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">eq_top_iff</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i</span> : <span class="fn">m</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a> <a href="../../../.././Init/Core.html#Iff">↔</a> <span class="fn"><span class="fn">A</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></div></div></div></div><div class="decl" id="Matrix.IsPivotedBy.lt_of_lt_of_ne_top"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L71-L76">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.lt_of_lt_of_ne_top"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">lt_of_lt_of_ne_top</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i₁ </span><span class="fn">i₂</span> : <span class="fn">m</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hlt</span> : <span class="fn">i₁</span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn">i₂</span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">h₁</span> : <span class="fn"><span class="fn">l</span> <span class="fn">i₁</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">l</span> <span class="fn">i₁</span></span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn"><span class="fn">l</span> <span class="fn">i₂</span></span></div></div></div></div><div class="decl" id="Matrix.IsPivotedBy.unique"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L78-L91">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.unique"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">unique</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l'</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hl</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hl'</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l'</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn">l</span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">l'</span></div></div><p>The pivots of a matrix are unique.</p></div></div><div class="decl" id="Matrix.IsPivotedBy.strictMonoOn"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L93-L95">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.strictMonoOn"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">strictMonoOn</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/PartialOrder.html#Preorder">Preorder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><a href="../../../.././Mathlib/Order/Monotone/Defs.html#StrictMonoOn">StrictMonoOn</a> <span class="fn">l</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">{</a><span class="fn">i</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">:</a> <span class="fn">m</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">|</a> <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a><a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">}</a></span></div></div></div></div><div class="decl" id="Matrix.IsPivotedBy.monotone"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L99-L105">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.monotone"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">monotone</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/PartialOrder.html#PartialOrder">PartialOrder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><a href="../../../.././Mathlib/Order/Monotone/Defs.html#Monotone">Monotone</a> <span class="fn">l</span></span></div></div></div></div><div class="decl" id="Matrix.isPivotedBy_iff"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L109-L124">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.isPivotedBy_iff"><span class="name">Matrix</span>.<span class="name">isPivotedBy_iff</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/PartialOrder.html#PartialOrder">PartialOrder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span> <a href="../../../.././Init/Core.html#Iff">↔</a>   <span class="fn"><a href="../../../.././Mathlib/Order/Monotone/Defs.html#Monotone">Monotone</a> <span class="fn">l</span></span> <a href="../../../.././Init/Prelude.html#And">∧</a>     <span class="fn"><a href="../../../.././Mathlib/Order/Monotone/Defs.html#StrictMonoOn">StrictMonoOn</a> <span class="fn">l</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">{</a><span class="fn">i</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">:</a> <span class="fn">m</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">|</a> <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a><a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">}</a></span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn">∀ (<span class="fn">i</span> : <span class="fn">m</span>), <span class="fn">(∀ (<span class="fn">j</span> : <span class="fn">n</span>), <span class="fn"><span class="fn">↑<span class="fn">j</span></span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> → <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">j</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></span>)</span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn">∀ (<span class="fn">c</span> : <span class="fn">n</span>), <span class="fn"><span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">↑<span class="fn">c</span></span> → <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">0</span></span></span></span></div></div><p>The map-structural characterisation of pivots. This is useful for proving that
+a matrix is in row echelon form.</p></div></div><div class="decl" id="Matrix.isPivotedBy_iff'"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L126-L133">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.isPivotedBy_iff'"><span class="name">Matrix</span>.<span class="name">isPivotedBy_iff'</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/PartialOrder.html#PartialOrder">PartialOrder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span> <a href="../../../.././Init/Core.html#Iff">↔</a>   <span class="fn"><a href="../../../.././Mathlib/Order/Monotone/Defs.html#Monotone">Monotone</a> <span class="fn">l</span></span> <a href="../../../.././Init/Prelude.html#And">∧</a>     <span class="fn"><a href="../../../.././Mathlib/Order/Monotone/Defs.html#StrictMonoOn">StrictMonoOn</a> <span class="fn">l</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">{</a><span class="fn">i</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">:</a> <span class="fn">m</span> <a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">|</a> <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a><a href="../../../.././Mathlib/Data/Set/Defs.html#Set.ofPred">}</a></span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn">∀ (<span class="fn">i</span> : <span class="fn">m</span>), <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn"><span class="fn">A</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span> <a href="../../../.././Init/Prelude.html#Or">∨</a> <span class="fn">∃ (<span class="fn">c</span> : <span class="fn">n</span>), <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">↑<span class="fn">c</span></span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span></span></span></span></div></div><p>A variant of <code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.isPivotedBy_iff">isPivotedBy_iff</a></code> phrased with <code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">Matrix.IsLeadingEntry</a></code>.</p></div></div><div class="decl" id="Matrix.IsPivotedBy.rank_eq"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L144-L159">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy.rank_eq"><span class="name">Matrix</span>.<span class="name">IsPivotedBy</span>.<span class="name">rank_eq</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Data/Fintype/Defs.html#Fintype">Fintype</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Data/Fintype/Defs.html#Fintype">Fintype</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Algebra/Ring/Defs.html#CommRing">CommRing</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Algebra/Ring/Defs.html#IsDomain">IsDomain</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Rank.html#Matrix.rank">rank</a></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn"><span class="fn">{<span class="fn">i</span> : <span class="fn">m</span> | <span class="fn"><span class="fn">l</span> <span class="fn">i</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <a href="../../../.././Mathlib/Order/Notation.html#Top.top">⊤</a>}</span>.<a href="../../../.././Mathlib/Data/Finset/Card.html#Finset.card">card</a></span></div></div></div></div><div class="mod_doc"><h2 id="Decidability" class="markdown-heading">Decidability <a class="hover-link" href="#Decidability">#</a></h2></div><div class="decl" id="Matrix.instDecidableIsPivotedByOfFintype"><div class="instance"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.lean#L171-L177">source</a></div><div class="attributes">@[instance_reducible]</div>
+<div class="decl_header"><span class="decl_kind">instance</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.instDecidableIsPivotedByOfFintype"><span class="name">Matrix</span>.<span class="name">instDecidableIsPivotedByOfFintype</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> u_3}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#DecidableEq">DecidableEq</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Data/Fintype/Defs.html#Fintype">Fintype</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Data/Fintype/Defs.html#Fintype">Fintype</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">l</span> : <span class="fn"><span class="fn">m</span> → <span class="fn"><a href="../../../.././Mathlib/Order/TypeTags.html#WithTop">WithTop</a> <span class="fn">n</span></span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><a href="../../../.././Init/Prelude.html#Decidable">Decidable</a> <span class="fn">(<span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Pivot.html#Matrix.IsPivotedBy">IsPivotedBy</a></span> <span class="fn">l</span>)</span></span></div></div><details><summary>Equations</summary><ul class="equations"><li class="equation">One or more equations did not get rendered due to their size.</li></ul></details></div></div></main>
+<nav class="nav"><iframe src="../../../.././navbar.html" class="navframe" frameBorder="0"></iframe></nav></body></html>

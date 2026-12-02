@@ -1,0 +1,203 @@
+<html lang="en"><head><meta charset="UTF-8"></meta><meta name="viewport" content="width=device-width, initial-scale=1"></meta><link rel="stylesheet" href="../../../.././style.css"></link><link rel="icon" href="../../../.././favicon.svg"></link><link rel="mask-icon" href="../../../.././favicon.svg" color="#000000"></link><link rel="prefetch" href="../../../.././/declarations/declaration-data.bmp" as="image"></link><title>Mathlib.LinearAlgebra.Matrix.Echelon.Basic</title><script defer="true" src="../../../.././mathjax-config.js"></script><script defer="true" src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="true" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script><script>const SITE_ROOT="../../../.././";</script><script>const MODULE_NAME="Mathlib.LinearAlgebra.Matrix.Echelon.Basic";</script><script type="module" src="../../../.././jump-src.js"></script><script type="module" src="../../../.././search.js"></script><script type="module" src="../../../.././expand-nav.js"></script><script type="module" src="../../../.././how-about.js"></script><script type="module" src="../../../.././instances.js"></script><script type="module" src="../../../.././importedBy.js"></script></head><body><input id="nav_toggle" type="checkbox"></input><header><h1><label for="nav_toggle"></label><span>Documentation</span></h1><h2 class="header_filename break_within"><span class="name">Mathlib</span>.<span class="name">LinearAlgebra</span>.<span class="name">Matrix</span>.<span class="name">Echelon</span>.<span class="name">Basic</span></h2><form id="search_form"><input type="text" name="q" autocomplete="off"></input>&#32;<button id="search_button" onclick="javascript: form.action='../../../.././search.html';">Search</button></form></header><nav class="internal_nav"><p><a href="#top">return to top</a></p><p class="gh_nav_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean">source</a></p><div class="imports"><details><summary>Imports</summary><ul><li><a href="../../../.././Init.html">Init</a></li><li><a href="../../../.././Mathlib/Order/WellFounded.html">Mathlib.Order.WellFounded</a></li><li><a href="../../../.././Mathlib/Data/Fintype/Defs.html">Mathlib.Data.Fintype.Defs</a></li><li><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html">Mathlib.LinearAlgebra.Matrix.Defs</a></li></ul></details><details><summary>Imported by</summary><ul id="imported-by-Mathlib.LinearAlgebra.Matrix.Echelon.Basic" class="imported-by-list"></ul></details></div><div class="nav_link"><a class="break_within" href="#Matrix.IsRowEchelon"><span class="name">Matrix</span>.<span class="name">IsRowEchelon</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsRowEchelon.row_eq_zero_of_lt"><span class="name">Matrix</span>.<span class="name">IsRowEchelon</span>.<span class="name">row_eq_zero_of_lt</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsLeadingEntry"><span class="name">Matrix</span>.<span class="name">IsLeadingEntry</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsLeadingEntry.row_ne_zero"><span class="name">Matrix</span>.<span class="name">IsLeadingEntry</span>.<span class="name">row_ne_zero</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.row_ne_zero_iff_exists_isLeadingEntry"><span class="name">Matrix</span>.<span class="name">row_ne_zero_iff_exists_isLeadingEntry</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsLeadingEntry.unique"><span class="name">Matrix</span>.<span class="name">IsLeadingEntry</span>.<span class="name">unique</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT"><span class="name">Matrix</span>.<span class="name">instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsReducedRowEchelon"><span class="name">Matrix</span>.<span class="name">IsReducedRowEchelon</span></a></div><div class="nav_link"><a class="break_within" href="#Matrix.IsReducedRowEchelon.eq_zero_of_ne_of_isLeadingEntry"><span class="name">Matrix</span>.<span class="name">IsReducedRowEchelon</span>.<span class="name">eq_zero_of_ne_of_isLeadingEntry</span></a></div></nav><main>
+<div class="mod_doc"><h1 id="Row-echelon-forms" class="markdown-heading">Row echelon forms <a class="hover-link" href="#Row-echelon-forms">#</a></h1><p>This file defines the row echelon form of matrices and the leading entries of their rows.</p><h2 id="Main-definitions" class="markdown-heading">Main definitions <a class="hover-link" href="#Main-definitions">#</a></h2><ul><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon">Matrix.IsRowEchelon</a></code> expresses that <code>A</code> is in row echelon form: an entry of a lower row
+vanishes whenever a higher row is zero at every column strictly to its left.</li><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">Matrix.IsLeadingEntry</a></code>: <code>c : n</code> is the leading position of row <code>i</code> of <code>A</code>.</li><li><code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsReducedRowEchelon">Matrix.IsReducedRowEchelon</a></code> additionally requires each leading entry to be <code>1</code> and the
+entries above it to vanish.</li></ul><h2 id="Tags" class="markdown-heading">Tags <a class="hover-link" href="#Tags">#</a></h2><p>matrix, echelon form</p></div><div class="decl" id="Matrix.IsRowEchelon"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L44-L47">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon"><span class="name">Matrix</span>.<span class="name">IsRowEchelon</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././foundational_types.html">Prop</a></div></div><p><code>A</code> is in row echelon form: for rows <code>i₁ &lt; i₂</code>, if the higher row <code>i₁</code> is zero at every
+column strictly left of <code>j₂</code>, then the lower row <code>i₂</code> is zero at <code>j₂</code>.</p><details><summary>Equations</summary><ul class="equations"><li class="equation"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon">IsRowEchelon</a></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">∀ ⦃<span class="fn">i₁ </span><span class="fn">i₂</span> : <span class="fn">m</span>⦄, <span class="fn"><span class="fn">i₁</span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn">i₂</span> → <span class="fn">∀ ⦃<span class="fn">j₂</span> : <span class="fn">n</span>⦄, <span class="fn"><span class="fn">(∀ <span class="fn">j₁</span> &lt; <span class="fn">j₂</span>, <span class="fn"><span class="fn">A</span> <span class="fn">i₁</span> <span class="fn">j₁</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span>)</span> → <span class="fn"><span class="fn">A</span> <span class="fn">i₂</span> <span class="fn">j₂</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></span></span></span></span></li></ul></details><details id="instances-for-list-Matrix.IsRowEchelon" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Matrix.IsRowEchelon.row_eq_zero_of_lt"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L49-L53">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon.row_eq_zero_of_lt"><span class="name">Matrix</span>.<span class="name">IsRowEchelon</span>.<span class="name">row_eq_zero_of_lt</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i₁ </span><span class="fn">i₂</span> : <span class="fn">m</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">he</span> : <span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon">IsRowEchelon</a></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hlt</span> : <span class="fn">i₁</span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn">i₂</span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">h0</span> : <span class="fn"><span class="fn">A</span> <span class="fn">i₁</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">A</span> <span class="fn">i₂</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></div></div><p>In an echelon matrix, rows below a zero row are zero.</p></div></div><div class="mod_doc"><h3 id="Leading-entries" class="markdown-heading">Leading entries <a class="hover-link" href="#Leading-entries">#</a></h3></div><div class="decl" id="Matrix.IsLeadingEntry"><div class="def"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L57-L59">source</a></div><div class="decl_header"><span class="decl_kind">def</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry"><span class="name">Matrix</span>.<span class="name">IsLeadingEntry</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">i</span> : <span class="fn">m</span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">c</span> : <span class="fn">n</span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././foundational_types.html">Prop</a></div></div><p><code>c</code> is the leading position of row <code>i</code>.</p><details><summary>Equations</summary><ul class="equations"><li class="equation"><span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> (<span class="fn">(∀ <span class="fn">j</span> &lt; <span class="fn">c</span>, <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">j</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span>)</span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">0</span>)</li></ul></details><details id="instances-for-list-Matrix.IsLeadingEntry" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Matrix.IsLeadingEntry.row_ne_zero"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L61-L63">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry.row_ne_zero"><span class="name">Matrix</span>.<span class="name">IsLeadingEntry</span>.<span class="name">row_ne_zero</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i</span> : <span class="fn">m</span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">c</span> : <span class="fn">n</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hc</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">A</span> <span class="fn">i</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">0</span></div></div></div></div><div class="decl" id="Matrix.row_ne_zero_iff_exists_isLeadingEntry"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L65-L71">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.row_ne_zero_iff_exists_isLeadingEntry"><span class="name">Matrix</span>.<span class="name">row_ne_zero_iff_exists_isLeadingEntry</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/RelClasses.html#WellFoundedLT">WellFoundedLT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i</span> : <span class="fn">m</span>}</span></span>
+</span><span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">A</span> <span class="fn">i</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">0</span> <a href="../../../.././Init/Core.html#Iff">↔</a> <span class="fn">∃ (<span class="fn">c</span> : <span class="fn">n</span>), <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span></span></span></div></div></div></div><div class="decl" id="Matrix.IsLeadingEntry.unique"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L73-L76">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry.unique"><span class="name">Matrix</span>.<span class="name">IsLeadingEntry</span>.<span class="name">unique</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i</span> : <span class="fn">m</span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">c₁ </span><span class="fn">c₂</span> : <span class="fn">n</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">h₁</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c₁</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">h₂</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c₂</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn">c₁</span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">c₂</span></div></div><p>If column indices have a linear order, then there's at most one leading position per row.</p></div></div><div class="decl" id="Matrix.instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT"><div class="instance"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L78-L80">source</a></div><div class="attributes">@[instance_reducible]</div>
+<div class="decl_header"><span class="decl_kind">instance</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT"><span class="name">Matrix</span>.<span class="name">instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#DecidableEq">DecidableEq</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Data/Fintype/Defs.html#Fintype">Fintype</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#DecidableLT">DecidableLT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">i</span> : <span class="fn">m</span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">c</span> : <span class="fn">n</span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><a href="../../../.././Init/Prelude.html#Decidable">Decidable</a> <span class="fn">(<span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span>)</span></span></div></div><details><summary>Equations</summary><ul class="equations"><li class="equation"><span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT">instDecidableIsLeadingEntryOfDecidableEqOfFintypeOfDecidableLT</a></span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a>   <span class="fn"><a href="../../../.././Init/PropLemmas.html#decidable_of_iff">decidable_of_iff</a> (<span class="fn">(∀ <span class="fn">j</span> &lt; <span class="fn">c</span>, <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">j</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span>)</span> <a href="../../../.././Init/Prelude.html#And">∧</a> <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">0</span>) <span class="fn">⋯</span></span></li></ul></details></div></div><div class="mod_doc"><h3 id="Reduced-row-echelon-form" class="markdown-heading">Reduced row echelon form <a class="hover-link" href="#Reduced-row-echelon-form">#</a></h3></div><div class="decl" id="Matrix.IsReducedRowEchelon"><div class="structure"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L84-L90">source</a></div><div class="decl_header"><span class="decl_kind">structure</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsReducedRowEchelon"><span class="name">Matrix</span>.<span class="name">IsReducedRowEchelon</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#One">One</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><a href="../../../.././foundational_types.html">Prop</a></div></div><p><code>A</code> is in reduced row echelon form: it is in row echelon form, each leading entry is
+<code>1</code>, and entries above a leading entry vanish (entries below one vanish by
+<code><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsReducedRowEchelon.isRowEchelon">isRowEchelon</a></code>).</p><ul class="structure_fields" id="Matrix.IsReducedRowEchelon.mk"><li id="Matrix.IsReducedRowEchelon.isRowEchelon" class="structure_field"><div class="structure_field_info">isRowEchelon : <span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsRowEchelon">IsRowEchelon</a></span></div></li><li id="Matrix.IsReducedRowEchelon.eq_one" class="structure_field"><div class="structure_field_info">eq_one<span class="impl_arg"><span class="decl_args">
+<span class="fn">⦃<span class="fn">i</span> : <span class="fn">m</span>⦄</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">⦃<span class="fn">c</span> : <span class="fn">n</span>⦄</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i</span> <span class="fn">c</span></span>)</span></span>
+ : <span class="fn"><span class="fn">A</span> <span class="fn">i</span> <span class="fn">c</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">1</span></div></li><li id="Matrix.IsReducedRowEchelon.eq_zero" class="structure_field"><div class="structure_field_info">eq_zero<span class="impl_arg"><span class="decl_args">
+<span class="fn">⦃<span class="fn">i₁ </span><span class="fn">i₂</span> : <span class="fn">m</span>⦄</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">⦃<span class="fn">c</span> : <span class="fn">n</span>⦄</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hlt</span> : <span class="fn">i₁</span> <a href="../../../.././Init/Prelude.html#LT.lt">&lt;</a> <span class="fn">i₂</span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i₂</span> <span class="fn">c</span></span>)</span></span>
+ : <span class="fn"><span class="fn">A</span> <span class="fn">i₁</span> <span class="fn">c</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></div></li></ul><details id="instances-for-list-Matrix.IsReducedRowEchelon" class="instances-for-list"><summary>Instances For</summary><ul class="instances-for-enum"></ul></details></div></div><div class="decl" id="Matrix.IsReducedRowEchelon.eq_zero_of_ne_of_isLeadingEntry"><div class="theorem"><div class="gh_link"><a href="https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Matrix/Echelon/Basic.lean#L92-L99">source</a></div><div class="decl_header"><span class="decl_kind">theorem</span>
+<span class="decl_name"><a class="break_within" href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsReducedRowEchelon.eq_zero_of_ne_of_isLeadingEntry"><span class="name">Matrix</span>.<span class="name">IsReducedRowEchelon</span>.<span class="name">eq_zero_of_ne_of_isLeadingEntry</span></a></span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">m</span> : <a href="../../../.././foundational_types.html">Type</a> u_1}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">n</span> : <a href="../../../.././foundational_types.html">Type</a> u_2}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">R</span> : <a href="../../../.././foundational_types.html">Type</a> v}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">A</span> : <span class="fn"><a href="../../../.././Mathlib/LinearAlgebra/Matrix/Defs.html#Matrix">Matrix</a> <span class="fn">m</span> <span class="fn">n</span> <span class="fn">R</span></span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#Zero">Zero</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Mathlib/Order/Defs/LinearOrder.html#LinearOrder">LinearOrder</a> <span class="fn">m</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#LT">LT</a> <span class="fn">n</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">[<span class="fn"><a href="../../../.././Init/Prelude.html#One">One</a> <span class="fn">R</span></span>]</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">i₁ </span><span class="fn">i₂</span> : <span class="fn">m</span>}</span></span>
+</span><span class="impl_arg"><span class="decl_args">
+<span class="fn">{<span class="fn">c</span> : <span class="fn">n</span>}</span></span>
+</span><span class="decl_args">
+<span class="fn">(<span class="fn">hA</span> : <span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsReducedRowEchelon">IsReducedRowEchelon</a></span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hne</span> : <span class="fn">i₁</span> <a href="../../../.././Init/Core.html#Ne">≠</a> <span class="fn">i₂</span>)</span></span>
+<span class="decl_args">
+<span class="fn">(<span class="fn">hlead</span> : <span class="fn"><span class="fn"><span class="fn">A</span>.<a href="../../../.././Mathlib/LinearAlgebra/Matrix/Echelon/Basic.html#Matrix.IsLeadingEntry">IsLeadingEntry</a></span> <span class="fn">i₂</span> <span class="fn">c</span></span>)</span></span>
+<span class="decl_args"> :</span><div class="decl_type"><span class="fn"><span class="fn">A</span> <span class="fn">i₁</span> <span class="fn">c</span></span> <a href="../../../.././Init/Prelude.html#Eq">=</a> <span class="fn">0</span></div></div><p>If the row indices have a linear order, then every entry in a pivot column vanishes
+except for the pivot.</p></div></div></main>
+<nav class="nav"><iframe src="../../../.././navbar.html" class="navframe" frameBorder="0"></iframe></nav></body></html>

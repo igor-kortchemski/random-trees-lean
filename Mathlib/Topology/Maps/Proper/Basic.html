@@ -13,7 +13,7 @@ particular for the theory of proper group actions. That means that our terminolo
 align with that of <a href="https://stacks.math.columbia.edu/tag/005M">Stacks: Characterizing proper maps</a>,
 instead our definition of <code><a href="../../../.././Mathlib/Topology/Maps/Proper/Basic.html#IsProperMap">IsProperMap</a></code> coincides with what they call &quot;Bourbaki-proper&quot;.</p><p>Regarding the proofs, we don't really follow Bourbaki and go for more filter-heavy proofs,
 as usual. In particular, their arguments rely heavily on restriction of closed maps (see
-<code>IsClosedMap.restrictPreimage</code>), which makes them somehow annoying to formalize in type theory.
+<code><a href="../../../.././Mathlib/Topology/LocalAtTarget.html#IsClosedMap.restrictPreimage">IsClosedMap.restrictPreimage</a></code>), which makes them somehow annoying to formalize in type theory.
 In contrast, the filter-based proofs work really well thanks to the existing API.</p><p>In fact, the filter proofs work so well that I thought this would be a great pedagogical resource
 about how we use filters. For that reason, <strong>all interesting proofs in this file are commented</strong>,
 so don't hesitate to have a look!</p><h2 id="TODO" class="markdown-heading">TODO <a class="hover-link" href="#TODO">#</a></h2><ul><li>prove the equivalence with condition 3 of
