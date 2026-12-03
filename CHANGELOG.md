@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.1 — 2026-12-03
+
+Development-Revision: `b24c6fd87da74300024b13586403c7e0d02e7fc2`  
+Development checkpoint: 159
+
+Documentation fix. The Lean code and the dependency pins are those of `1.0.0`; only the package
+version changes.
+
+- The README's table of starting imports and the [formalization report](FORMALIZATION_REPORT.md) said
+  that `import BGW` does not load the additive martingale of branching random walks
+  (`BGW.BranchingRandomWalk.AdditiveMartingale`), the small-endpoint bridge square sums
+  (`BGW.ContinuumTrees.BridgeConvergence.SmallEndpointSquares`) and the standard Brownian excursion
+  (`BGW.ContinuumTrees.StandardBrownianExcursion`). It does, as the `1.0.0` entry below and the
+  [result index](docs/RESULT_INDEX.md) state. The standard cut tree
+  (`BGW.Fragmentation.BrownianCutTree`) remains outside `import BGW`.
+
 ## 1.0.0 — 2026-12-02
 
 Development-Revision: `c5b559608be372098f059a59628809c48517b3f3`  

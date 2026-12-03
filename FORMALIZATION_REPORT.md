@@ -1,9 +1,9 @@
-# Formalization report — Random Trees 1.0.0
+# Formalization report — Random Trees 1.0.1
 
-Release date **2026-12-02**. Development revision `c5b559608be372098f059a59628809c48517b3f3`, accepted checkpoint
+Release date **2026-12-03**. Development revision `b24c6fd87da74300024b13586403c7e0d02e7fc2`, accepted checkpoint
 **159**.
 
-This exact release tree was checked on Linux on 2026-12-02 with `python3 scripts/check.py`
+This exact release tree was checked on Linux on 2026-12-03 with `python3 scripts/check.py`
 (Lean 4.35.0 and the pinned Mathlib). The checker passed: the import-graph check, the build
 of the library and both vendored libraries (2,776 modules), the 11 test suppliers
 and 343 consumers with warnings as errors, `docBlame` (0 errors in 43,576 declarations), and
@@ -43,7 +43,7 @@ by `x n` converges to one in probability. For weights, the generating series has
 positive radius. `exists_smallEndpoint_matchingTilt` supplies the eventual negative
 matching tilt and `eventually_smallEndpoint_normalizer_pos` supplies eventual PMF
 admissibility. [SmallEndpointSquares.lean](BGW/ContinuumTrees/BridgeConvergence/SmallEndpointSquares.lean)
-Import: `import BGW.ContinuumTrees.BridgeConvergence.SmallEndpointSquares` (not in `import BGW`).
+Import: `import BGW.ContinuumTrees.BridgeConvergence.SmallEndpointSquares` (also loaded by `import BGW`).
 
 The weighted path and square limits in Theorem 3.2(iii) use
 `largeEndpointWeightedBridge_tendsto` and `largeEndpointWeightedSquaredIncrementSum_tendsto`
@@ -70,7 +70,7 @@ martingale property and almost-sure convergence. Siblings may be dependent.
 `additiveMartingale_eq_unit` recovers the raw sum at unit intensity. Uniform
 integrability and nondegeneracy criteria remain deferred.
 [AdditiveMartingale.lean](BGW/BranchingRandomWalk/AdditiveMartingale.lean)
-Import: `import BGW.BranchingRandomWalk.AdditiveMartingale` (not in `import BGW`).
+Import: `import BGW.BranchingRandomWalk.AdditiveMartingale` (also loaded by `import BGW`).
 
 For [Kortchemski 2017](https://arxiv.org/abs/1504.04358), Proposition 6 (`prop:Z`) is
 `BGW.Spine.exists_survivedGeneration_smallBall`. Under `StableDomain μ α a` and
@@ -91,8 +91,8 @@ Under `IsBrownianCutRainSource`, `BGW.Fragmentation.brownianCutTree_hasLaw_stand
 transports the cut-tree law to this independently specified tree law.
 [Excursion law](BGW/ContinuumTrees/StandardBrownianExcursion.lean) ·
 [Cut-tree transport](BGW/Fragmentation/BrownianCutTree.lean)
-Imports: `import BGW.ContinuumTrees.StandardBrownianExcursion` and `import BGW.Fragmentation.BrownianCutTree`
-(not in `import BGW`).
+Imports: `import BGW.ContinuumTrees.StandardBrownianExcursion` (also loaded by `import BGW`) and
+`import BGW.Fragmentation.BrownianCutTree` (not in `import BGW`).
 
 These declarations cover the sampled cut-tree identity. Full coverage of §2 of Kortchemski–Thévenin 2023 remains
 outside the claimed scope.

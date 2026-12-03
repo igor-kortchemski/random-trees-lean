@@ -12,7 +12,7 @@ and alternating two-type trees.
 The repository check audits the proofs for `propext`, `Classical.choice` and `Quot.sound`
 and checks the sources for unfinished proofs.
 
-This is version `1.0.0`, the first release with a stable interface: see
+This is version `1.0.1`, a documentation fix of `1.0.0`, the first release with a stable interface: see
 [Maintenance and releases](#maintenance-and-releases) for what is supported and how it changes.
 
 The [classical-theory coverage index](CLASSICAL_THEORY_COVERAGE.md) maps C1–C39 to
@@ -71,9 +71,9 @@ smaller dependencies, start with:
 | Laminations of the disk (optional layer) | `BGW.Laminations` |
 | Two-type trees (optional layer) | `BGW.Multitype.TwoType` |
 | Skorokhod space | `BGW.Skorokhod.Basic`, `BGW.Skorokhod.Measurable`, `BGW.Skorokhod.Tightness`, or `BGW.Skorokhod` |
-| Additive martingale of a branching random walk (not in `import BGW`) | `BGW.BranchingRandomWalk.AdditiveMartingale` |
-| Small-endpoint bridge square sums (not in `import BGW`) | `BGW.ContinuumTrees.BridgeConvergence.SmallEndpointSquares` |
-| Standard Brownian excursion and the standard cut tree (not in `import BGW`) | `BGW.ContinuumTrees.StandardBrownianExcursion`, `BGW.Fragmentation.BrownianCutTree` |
+| Additive martingale of a branching random walk | `BGW.BranchingRandomWalk.AdditiveMartingale` |
+| Small-endpoint bridge square sums | `BGW.ContinuumTrees.BridgeConvergence.SmallEndpointSquares` |
+| Standard Brownian excursion, and the standard cut tree (not in `import BGW`) | `BGW.ContinuumTrees.StandardBrownianExcursion`, `BGW.Fragmentation.BrownianCutTree` |
 | Independent vertex marks (not in `import BGW`) | `BGW.Spine.VertexMarks` |
 | Stable process, excursions, height, tree limits | the module named in the coverage index for each result, or `BGW.StableTrees` |
 | Stable law without offspring laws | `BGW.StableTrees.StableLaw`, `BGW.StableTrees.StableLawAnalytic` (analytic route, no offspring-law module in its closure); `BGW.StableTrees.StableLawAttraction` for the domain-of-attraction witness |
@@ -111,16 +111,16 @@ These are module entry points of one package. Compiled consumer examples are in
 ## Getting the library
 
 The public repository is [random-trees-lean](https://github.com/igor-kortchemski/random-trees-lean).
-Version `1.0.0` (2026-12-02) contains the stable scaling-limit library and later developments
+Version `1.0.1` (2026-12-03) contains the stable scaling-limit library and later developments
 in bridge convergence, tree growth and cutting, branching random walks, and random planar
-structures. It comes from development revision `c5b559608be372098f059a59628809c48517b3f3` (checkpoint 159). Its Lean
+structures. It comes from development revision `b24c6fd87da74300024b13586403c7e0d02e7fc2` (checkpoint 159). Its Lean
 code is that revision's; comments and documentation were edited for readers.
 The [changelog](CHANGELOG.md) lists the changes of each release.
 
-Install [Elan](https://github.com/leanprover/elan), then clone and build release `v1.0.0`:
+Install [Elan](https://github.com/leanprover/elan), then clone and build release `v1.0.1`:
 
 ```sh
-git clone --branch v1.0.0 https://github.com/igor-kortchemski/random-trees-lean.git
+git clone --branch v1.0.1 https://github.com/igor-kortchemski/random-trees-lean.git
 cd random-trees-lean
 lake exe cache get
 lake build
@@ -142,7 +142,7 @@ path = "../random-trees-lean"
 [[require]]
 name = "bgw"
 git = "https://github.com/igor-kortchemski/random-trees-lean.git"
-rev = "v1.0.0"
+rev = "v1.0.1"
 ```
 
 With either form, Lake resolves Mathlib at this library's pinned revision. The two vendored extractions are
@@ -486,7 +486,7 @@ same Lean and Mathlib versions as the library.
   [GitHub issues](https://github.com/igor-kortchemski/random-trees-lean/issues).
 - **Citation:** Cite the library using [CITATION.cff](CITATION.cff) and include the commit or
   release you used.
-- **Versions:** releases are tagged commits; this is `1.0.0`. See [CHANGELOG.md](CHANGELOG.md) for
+- **Versions:** releases are tagged commits; this is `1.0.1`. See [CHANGELOG.md](CHANGELOG.md) for
   the changes of each release.
 - **Pins:** Lean and Mathlib are pinned exactly. An upgrade is its own commit that changes
   `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` together and reruns the check.
